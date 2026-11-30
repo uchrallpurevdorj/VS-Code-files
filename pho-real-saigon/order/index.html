@@ -115,7 +115,7 @@ body.pg{overflow-x:hidden}
 </style>
 </head>
 <body class="pg">
-<div class="demo-note"><b>Demo ordering</b> · sample menu &amp; prices for preview · no payment is taken</div>
+<div class="demo-note"><b>Demo ordering</b> · menu from the restaurant’s current list, some prices to confirm · no payment is taken</div>
 <header class="bar">
   <a class="back" href="../">← <span class="logo">Phở Real <em>Saigon</em></span></a>
   <button class="cartbtn" id="cartTop">Cart <b id="cnt">0</b></button>
@@ -125,7 +125,7 @@ body.pg{overflow-x:hidden}
   <div class="ey">Order direct · no app fees</div>
   <h1>Your bowl, <em>your way.</em></h1>
   <div class="mode" id="mode"><button class="on" data-m="pickup">Pickup</button><button data-m="delivery">Delivery</button></div>
-  <div class="meta"><span>Ready in <b>15–20 min</b></span><span>10009 E Hampden Ave</span><span><b>★ 4.7</b> · 500+ reviews</span></div>
+  <div class="meta"><span>Mon–Sat <b>10–8:30</b> · Sun <b>11–8:30</b></span><span>10009 E Hampden Ave</span><span><b>★ 4.7</b> · 500+ reviews</span></div>
 </section>
 
 <nav class="tabs" id="tabs"><label class="search">🔍<input id="q" placeholder="Search menu" autocomplete="off"></label></nav>
@@ -146,7 +146,7 @@ body.pg{overflow-x:hidden}
   <div class="cols">
     <div class="brand"><div class="mark">Phở Real <em>Saigon</em></div><p>Family-owned Vietnamese kitchen in Southeast Denver.</p><span class="open"><i></i>Dine in · Take out · Order online</span></div>
     <div><h4>Visit</h4><p>10009 E Hampden Ave<br>Denver, CO 80231</p><a href="https://www.google.com/maps/dir/?api=1&destination=Pho+Real+Saigon+10009+E+Hampden+Ave+Denver+CO+80231" target="_blank" rel="noopener">Get directions →</a></div>
-    <div><h4>Hours</h4><p>Sunday · 11 AM – 8:30 PM<br>Mon – Sat · to confirm</p></div>
+    <div><h4>Hours</h4><p>Mon – Sat · 10 AM – 8:30 PM<br>Sunday · 11 AM – 8:30 PM</p></div>
     <div><h4>Explore</h4><a href="../">Home</a><a href="./">Order online</a><a href="../#menu">Signature dishes</a><a href="../#reviews">Reviews</a></div>
   </div>
   <div class="word">Phở Real <em>Saigon</em></div>
@@ -167,7 +167,7 @@ body.pg{overflow-x:hidden}
   // tabs + menu
   const slug=c=>c.toLowerCase().replace(/[^a-z]+/g,'-');
   $('#tabs').insertAdjacentHTML('beforeend',MENU.map((c,i)=>`<a href="#${slug(c.cat)}" class="${i?'':'on'}">${esc(c.cat)}</a>`).join(''));
-  $('#menu').innerHTML=MENU.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)} <small>${c.items.length} items</small></h2><div class="grid">${
+  $('#menu').innerHTML=MENU.map(c=>`<section class="cat" id="${slug(c.cat)}"><h2>${esc(c.cat)} <small>${esc(c.vn||'')} · ${c.items.length}</small></h2><div class="grid">${
     c.items.map(i=>`<button class="item" data-id="${i.id}" data-s="${esc((i.name+' '+i.en+' '+i.d).toLowerCase())}">
       <div class="tx"><span class="no">${esc(i.no)}</span><h3>${esc(i.name)}</h3><span class="en">${esc(i.en)}</span><p>${esc(i.d)}</p>
       <div class="row"><span class="pr">${money(i.p)}</span><span class="add">+</span></div></div>
@@ -189,7 +189,7 @@ body.pg{overflow-x:hidden}
   let cur=null,sel=[],qty=1;
   function price(){return cur.p+(cur.mods||[]).reduce((s,g,gi)=>s+[...sel[gi]].reduce((a,oi)=>a+g.opts[oi][1],0),0)}
   function openItem(id){
-    cur=ALL[id];qty=1;sel=(cur.mods||[]).map(g=>new Set(g.req?[0]:[]));
+    cur=ALL[id];qty=1;sel=(cur.mods||[]).map(g=>new Set(g.def||(g.req?[0]:[])));
     modal.innerHTML=`<div class="img">${cur.img?`<img src="${U(cur.img,900)}" alt="" onerror="this.remove()">`:''}<button class="x" data-x>×</button></div>
       <div class="body"><span class="no" style="font-size:11px;letter-spacing:.14em;color:var(--gold)">${esc(cur.no)}</span><h3>${esc(cur.name)}</h3><div class="en">${esc(cur.en)}</div><p class="desc">${esc(cur.d)}</p>
       ${(cur.mods||[]).map((g,gi)=>`<div class="grp"><div class="gh"><b>${esc(g.name)}</b><span>${g.req?'Required':'Optional'}</span></div>${
