@@ -9,9 +9,10 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Restaurant","name":"Pho Real Saigon","servesCuisine":["Vietnamese","Thai"],"priceRange":"$","address":{"@type":"PostalAddress","streetAddress":"10009 E Hampden Ave","addressLocality":"Denver","addressRegion":"CO","postalCode":"80231","addressCountry":"US"},"hasMenu":"https://www.skiplinow.com/shop/850933a","acceptsReservations":false}
+{"@context":"https://schema.org","@type":"Restaurant","name":"Pho Real Saigon","servesCuisine":["Vietnamese","Thai"],"priceRange":"$","address":{"@type":"PostalAddress","streetAddress":"10009 E Hampden Ave","addressLocality":"Denver","addressRegion":"CO","postalCode":"80231","addressCountry":"US"},"hasMenu":"https://uchralpurevdorj.com/pho-real-saigon/order/","acceptsReservations":false}
 </script>
 <style>
 :root{
@@ -166,11 +167,6 @@ section{position:relative}
 .map{position:relative;border-radius:4px;overflow:hidden;min-height:420px;background:var(--ink2)}
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) invert(.92) sepia(.25) contrast(.9)}
 
-/* ---------- footer ---------- */
-footer{padding:80px clamp(18px,4vw,48px) 120px;border-top:1px solid rgba(243,230,208,.12);overflow:hidden}
-footer .huge{font-family:var(--serif);font-weight:300;font-size:clamp(64px,17vw,300px);line-height:.85;letter-spacing:-.06em;white-space:nowrap}
-footer .huge em{font-style:italic;color:var(--chili)}
-footer .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:40px;color:var(--muted);font-size:13px}
 
 /* ---------- mobile sticky order ---------- */
 .sticky{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;gap:10px;transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -197,7 +193,7 @@ footer .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 <nav>
   <a href="#top" class="logo">Phở Real <em>Saigon</em></a>
   <div class="links"><a href="#story">Story</a><a href="#menu">Menu</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></div>
-  <a class="pill red" href="https://www.skiplinow.com/shop/850933a" target="_blank" rel="noopener">Order Online</a>
+  <a class="pill red" href="order/">Order Online</a>
 </nav>
 
 <!-- HERO -->
@@ -210,7 +206,7 @@ footer .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     <h1><span class="line"><span>Broth worth</span></span><span class="line"><span>the <em>wait.</em></span></span></h1>
     <p class="sub">A family-run phở house in Southeast Denver. Slow-simmered broth, fresh rolls and Saigon favorites, served the way the family makes it at home.</p>
     <div class="ctas">
-      <a class="pill red" href="https://www.skiplinow.com/shop/850933a" target="_blank" rel="noopener">Order Online <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <a class="pill red" href="order/">Order Online <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
       <a class="pill ghost" href="#menu">See Signature Dishes</a>
     </div>
   </div>
@@ -311,21 +307,28 @@ footer .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
       <div><small>Address</small><p>10009 E Hampden Ave<br>Denver, CO 80231</p></div>
       <div><small>Hours</small><p>Sunday · 11:00 AM – 8:30 PM<br>Mon – Sat · [confirm with owner]</p><p class="note">Demo: hours to be confirmed.</p></div>
       <div><small>Dine in · Take out · Delivery</small><p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-        <a class="pill red" href="https://www.skiplinow.com/shop/850933a" target="_blank" rel="noopener">Order Online</a>
+        <a class="pill red" href="order/">Order Online</a>
         <a class="pill ghost" href="https://www.google.com/maps/dir/?api=1&destination=Pho+Real+Saigon+10009+E+Hampden+Ave+Denver+CO+80231" target="_blank" rel="noopener">Directions</a></p></div>
     </div>
   </div>
   <div class="map"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=Pho+Real+Saigon,+10009+E+Hampden+Ave,+Denver,+CO+80231&output=embed"></iframe></div>
 </section>
 
-<footer>
-  <div class="huge" id="huge">Phở Real <em>Saigon</em></div>
-  <div class="meta"><span>© Phở Real Saigon · 10009 E Hampden Ave, Denver</span><a href="/" style="text-decoration:underline">Concept site by Uchral</a></div>
+<footer class="ft">
+  <div class="cta"><div><h2>Hungry <em>yet?</em></h2><p>Order direct for pickup — no app fees, and every dollar stays with the family kitchen.</p></div><a class="pill red" href="order/">Start your order →</a></div>
+  <div class="cols">
+    <div class="brand"><div class="mark">Phở Real <em>Saigon</em></div><p>Family-owned Vietnamese kitchen in Southeast Denver.</p><span class="open"><i></i>Dine in · Take out · Order online</span></div>
+    <div><h4>Visit</h4><p>10009 E Hampden Ave<br>Denver, CO 80231</p><a href="https://www.google.com/maps/dir/?api=1&destination=Pho+Real+Saigon+10009+E+Hampden+Ave+Denver+CO+80231" target="_blank" rel="noopener">Get directions →</a></div>
+    <div><h4>Hours</h4><p>Sunday · 11 AM – 8:30 PM<br>Mon – Sat · to confirm</p></div>
+    <div><h4>Explore</h4><a href="./">Home</a><a href="order/">Order online</a><a href="#menu">Signature dishes</a><a href="#reviews">Reviews</a></div>
+  </div>
+  <div class="word">Phở Real <em>Saigon</em></div>
+  <div class="base"><span>© 2026 Phở Real Saigon</span><span>Concept site by <a href="/">Uchral</a> · demo, not a live store</span></div>
 </footer>
 
 <div class="sticky" id="sticky">
   <a class="pill ghost" href="https://www.google.com/maps/dir/?api=1&destination=Pho+Real+Saigon+10009+E+Hampden+Ave+Denver+CO+80231" target="_blank" rel="noopener">Directions</a>
-  <a class="pill red" href="https://www.skiplinow.com/shop/850933a" target="_blank" rel="noopener">Order Online</a>
+  <a class="pill red" href="order/">Order Online</a>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -434,7 +437,7 @@ footer .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
   gsap.from('.bowl',{rotate:-120,scale:.6,opacity:0,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:'#bowl',start:'top 80%'}});
 
   // footer giant text slide
-  gsap.fromTo('#huge',{xPercent:10},{xPercent:-12,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
+  gsap.fromTo('.ft .word',{xPercent:8},{xPercent:-14,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
 
   // mobile sticky order bar
   ScrollTrigger.create({start:function(){return innerHeight*.7},onUpdate:function(s){sticky.classList.toggle('show',s.scroll()>innerHeight*.7 && s.progress<.97)}});
