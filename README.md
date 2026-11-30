@@ -1,6 +1,6 @@
 # VS-Code-files
 
-Personal site: **https://uchralpurevdorj.com** (GitHub Pages, `CNAME`). The home page (`index.html`) links to the projects below.
+Personal site: **https://uchralpurevdorj.com** (GitHub Pages, `CNAME`). The root (`index.html`) is currently the **Phở Real Saigon concept demo** (pitch site, `noindex`). The projects hub moved to `projects/` and links to the projects below.
 
 | Folder | What it is |
 |---|---|
