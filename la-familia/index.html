@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taqueria La Familia — Tacos, breakfast burritos & green chile in Highland, Denver</title>
+<meta name="description" content="Family-owned taqueria on W 32nd Ave in Denver’s Highland. Al pastor, lengua, smothered breakfast burritos, house chorizo and free chips & homemade salsa. Order online.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b3fa0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cob:#1b3fa0;--cob2:#2550c4;--navy:#14204a;--mari:#ff9f1c;--chile:#d62828;--nopal:#2a9d4b;--rosa:#ff5fa2;--cream:#fff4e0;
+  --slab:"Alfa Slab One",Georgia,serif;--sans:"Archivo",system-ui,sans-serif;--hand:"Caveat",cursive;--pad:clamp(18px,5vw,72px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--cream);color:var(--navy);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:8px;border:2.5px solid var(--navy);font-weight:800;font-size:15px;box-shadow:4px 4px 0 var(--navy);transition:transform .15s,box-shadow .15s;background:var(--cream)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--navy)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
+.btn.red{background:var(--chile);color:var(--cream)}
+.btn.mari{background:var(--mari)}
+.btn.blue{background:var(--cob);color:var(--cream)}
+
+/* papel picado */
+.picado{position:absolute;left:0;right:0;top:66px;height:90px;pointer-events:none;z-index:3;overflow:hidden}
+.picado .str{position:absolute;left:-2%;right:-2%;top:6px;height:2px;background:rgba(255,244,224,.6)}
+.picado .fl{position:absolute;top:6px;width:70px;height:78px;transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate}
+.picado .fl svg{width:100%;height:100%}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* nav */
+nav.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px var(--pad);background:var(--cream);border-bottom:3px solid var(--navy)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mk{width:42px;height:42px;border-radius:50%;background:var(--chile);border:2.5px solid var(--navy);display:grid;place-items:center;font-size:22px;flex-shrink:0;transform:rotate(-8deg)}
+.logo .wm{font-family:var(--slab);font-size:21px;line-height:.9;text-transform:uppercase}
+.logo .wm small{display:block;font-family:var(--sans);font-size:9.5px;font-weight:800;letter-spacing:.24em;margin-top:4px;color:var(--cob)}
+.logo .wm em{font-style:normal;color:var(--chile)}
+nav.top .links{display:flex;gap:24px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+nav.top .links a:hover{color:var(--chile)}
+nav.top .right{display:flex;align-items:center;gap:10px}
+.lang{display:flex;border:2.5px solid var(--navy);border-radius:8px;overflow:hidden;font-weight:800;font-size:12px}
+.lang button{padding:7px 10px}
+.lang button.on{background:var(--navy);color:var(--mari)}
+.now{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;white-space:nowrap}
+.now i{width:9px;height:9px;border-radius:50%;background:#999;border:2px solid var(--navy)}
+.now.open i{background:var(--nopal)}
+nav.top .btn{padding:9px 16px;font-size:14px;box-shadow:3px 3px 0 var(--navy)}
+
+/* hero */
+.hero{position:relative;background:var(--cob);color:var(--cream);padding:170px var(--pad) 80px;min-height:100svh;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;overflow:hidden;border-bottom:3px solid var(--navy)}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,255,255,.05) 58px 60px);pointer-events:none}
+.hero .stamp{display:inline-block;font-family:var(--hand);font-size:clamp(24px,2.4vw,32px);color:var(--mari);transform:rotate(-3deg)}
+.hero h1{font-family:var(--slab);font-weight:400;font-size:clamp(56px,10vw,160px);line-height:.86;text-transform:uppercase;margin:14px 0 24px;letter-spacing:-.01em}
+.hero h1 .w{display:block;overflow:hidden}
+.hero h1 .w>span{display:inline-block}
+.hero h1 .o{color:var(--mari);-webkit-text-stroke:0}
+.hero h1 .s{color:transparent;-webkit-text-stroke:2px var(--cream)}
+.hero p{max-width:480px;font-size:clamp(16px,1.4vw,19px);color:rgba(255,244,224,.86)}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero .ctas .btn{border-color:var(--navy)}
+.hero .facts{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.hero .facts span{padding:8px 12px;border:2px solid rgba(255,244,224,.4);border-radius:99px;font-size:13px;font-weight:700}
+.hero .facts b{color:var(--mari)}
+.deck{position:relative;height:clamp(380px,40vw,520px);justify-self:center;width:100%;max-width:420px}
+.lcard{position:absolute;left:50%;top:50%;width:clamp(210px,20vw,280px);aspect-ratio:5/8;margin:0;border-radius:12px;background:var(--cream);border:3px solid var(--navy);box-shadow:8px 8px 0 var(--navy);padding:12px;display:flex;flex-direction:column;color:var(--navy);transform-origin:50% 120%;transform:translate(-50%,-50%)}
+.lcard .num{font-family:var(--slab);font-size:20px;line-height:1;align-self:flex-start;background:var(--cream);padding:0 2px}
+.lcard .pic{flex:1;margin:6px 0 8px;border:2.5px solid var(--navy);border-radius:4px;overflow:hidden;background:var(--mari)}
+.lcard .pic img{width:100%;height:100%;object-fit:cover}
+.lcard .nm{font-family:var(--slab);text-transform:uppercase;text-align:center;font-size:clamp(16px,1.5vw,20px);border:2.5px solid var(--navy);border-radius:4px;padding:6px 4px;background:var(--cream)}
+.lcard.c1{transform:translate(-50%,-50%) translateX(-62px) rotate(-14deg)}.lcard.c2{transform:translate(-50%,-50%) rotate(-2deg)}.lcard.c3{transform:translate(-50%,-50%) translateX(62px) rotate(11deg)}
+.lcard.c1 .pic{background:var(--chile)}.lcard.c2 .pic{background:var(--nopal)}.lcard.c3 .pic{background:var(--rosa)}
+
+/* ticker */
+.tick{background:var(--mari);border-bottom:3px solid var(--navy);overflow:hidden;white-space:nowrap;padding:14px 0}
+.tick .tr{display:inline-flex;animation:mq 28s linear infinite}
+.tick span{font-family:var(--slab);text-transform:uppercase;font-size:clamp(18px,2vw,26px);padding:0 22px;display:inline-flex;align-items:center;gap:22px}
+.tick span::after{content:"✿";color:var(--chile)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+.sec{padding:clamp(80px,10vw,140px) var(--pad);position:relative}
+.kick{font-family:var(--hand);font-size:clamp(24px,2.2vw,30px);color:var(--chile);display:inline-block;transform:rotate(-2deg)}
+h2.big{font-family:var(--slab);font-weight:400;text-transform:uppercase;font-size:clamp(44px,6.6vw,104px);line-height:.9;margin-top:8px}
+h2.big em{font-style:normal;color:var(--chile)}
+
+/* lotería menu */
+.lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.lhead p{max-width:420px;color:rgba(20,32,74,.72)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:40px 0 34px}
+.tabs button{padding:10px 16px;border:2.5px solid var(--navy);border-radius:8px;font-weight:800;font-size:14px;background:#fff;transition:all .15s}
+.tabs button.on{background:var(--navy);color:var(--mari)}
+.tabs .loto{margin-left:auto;background:var(--rosa);color:var(--navy);box-shadow:3px 3px 0 var(--navy)}
+.tabs .loto:hover{transform:translate(-1px,-1px)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
+.card{perspective:1200px;aspect-ratio:5/8;cursor:pointer}
+.card .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;border:3px solid var(--navy);box-shadow:6px 6px 0 var(--navy);background:#fff}
+.card .f{padding:10px;display:flex;flex-direction:column}
+.card .f .num{font-family:var(--slab);font-size:18px;line-height:1}
+.card .f .pic{flex:1;margin:6px 0 8px;border:2.5px solid var(--navy);border-radius:4px;overflow:hidden}
+.card .f .pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .f .pic img{transform:scale(1.07)}
+.card .f .nm{font-family:var(--slab);text-transform:uppercase;text-align:center;font-size:15px;line-height:1.1;border:2.5px solid var(--navy);border-radius:4px;padding:7px 4px}
+.card .f .pr{position:absolute;right:16px;top:8px;font-family:var(--slab);font-size:16px;background:var(--mari);border:2px solid var(--navy);border-radius:99px;padding:2px 9px}
+.card .b{transform:rotateY(180deg);padding:18px;display:flex;flex-direction:column;background:var(--navy);color:var(--cream)}
+.card .b .num{font-family:var(--slab);font-size:15px;color:var(--mari)}
+.card .b h3{font-family:var(--slab);font-weight:400;text-transform:uppercase;font-size:22px;line-height:1;margin:10px 0 4px}
+.card .b .en{font-family:var(--hand);font-size:22px;color:var(--mari)}
+.card .b p{font-size:14px;opacity:.85;margin-top:10px;flex:1}
+.card .b .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .b .row b{font-family:var(--slab);font-size:24px;font-weight:400}
+.card .b .add{background:var(--mari);color:var(--navy);border:2px solid var(--cream);border-radius:8px;padding:9px 12px;font-weight:800;font-size:13px}
+.card.hit .f{animation:hit 1s ease 2}
+@keyframes hit{50%{box-shadow:6px 6px 0 var(--chile),0 0 0 6px var(--rosa)}}
+.bg1 .pic{background:var(--chile)}.bg2 .pic{background:var(--nopal)}.bg3 .pic{background:var(--mari)}.bg4 .pic{background:var(--rosa)}.bg0 .pic{background:var(--cob)}
+.note{font-size:13px;color:rgba(20,32,74,.6);margin-top:28px}
+
+/* desayuno */
+.desa{background:var(--chile);color:var(--cream);border-top:3px solid var(--navy);border-bottom:3px solid var(--navy);overflow:hidden}
+.desa .kick{color:var(--mari)}
+.desa h2.big em{color:var(--mari)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
+.clock{font-family:var(--slab);font-size:clamp(90px,16vw,240px);line-height:.85;color:var(--mari);text-shadow:6px 6px 0 var(--navy);letter-spacing:-.02em}
+.clock small{display:block;font-size:.22em;color:var(--cream);text-shadow:none;letter-spacing:.06em;margin-top:10px}
+.feat{background:var(--cream);color:var(--navy);border:3px solid var(--navy);border-radius:14px;box-shadow:10px 10px 0 var(--navy);overflow:hidden;transform:rotate(1.5deg)}
+.feat .pic{aspect-ratio:16/10;background:var(--mari);border-bottom:3px solid var(--navy)}
+.feat .pic img{width:100%;height:100%;object-fit:cover}
+.feat .tx{padding:22px}
+.feat h3{font-family:var(--slab);font-weight:400;text-transform:uppercase;font-size:clamp(26px,2.6vw,36px);line-height:1}
+.feat p{margin:8px 0 16px;color:rgba(20,32,74,.75)}
+.feat .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.feat .row b{font-family:var(--slab);font-size:36px;font-weight:400}
+.smother{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.smother button{padding:9px 13px;border:2px solid var(--navy);border-radius:8px;font-weight:800;font-size:13px}
+.smother button.on{background:var(--nopal);color:#fff}
+
+/* promesas */
+.prom{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:50px}
+.pm{border:3px solid var(--navy);border-radius:14px;padding:26px 22px;background:#fff;box-shadow:6px 6px 0 var(--navy)}
+.pm .ic{font-size:40px;line-height:1}
+.pm h3{font-family:var(--slab);font-weight:400;text-transform:uppercase;font-size:22px;line-height:1.05;margin:16px 0 8px}
+.pm p{font-size:15px;color:rgba(20,32,74,.72)}
+.pm:nth-child(1){background:#fff0d6}.pm:nth-child(2){background:#ffe3ee}.pm:nth-child(3){background:#e3f3e6}.pm:nth-child(4){background:#e3eaff}
+
+/* press */
+.press{background:var(--navy);color:var(--cream);text-align:center;overflow:hidden}
+.press .q{font-family:var(--slab);text-transform:uppercase;font-size:clamp(46px,9vw,140px);line-height:.88;margin:18px 0}
+.press .q span{display:block}
+.press .q span:nth-child(2){color:var(--mari)}
+.press cite{font-style:normal;font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase;opacity:.75}
+.press .kick{color:var(--rosa)}
+.stars{display:flex;justify-content:center;gap:clamp(20px,5vw,70px);margin-top:60px;flex-wrap:wrap}
+.stars div b{display:block;font-family:var(--slab);font-size:clamp(44px,5vw,70px);font-weight:400;line-height:1;color:var(--mari)}
+.stars div>span{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+
+/* visit */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);margin-top:44px}
+.hours{border:3px solid var(--navy);border-radius:14px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--navy)}
+.hours .r{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:2px dashed rgba(20,32,74,.18);font-weight:600}
+.hours .r:last-child{border-bottom:0}
+.hours .r.off{color:rgba(20,32,74,.5);text-decoration:line-through}
+.hours .r.today{background:var(--mari);font-weight:800;text-decoration:none}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.info h4{font-family:var(--hand);font-size:26px;color:var(--chile);line-height:1}
+.info a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.mapbox{position:relative;border:3px solid var(--navy);border-radius:14px;overflow:hidden;min-height:420px;background:var(--mari);box-shadow:6px 6px 0 var(--navy)}
+.mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+footer{background:var(--cob);color:var(--cream);padding:clamp(70px,9vw,120px) var(--pad) 40px;overflow:hidden;border-top:3px solid var(--navy)}
+footer .cta{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+footer h2{font-family:var(--slab);font-weight:400;text-transform:uppercase;font-size:clamp(44px,6vw,96px);line-height:.9}
+footer h2 em{font-style:normal;color:var(--mari)}
+footer .word{font-family:var(--slab);text-transform:uppercase;font-size:clamp(70px,16vw,260px);line-height:.85;margin:60px 0 30px;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(255,159,28,.5)}
+footer .word em{font-style:normal;color:var(--mari);-webkit-text-stroke:0}
+footer .base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.7;border-top:2px solid rgba(255,244,224,.2);padding-top:22px}
+footer .base a{text-decoration:underline}
+
+.sticky{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;display:none;gap:10px}
+.sticky a{flex:1;justify-content:center}
+.toast{position:fixed;left:50%;top:84px;z-index:90;transform:translate(-50%,-20px);opacity:0;background:var(--navy);color:var(--mari);padding:12px 18px;border-radius:8px;font-size:14px;font-weight:800;transition:all .3s;pointer-events:none;white-space:nowrap;border:2px solid var(--mari)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1020px){
+  nav.top .links{display:none}
+  .hero{grid-template-columns:1fr;padding-top:150px}
+  .deck{height:360px;order:2}
+  .dgrid,.vgrid{grid-template-columns:1fr}
+  .prom{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+  nav.top .right .btn,.hero .ctas .btn.mari{display:none}
+  .now span{display:none}
+  .sticky{display:flex}
+  footer{padding-bottom:110px}
+  .logo .wm{font-size:17px}
+  .logo .mk{width:36px;height:36px;font-size:18px}
+  .picado .fl{width:54px;height:60px}
+  .board{grid-template-columns:1fr 1fr;gap:14px}
+  .card .f .nm{font-size:12px;padding:5px 2px}
+  .card .f .pr{font-size:13px;right:12px}
+  .card .b{padding:12px}.card .b h3{font-size:16px}.card .b .en{font-size:18px}.card .b p{font-size:12px;margin-top:6px;overflow:hidden}
+  .card .b .row{flex-direction:column;align-items:stretch;gap:6px}.card .b .row b{font-size:20px}
+  .tabs .loto{margin-left:0}
+  .prom,.info{grid-template-columns:1fr}
+  .mapbox{min-height:320px}
+  .feat{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav">
+  <a href="#top" class="logo" aria-label="Taqueria La Familia home"><span class="mk">🌮</span><span class="wm">La <em>Familia</em><small>Taqueria · Highland</small></span></a>
+  <div class="links"><a href="#menu" data-es="Menú">Menu</a><a href="#desayuno" data-es="Desayuno">Breakfast</a><a href="#familia" data-es="La familia">The family</a><a href="#visit" data-es="Visítanos">Visit</a></div>
+  <div class="right">
+    <span class="now" id="now"><i></i><span>…</span></span>
+    <div class="lang" id="lang"><button class="on" data-l="en">EN</button><button data-l="es">ES</button></div>
+    <a class="btn red" href="order/" data-es="Ordenar">Order online</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="picado" id="picado"><div class="str"></div></div>
+  <div>
+    <span class="stamp" data-es="“Si sabes, sabes.” — Westword">“If you know, you know.” — Westword</span>
+    <h1><span class="w"><span>Tacos</span></span><span class="w"><span class="o">de la</span></span><span class="w"><span class="s">Familia</span></span></h1>
+    <p data-es="Una taquería familiar en la 32, en Highland. Al pastor, lengua, burritos de desayuno bañados en chile verde, chorizo hecho en casa y chips con salsa casera gratis con tu orden.">A family taqueria on 32nd Ave in Highland. Al pastor, lengua, smothered breakfast burritos, house-made chorizo, and free chips with homemade salsa on every order.</p>
+    <div class="ctas"><a class="btn mari" href="#menu" data-es="Ver el menú">See the menu</a><a class="btn red" href="order/" data-es="Ordenar en línea →">Order online →</a></div>
+    <div class="facts"><span><b>★ 4.7</b> · 1,000+ Google reviews</span><span data-es="Desayuno desde las <b>8:30</b>">Breakfast from <b>8:30</b></span><span data-es="Menú <b>vegetariano</b>"><b>Veggie</b> menu</span></div>
+  </div>
+  <div class="deck" id="deck">
+    <div class="lcard c1"><span class="num">03</span><div class="pic"><img src="https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=600&q=70" alt=""></div><div class="nm">La Lengua</div></div>
+    <div class="lcard c2"><span class="num">08</span><div class="pic"><img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=70" alt=""></div><div class="nm">El Burrito</div></div>
+    <div class="lcard c3"><span class="num">01</span><div class="pic"><img src="https://images.unsplash.com/photo-1613514785940-daed07799d9b?auto=format&fit=crop&w=600&q=70" alt=""></div><div class="nm">El Pastor</div></div>
+  </div>
+</header>
+
+<div class="tick" aria-hidden="true"><div class="tr" id="tick"></div></div>
+
+<section class="sec" id="menu">
+  <div class="lhead">
+    <div><span class="kick" data-es="¡Escoge una carta!">Pick a card!</span><h2 class="big" data-es="La <em>Lotería</em><br>del menú">The menu<br><em>Lotería</em></h2></div>
+    <p data-es="Toca una carta para voltearla y agregarla a tu orden. ¿No sabes qué pedir? Dale a ¡Lotería! y la suerte escoge por ti.">Tap a card to flip it and add it to your order. Can’t decide? Hit ¡Lotería! and let luck pick for you.</p>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="board" id="board"></div>
+  <p class="note" data-es="Precios de un listado en línea anterior. Confirmar con el restaurante.">Prices from an earlier online listing. Confirm with the restaurant.</p>
+</section>
+
+<section class="sec desa" id="desayuno">
+  <div class="dgrid">
+    <div>
+      <span class="kick" data-es="Buenos días">Buenos días</span>
+      <h2 class="big" data-es="Desayuno<br><em>todo el día.</em>">Breakfast<br><em>starts early.</em></h2>
+      <div class="clock" id="clock">8:30<small data-es="AM · lun, mié–dom">AM · Mon, Wed–Sun</small></div>
+    </div>
+    <div class="feat">
+      <div class="pic"><img loading="lazy" src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=70" alt="Smothered breakfast burrito"></div>
+      <div class="tx">
+        <h3 data-es="Burrito de desayuno">Breakfast burrito</h3>
+        <p data-es="Huevo, papas y tocino o chorizo de la casa, bañado en chile verde.">Eggs, potatoes and bacon or house chorizo, smothered in green chile.</p>
+        <div class="smother" id="bmeat"><button class="on" data-i="0">Bacon</button><button data-i="1">Chorizo</button></div>
+        <div class="smother" id="bgc"><button class="on" data-i="0" data-es="Chile verde">Green chile</button><button data-i="1" data-es="Chile verde vegetariano">Veggie green chile</button></div>
+        <div class="row"><b>$7.50</b><button class="btn mari" id="addB" data-es="Agregar a la orden">Add to order</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="familia">
+  <span class="kick" data-es="Hecho en casa">Made in the house</span>
+  <h2 class="big" data-es="Así lo hace<br><em>la familia.</em>">How the<br><em>family</em> does it.</h2>
+  <div class="prom">
+    <div class="pm"><div class="ic">🌶️</div><h3 data-es="Salsas caseras">Homemade salsas</h3><p data-es="Chips y salsa gratis con cada orden.">Free chips and salsa with every order.</p></div>
+    <div class="pm"><div class="ic">🐖</div><h3 data-es="Chorizo de la casa">House chorizo</h3><p data-es="Hecho aquí mismo, para el desayuno y más.">Made right here, for breakfast and beyond.</p></div>
+    <div class="pm"><div class="ic">🌱</div><h3 data-es="Menú vegetariano">Veggie menu</h3><p data-es="Frijoles sin manteca y chile verde vegetariano.">Beans made without lard, plus a veggie green chile.</p></div>
+    <div class="pm"><div class="ic">👨‍👩‍👧</div><h3 data-es="Familia de verdad">Family-run</h3><p data-es="Una familia, una cocina, porciones grandes y precios justos.">One family, one kitchen, big portions, fair prices.</p></div>
+  </div>
+</section>
+
+<section class="sec press">
+  <span class="kick" data-es="Lo que dicen">What they say</span>
+  <div class="q"><span data-es="Si sabes,">If you know,</span><span data-es="sabes.">you know.</span></div>
+  <cite>Westword · Best Budget-Friendly Mexican 2024</cite>
+  <div class="stars"><div><b data-n="4.7" data-d="1">4.7</b><span data-es="Estrellas en Google">Google stars</span></div><div><b><span data-n="1000">1,000</span>+</b><span data-es="Reseñas">Reviews</span></div><div><b>$</b><span data-es="Precios de barrio">Neighborhood prices</span></div></div>
+</section>
+
+<section class="sec" id="visit">
+  <span class="kick" data-es="Te esperamos">Come on by</span>
+  <h2 class="big" data-es="Visítanos en<br><em>la 32.</em>">Find us on<br><em>32nd Ave.</em></h2>
+  <div class="vgrid">
+    <div>
+      <div class="hours" id="hours"></div>
+      <div class="info">
+        <div><h4 data-es="Dirección">Address</h4><p>2642 W 32nd Ave<br>Denver, CO 80211</p><a href="https://www.google.com/maps/dir/?api=1&destination=Taqueria+La+Familia+2642+W+32nd+Ave+Denver+CO+80211" target="_blank" rel="noopener" data-es="Cómo llegar">Get directions</a></div>
+        <div><h4 data-es="Llámanos">Call</h4><p><a href="tel:+13034332332">(303) 433-2332</a></p><p style="font-size:14px;opacity:.7;margin-top:6px" data-es="Se habla español.">Se habla español.</p></div>
+      </div>
+    </div>
+    <div class="mapbox"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=Taqueria+La+Familia,+2642+W+32nd+Ave,+Denver,+CO+80211&output=embed"></iframe></div>
+  </div>
+</section>
+
+<footer>
+  <div class="cta"><h2 data-es="¿Tienes<br><em>hambre?</em>">Hungry?<br><em>Vámonos.</em></h2><a class="btn mari" href="order/" data-es="Ordenar en línea →">Order online →</a></div>
+  <div class="word">La <em>Familia</em></div>
+  <div class="base"><span>© 2026 Taqueria La Familia · 2642 W 32nd Ave, Denver</span><span>Concept site by <a href="/">Uchral</a> · demo, not a live store</span></div>
+</footer>
+
+<div class="sticky"><a class="btn" href="tel:+13034332332" data-es="Llamar">Call</a><a class="btn red" href="order/" data-es="Ordenar">Order online</a></div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  var P=window.PRS,$=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,lang='en';
+  try{lang=localStorage.getItem('tlf-lang')||'en'}catch(e){}
+
+  // papel picado flags
+  var cols=['#ff5fa2','#ff9f1c','#2a9d4b','#d62828','#fff4e0','#ff9f1c'],pic=$('#picado'),n=Math.ceil(innerWidth/80)+1,fh='';
+  for(var i=0;i<n;i++){fh+='<div class="fl" style="left:'+(i*80-10)+'px;animation-delay:'+(-i*.4)+'s"><svg viewBox="0 0 70 78"><path fill="'+cols[i%cols.length]+'" d="M0 0h70v66l-7 6-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6V0z"/><g fill="#1b3fa0"><circle cx="35" cy="28" r="9"/><path d="M12 14h8v8h-8zM50 14h8v8h-8zM18 44l5-5 5 5-5 5zM42 44l5-5 5 5-5 5z"/><circle cx="35" cy="52" r="3"/></g></svg></div>'}
+  pic.insertAdjacentHTML('beforeend',fh);
+
+  // ticker
+  var T={en:['Free chips & homemade salsa','House-made chorizo','Veggie green chile','Breakfast from 8:30','Se habla español'],es:['Chips y salsa casera gratis','Chorizo hecho en casa','Chile verde vegetariano','Desayuno desde las 8:30','Se habla español']};
+  function tick(){var h=T[lang].map(function(t){return '<span>'+t+'</span>'}).join('');$('#tick').innerHTML=h+h}
+
+  // hours / open now — Mon & Wed–Sun 8:30–21, Tue closed
+  var D={en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],es:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado']};
+  function den(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'long',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=x.value});return{d:D.en.indexOf(o.weekday),h:(+o.hour%24)+(+o.minute)/60}}
+  var t=den(),openDay=t.d!==2,isOpen=openDay&&t.h>=8.5&&t.h<21;
+  function hours(){
+    $('#now').classList.toggle('open',isOpen);
+    $('#now span').textContent=isOpen?(lang==='es'?'Abierto · hasta 9 PM':'Open · till 9 PM'):(lang==='es'?'Cerrado ahora':'Closed now');
+    $('#hours').innerHTML=[1,2,3,4,5,6,0].map(function(d){var off=d===2;return '<div class="r'+(off?' off':'')+(d===t.d?' today':'')+'"><span>'+D[lang][d]+(d===t.d?(lang==='es'?' · hoy':' · today'):'')+'</span><span>'+(off?(lang==='es'?'Cerrado':'Closed'):'8:30 AM – 9 PM')+'</span></div>'}).join('');
+  }
+
+  // toast
+  var tt;function toast(m){var el=$('#toast');el.textContent='✓ '+m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},2000)}
+  function addLine(it,opts){opts=opts||(it.mods||[]).map(function(g){return g.opts[(g.def||[0])[0]][0]});P.Cart.add({id:it.id,name:it.name,opts:opts,note:'',unit:it.p,qty:1,key:opts.join('|')+'#'});
+    toast((lang==='es'?'Agregado: ':'Added: ')+it.name+' · '+P.Cart.count()+(lang==='es'?' en tu orden':' in cart'))}
+
+  // lotería board
+  var cat=0;
+  function tabs(){$('#tabs').innerHTML=P.MENU.map(function(c,i){return '<button class="'+(i===cat?'on':'')+'" data-c="'+i+'">'+esc(c.cat)+'</button>'}).join('')+'<button class="loto" id="loto">¡Lotería! 🎲</button>'}
+  function board(anim){var items=P.MENU[cat].items;
+    $('#board').innerHTML=items.map(function(i,k){return '<div class="card bg'+(k%5)+'" data-id="'+i.id+'"><div class="in">'+
+      '<div class="f"><span class="num">'+esc(i.no)+'</span><span class="pr">'+P.money(i.p)+'</span><div class="pic">'+(i.img?'<img loading="lazy" src="'+P.U(i.img,500)+'" alt="" onerror="this.remove()">':'')+'</div><div class="nm">'+esc(i.name)+'</div></div>'+
+      '<div class="b"><span class="num">Nº '+esc(i.no)+'</span><h3>'+esc(i.name)+'</h3><span class="en">'+esc(i.en)+'</span><p>'+esc(i.d)+'</p><div class="row"><b>'+P.money(i.p)+'</b><button class="add" data-add="'+i.id+'">'+(lang==='es'?'+ Agregar':'+ Add')+'</button></div></div>'+
+      '</div></div>'}).join('');
+    if(anim&&window.gsap&&!reduce)gsap.from('#board .card',{y:60,rotate:function(){return gsap.utils.random(-10,10)},opacity:0,duration:.6,stagger:.05,ease:'back.out(1.4)'})}
+  $('#tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.id==='loto'){var cards=$$('#board .card');cards.forEach(function(c){c.classList.remove('flip','hit')});var pick=cards[Math.floor(Math.random()*cards.length)];
+      if(window.gsap&&!reduce){gsap.fromTo(cards,{rotate:0},{rotate:function(){return gsap.utils.random(-8,8)},duration:.15,yoyo:true,repeat:3,stagger:.02,onComplete:function(){gsap.set(cards,{rotate:0});pick.classList.add('flip','hit')}})}else pick.classList.add('flip','hit');
+      return}
+    cat=+b.dataset.c;tabs();board(true)};
+  $('#board').onclick=function(e){var a=e.target.closest('[data-add]');if(a){e.stopPropagation();addLine(P.ALL[a.dataset.add]);return}
+    var c=e.target.closest('.card');if(c)c.classList.toggle('flip')};
+
+  // breakfast builder
+  var bm=0,bg=0;
+  $('#bmeat').onclick=function(e){var b=e.target.closest('button');if(!b)return;bm=+b.dataset.i;$$('#bmeat button').forEach(function(x){x.classList.toggle('on',x===b)})};
+  $('#bgc').onclick=function(e){var b=e.target.closest('button');if(!b)return;bg=+b.dataset.i;$$('#bgc button').forEach(function(x){x.classList.toggle('on',x===b)})};
+  $('#addB').onclick=function(){var it=P.ALL.e1;addLine(it,[it.mods[0].opts[bm][0],it.mods[1].opts[bg][0]])};
+
+  // language
+  var els=$$('[data-es]');els.forEach(function(el){el.dataset.en=el.innerHTML});
+  function setLang(l){lang=l;try{localStorage.setItem('tlf-lang',l)}catch(e){}document.documentElement.lang=l;
+    els.forEach(function(el){el.innerHTML=el.dataset[l]});$$('#lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===l)});
+    tick();hours();board(false)}
+  $('#lang').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.l!==lang)setLang(b.dataset.l)};
+
+  tabs();setLang(lang);
+
+  if(!window.gsap||reduce)return;
+  gsap.registerPlugin(ScrollTrigger);
+  if(window.Lenis){var lenis=new Lenis({lerp:.1});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(function(x){lenis.raf(x*1000)});gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el){e.preventDefault();lenis.scrollTo(el,{offset:-70})}})})}
+
+  // hero intro: deal the lotería cards
+  var fan=[{x:-62,r:-14},{x:0,r:-2},{x:62,r:11}],lc=$$('.lcard');
+  var tl=gsap.timeline();
+  tl.from('.hero h1 .w>span',{yPercent:110,duration:.9,stagger:.09,ease:'expo.out'})
+    .from('.hero .stamp,.hero p,.hero .ctas,.hero .facts',{y:24,opacity:0,duration:.7,stagger:.07,ease:'power3.out'},'-=.55')
+    .fromTo(lc,{xPercent:-50,yPercent:-50,x:0,y:-500,rotate:-40,opacity:0},{x:function(i){return fan[i].x},y:0,rotate:function(i){return fan[i].r},opacity:1,duration:.9,stagger:.13,ease:'back.out(1.3)'},'-=.9')
+    .from('.picado .fl',{y:-90,duration:.6,stagger:.03,ease:'bounce.out'},'-=1');
+  var deck=$('#deck');
+  deck.addEventListener('mouseenter',function(){gsap.to(lc,{x:function(i){return fan[i].x*1.9},rotate:function(i){return fan[i].r*1.6},duration:.5,ease:'power3.out'})});
+  deck.addEventListener('mouseleave',function(){gsap.to(lc,{x:function(i){return fan[i].x},rotate:function(i){return fan[i].r},duration:.5,ease:'power3.out'})});
+  gsap.to('#deck',{yPercent:-18,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+  // reveals
+  $$('h2.big').forEach(function(h){gsap.from(h,{y:60,opacity:0,duration:.9,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 85%'}})});
+  ScrollTrigger.create({trigger:'#board',start:'top 85%',once:true,onEnter:function(){board(true)}});
+  gsap.from('.clock',{scale:.6,opacity:0,duration:1,ease:'back.out(2)',scrollTrigger:{trigger:'.desa',start:'top 70%'}});
+  gsap.from('.feat',{y:80,rotate:8,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.desa',start:'top 65%'}});
+  gsap.from('.pm',{y:70,rotate:function(i){return [-5,3,-3,5][i]},opacity:0,duration:.8,stagger:.1,ease:'back.out(1.4)',scrollTrigger:{trigger:'.prom',start:'top 80%'}});
+  gsap.from('.press .q span',{xPercent:function(i){return i?40:-40},opacity:0,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'.press',start:'top 70%'}});
+  $$('.stars [data-n]').forEach(function(el){var n=+el.dataset.n,d=+(el.dataset.d||0),o={v:0};
+    gsap.to(o,{v:n,duration:1.4,ease:'power2.out',scrollTrigger:{trigger:'.stars',start:'top 85%'},onUpdate:function(){el.textContent=d?o.v.toFixed(d):Math.round(o.v).toLocaleString()}})});
+  gsap.from('.hours .r',{x:-30,opacity:0,duration:.5,stagger:.05,scrollTrigger:{trigger:'#hours',start:'top 85%'}});
+  gsap.from('footer .word',{xPercent:-15,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
+})();
+</script>
+</body>
+</html>
