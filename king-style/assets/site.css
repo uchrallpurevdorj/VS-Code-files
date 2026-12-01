@@ -185,3 +185,41 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
  .rev .stars{font-size:9rem}.quote{min-height:15rem}
 }
 @media(prefers-reduced-motion:reduce){.pole,.marq .tr{animation:none}}
+
+/* polish layer */
+body::after{content:'';position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#loader{position:fixed;inset:0;z-index:100;background:var(--ink);display:grid;place-content:center;justify-items:center;gap:1.2rem;animation:ldOut .9s cubic-bezier(.7,0,.2,1) 1.7s forwards}
+#loader svg{width:110px;color:var(--red)}
+#loader .cr{fill:none;stroke:var(--red);stroke-width:4;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.3s ease .15s forwards}
+#loader .cr.b{stroke-dasharray:110;stroke-dashoffset:110;animation-delay:.9s;animation-duration:.5s}
+#loader span{font:900 1.6rem/1 var(--disp);letter-spacing:.4em;text-transform:uppercase;opacity:0;animation:fadeup .6s ease .9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes ldOut{to{transform:translateY(-100%);visibility:hidden}}
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0);z-index:70}
+.hero .outline{position:absolute;right:-1vw;top:11vh;z-index:-1;font:900 clamp(8rem,26vw,26rem)/.8 var(--disp);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(235,229,216,.16);pointer-events:none;letter-spacing:-.02em}
+.badge{position:absolute;right:clamp(1.5rem,6vw,6rem);bottom:clamp(7rem,16vh,11rem);width:clamp(110px,12vw,168px);aspect-ratio:1;color:var(--bone)}
+.badge>svg:first-child{width:100%;height:100%;animation:spin 22s linear infinite}
+.badge text{font:800 14px var(--body);letter-spacing:.16em;text-transform:uppercase;fill:currentColor}
+.badge .k{position:absolute;left:50%;top:50%;width:34%;transform:translate(-50%,-50%);color:var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cur{position:fixed;left:0;top:0;width:0;height:0;z-index:95;pointer-events:none;display:none}
+.cur i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:1.5px solid var(--bone);border-radius:50%;transition:width .25s,height .25s,left .25s,top .25s,background .25s,border-color .25s;mix-blend-mode:difference}
+.cur.big i{width:64px;height:64px;left:-32px;top:-32px;background:var(--bone);border-color:var(--bone)}
+@media(hover:hover) and (pointer:fine){.cur{display:block}body.hc,body.hc a,body.hc button{cursor:none}}
+#peek{position:fixed;left:0;top:0;width:250px;height:320px;z-index:80;pointer-events:none;opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s;overflow:hidden;border:3px solid var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#peek.on{opacity:1;transform:scale(1)}
+#peek img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1)}
+@media(max-width:900px),(hover:none){#peek{display:none}}
+.gal figure{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:98;background:rgba(11,11,12,.96);display:none;place-items:center;padding:2rem}
+#lb.on{display:grid;animation:fadeup .3s both}
+#lb img{max-height:88vh;max-width:min(92vw,1100px);object-fit:contain;filter:grayscale(1) contrast(1.05)}
+#lb button{position:absolute;top:1rem;right:1.4rem;font:300 3rem/1 var(--body);color:var(--bone)}
+.barcode{height:38px;margin-top:1.4rem;background:repeating-linear-gradient(90deg,#0b0b0c 0 2px,transparent 2px 4px,#0b0b0c 4px 5px,transparent 5px 9px,#0b0b0c 9px 12px,transparent 12px 14px,#0b0b0c 14px 15px,transparent 15px 18px)}
+.stub{font:700 .62rem/1 var(--body);letter-spacing:.4em;text-transform:uppercase;color:#6b6b6b;margin-top:.7rem;text-align:center}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn:hover::after{transform:translateX(120%)}
+.row .p{transition:color .25s}.row:hover .p{color:var(--red)}
+@media(max-width:900px){.badge{right:1rem;bottom:6.5rem;width:92px}.hero .outline{top:14vh;font-size:9.5rem}}
+@media(prefers-reduced-motion:reduce){#loader{animation-duration:.01s;animation-delay:.2s}.badge>svg:first-child{animation:none}}

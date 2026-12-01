@@ -10,6 +10,10 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<div id="loader" aria-hidden="true"><svg viewBox="0 0 120 96"><path class="cr" d="M8 78V20l28 28 24-38 24 38 28-28v58z"/><path class="cr b" d="M8 86h104"/></svg><span>King Style</span></div>
+<div id="prog"></div><div class="cur" id="cur"><i></i></div>
+<div id="peek"><img alt=""></div>
+<div id="lb" role="dialog" aria-label="Photo"><img alt=""><button aria-label="Close">&times;</button></div>
 <div class="pole" aria-hidden="true"></div>
 
 <nav class="top" id="nav">
@@ -36,6 +40,8 @@
       </div>
     </div>
   </div>
+  <div class="outline" aria-hidden="true">Barber</div>
+  <div class="badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="circ" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text><textPath href="#circ" startOffset="0">By appointment · Aurora, CO · Fades · Fresh · </textPath></text></svg><svg class="k" viewBox="0 0 30 24" fill="currentColor"><path d="M2 20V5l7 7 6-9 6 9 7-7v15z"/></svg></div>
   <div class="scrollcue">Scroll</div>
 </header>
 
@@ -45,7 +51,7 @@
   <div class="wrap kir">
     <div class="ph gray"><img data-speed="0.12" src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1100&q=70" alt="Client in the barber chair" loading="lazy"><span class="tag">Master barber</span></div>
     <div>
-      <div class="eyebrow">Meet your barber</div>
+      <div class="eyebrow">01 &mdash; Meet your barber</div>
       <h2 class="big">Kirill<br>cuts. Slowly.<br><span style="color:var(--red)">Right.</span></h2>
       <p>No assembly line. Kirill talks through the cut before the clippers come out &mdash; head shape, hair type, what you actually want &mdash; then takes his time on the details.</p>
       <p>Clients keep coming back for his precision, his honest advice, and how calm and gentle he is with kids.</p>
@@ -59,7 +65,7 @@
 
 <section class="pad menu" id="prices">
   <div class="wrap">
-    <div class="eyebrow">The price list</div>
+    <div class="eyebrow">02 &mdash; The price list</div>
     <h2 class="big">Three ways<br>to leave sharp.</h2>
     <div class="rows" id="rows"></div>
     <p class="note">Tap a service to book it. Beard shaping and coloring? Ask Kirill in the chair.</p>
@@ -69,7 +75,7 @@
 <section class="pad book" id="book">
   <div class="wrap">
     <div class="head">
-      <div><div class="eyebrow">Book online</div><h2 class="big">Grab<br>your chair.</h2></div>
+      <div><div class="eyebrow">03 &mdash; Book online</div><h2 class="big">Grab<br>your chair.</h2></div>
       <div class="steps" id="steps"><span class="on">1 Service</span><span>2 Time</span><span>3 You</span></div>
     </div>
     <div class="bk">
@@ -97,7 +103,7 @@
         <hr>
         <dl id="tk"></dl>
         <hr>
-        <div class="tot"><span>Total</span><b id="tot">$0</b></div>
+        <div class="tot"><span>Total</span><b id="tot">$0</b></div><div class="barcode" aria-hidden="true"></div><div class="stub">KS &middot; Kirill &middot; Chair 1</div>
       </aside>
     </div>
   </div>
@@ -105,7 +111,7 @@
 
 <section class="pad" id="work">
   <div class="wrap">
-    <div class="eyebrow">The work</div>
+    <div class="eyebrow">04 &mdash; The work</div>
     <h2 class="big">Clean lines.<br>Every time.</h2>
     <div class="gal">
       <figure class="a"><img data-speed="0.08" src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1000&q=65" alt="Leather barber chair" loading="lazy"><figcaption>The chair</figcaption></figure>
@@ -138,7 +144,7 @@
   <div class="wrap visit">
     <div class="ph gray"><img src="https://images.unsplash.com/photo-1705976062088-5433328c2dcd?auto=format&fit=crop&w=1000&q=65" alt="Haircut at the barbershop" loading="lazy"></div>
     <div>
-      <div class="eyebrow">Visit</div>
+      <div class="eyebrow">05 &mdash; Visit</div>
       <h2 class="big">Come on in.</h2>
       <div class="open" id="open">Checking&hellip;</div>
       <ul class="hrs" id="hrs"></ul>
