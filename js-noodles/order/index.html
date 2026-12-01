@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Order Online — J’s Noodles Star Thai</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b1310">
+<meta name="theme-color" content="#f3ead8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=DM+Mono:wght@400;500&family=Noto+Sans+Thai:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/theme.css">
 <style>
 .hero{position:relative;padding:clamp(48px,8vh,90px) clamp(16px,4vw,48px) 36px;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 90% 0%,rgba(224,85,44,.28),transparent 60%),radial-gradient(50% 90% at 0% 100%,rgba(232,184,71,.14),transparent 60%);pointer-events:none}
@@ -22,7 +23,7 @@
 .mode button{padding:10px 20px;border-radius:99px;font-size:14px;font-weight:600;color:var(--muted);transition:all .25s}
 .mode button.on{background:var(--cream);color:var(--ink)}
 
-.tabs{position:sticky;top:63px;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:12px clamp(16px,4vw,48px);background:rgba(11,19,16,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs{position:sticky;top:63px;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:12px clamp(16px,4vw,48px);background:rgba(243,234,216,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex-shrink:0;padding:9px 16px;border-radius:99px;font-size:14px;color:var(--muted);border:1px solid transparent;transition:all .2s}
 .tabs a.on{color:var(--ink);background:var(--gold)}
@@ -81,7 +82,7 @@ body.pg{overflow-x:hidden}
 .scrim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:88vh;display:flex;flex-direction:column;background:var(--ink2);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
 .drawer.on{transform:none}
-.drawer .grab{width:44px;height:5px;border-radius:9px;background:rgba(243,230,208,.25);margin:10px auto 0}
+.drawer .grab{width:44px;height:5px;border-radius:9px;background:rgba(23,18,13,.25);margin:10px auto 0}
 .drawer .lines{max-height:none;flex:1}
 
 /* item modal */
@@ -90,7 +91,7 @@ body.pg{overflow-x:hidden}
 @media(max-width:600px){.modal{top:auto;bottom:0;left:0;width:100%;border-radius:22px 22px 0 0;transform:translateY(100%)}.modal.on{transform:none}}
 .modal .img{height:220px;flex-shrink:0;background:linear-gradient(135deg,#2f7a52,#123323);position:relative}
 .modal .img img{width:100%;height:100%;object-fit:cover}
-.modal .x{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(11,19,16,.75);font-size:20px;display:grid;place-items:center;color:var(--cream)}
+.modal .x{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(243,234,216,.75);font-size:20px;display:grid;place-items:center;color:var(--cream)}
 .modal .body{overflow:auto;padding:22px}
 .modal h3{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:-.02em}
 .modal .en{font-family:var(--serif);font-style:italic;color:var(--gold)}
@@ -100,7 +101,7 @@ body.pg{overflow-x:hidden}
 .grp .gh b{font-weight:600}
 .grp .gh span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:99px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-top:8px;text-align:left;transition:border-color .2s,background .2s}
-.opt i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(243,230,208,.35);flex-shrink:0;transition:all .2s}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(23,18,13,.35);flex-shrink:0;transition:all .2s}
 .opt.sq i{border-radius:5px}
 .opt.on{border-color:var(--gold);background:rgba(232,184,71,.08)}
 .opt.on i{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 3px var(--ink2)}

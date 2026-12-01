@@ -1,0 +1,56 @@
+/* J's Noodles — "Bangkok street poster" theme for order + checkout (loads after site.css). */
+:root{
+  --ink:#f3ead8;--ink2:#ebdfc8;--ink3:#e1d2b6;--cream:#17120d;--chili:#ff3f86;--herb:#1d6a44;--gold:#e5391c;
+  --muted:rgba(23,18,13,.62);--line:rgba(23,18,13,.16);
+  --serif:"Bricolage Grotesque",system-ui,sans-serif;--sans:"Bricolage Grotesque",system-ui,sans-serif;
+  --mango:#ffb21a;--mono:"DM Mono",ui-monospace,monospace;--edge:#17120d;
+}
+html,body{background:var(--ink)}
+.pg em,.ft em{font-style:normal!important}
+.pg h1,.pg h2,.ft h2{font-weight:800!important;letter-spacing:-.05em!important;text-transform:uppercase}
+.pg h1 em,.pg h2 em{color:var(--chili)!important}
+.bar{border-bottom:2px solid var(--edge)!important}
+.bar .logo{font-weight:800;letter-spacing:-.04em}
+.bar .logo em{font-weight:400;color:var(--muted)}
+.pill,.cartbtn{border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);transition:transform .2s,box-shadow .2s!important}
+.pill:hover,.cartbtn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--edge)}
+.pill:active,.cartbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.pill.red:hover{background:#ff5c97}
+.pill.ghost{border:2px solid var(--edge)!important;background:var(--ink)}
+.cartbtn b{color:var(--chili)}
+.demo-note{background:var(--edge)!important;color:rgba(243,234,216,.75)!important;font-family:var(--mono);font-size:11px!important;letter-spacing:.06em;text-transform:uppercase}
+.demo-note b{color:var(--mango)!important}
+
+/* order page */
+.pg .hero{border-bottom:2px solid var(--edge)}
+.pg .hero .ey,.pg .hero .meta{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.pg .hero .meta b{color:var(--cream)}
+.pg .mode{border:2px solid var(--edge)!important;background:var(--ink)!important}
+.pg .mode button.on{background:var(--edge)!important;color:var(--ink)!important}
+.pg .tabs{border-bottom:2px solid var(--edge)!important}
+.pg .tabs a.on,.pg .tabs button.on{background:var(--edge)!important;color:var(--ink)!important}
+.pg .search{border:2px solid var(--edge)!important;background:#fff!important}
+.pg .cat h2 small{font-family:var(--mono);text-transform:none;letter-spacing:0;font-weight:400}
+.pg .item{border:2px solid var(--edge)!important;background:#fffaf0!important;box-shadow:4px 4px 0 var(--edge);transition:transform .2s,box-shadow .2s}
+.pg .item:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--edge)}
+.pg .item .no,.pg .item .tag{font-family:var(--mono)}
+.pg .side,.pg .sum,.pg .card,.pg .box{border:2px solid var(--edge)!important;box-shadow:6px 6px 0 var(--edge);background:#fffaf0!important}
+.pg .drawer,.pg #modal .sheet,.pg .modal .sheet{border:2px solid var(--edge)}
+.pg .opt{border:2px solid var(--line)}
+.pg .opt.on{border-color:var(--edge)!important;background:var(--mango)!important;color:var(--edge)!important}
+.pg .seg button,.pg .times button,.pg .tips button,.pg .pay button{border:2px solid var(--line)}
+.pg .seg button.on,.pg .times button.on,.pg .tips button.on,.pg .pay button.on{border-color:var(--edge)!important;background:var(--mango)!important;color:var(--edge)!important}
+.pg input,.pg textarea{background:#fff!important;border:2px solid var(--line)!important;color:var(--cream)!important}
+.pg input:focus,.pg textarea:focus{border-color:var(--edge)!important;outline:none}
+.toast{border:2px solid var(--edge)}
+
+/* footer */
+.ft{background:#1d6a44!important;color:#f3ead8!important;border-top:2px solid var(--edge)!important;--muted:rgba(243,234,216,.75);--line:rgba(243,234,216,.2);--cream:#f3ead8}
+.ft h4{color:var(--mango)!important;font-family:var(--mono);letter-spacing:.14em!important}
+.ft .cta h2 em{color:var(--mango)!important}
+.ft .brand .mark{font-weight:800;letter-spacing:-.04em}
+.ft .brand .mark em{color:var(--mango)!important}
+.ft .word{font-weight:800!important;letter-spacing:-.06em!important;text-transform:uppercase;-webkit-text-stroke:2px rgba(243,234,216,.35)!important}
+.ft .word em{color:#ff3f86!important;-webkit-text-stroke:2px var(--edge)!important}
+.ft .pill.red{color:#fff}
+.ft .base{font-family:var(--mono);text-transform:uppercase;font-size:11px!important}
