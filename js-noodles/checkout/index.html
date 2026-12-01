@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout — J’s Noodles Star Thai</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1310">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.wrap{display:grid;grid-template-columns:1fr 400px;gap:clamp(24px,4vw,56px);padding:clamp(32px,6vh,64px) clamp(16px,4vw,48px) 90px;max-width:1240px;margin:0 auto}
+@media(max-width:940px){.wrap{grid-template-columns:1fr}}
+.wrap>*{min-width:0}
+body.pg{overflow-x:hidden}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(44px,7vw,84px);letter-spacing:-.045em;line-height:.95}
+h1 em{font-style:italic;color:var(--gold)}
+.steps{display:flex;gap:8px;margin:18px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.steps b{color:var(--gold);font-weight:600}
+.box{margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--ink2)}
+.box h2{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.box h2 i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ink);font:600 13px var(--sans);display:grid;place-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.seg button{padding:16px;border:1px solid var(--line);border-radius:12px;text-align:left;transition:all .2s}
+.seg button b{display:block;font-weight:600}
+.seg button small{color:var(--muted);font-size:13px}
+.seg button.on{border-color:var(--gold);background:rgba(232,184,71,.08)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.fields .full{grid-column:1/-1}
+@media(max-width:520px){.fields{grid-template-columns:1fr}}
+label.f{display:block}
+label.f span{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--ink);color:var(--cream);font:15px var(--sans);outline:0;transition:border-color .2s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--gold)}
+.f.err input{border-color:var(--chili)}
+.times{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px;scrollbar-width:none}
+.times button{flex-shrink:0;padding:11px 16px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+.times button.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.tips button{padding:12px 6px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.tips button small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tips button.on{border-color:var(--gold);background:rgba(232,184,71,.08)}
+.pay{display:grid;gap:10px;margin-top:14px}
+.pay button{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;text-align:left}
+.pay button i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(243,230,208,.35);flex-shrink:0}
+.pay button.on{border-color:var(--gold);background:rgba(232,184,71,.08)}
+.pay button.on i{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 3px var(--ink2)}
+.pay button small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.pay button[disabled]{opacity:.45;cursor:not-allowed}
+
+.sum{position:sticky;top:90px;align-self:start;border:1px solid var(--line);border-radius:16px;background:var(--ink2);overflow:hidden}
+.sum h3{font-family:var(--serif);font-weight:400;font-size:24px;padding:20px 20px 4px;display:flex;justify-content:space-between;align-items:baseline}
+.sum h3 a{font:500 13px var(--sans);color:var(--gold)}
+.li{display:flex;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.li .x{color:var(--gold);font-weight:600;min-width:26px}
+.li .n{flex:1}
+.li small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.r{display:flex;justify-content:space-between;padding:4px 20px;font-size:14px;color:var(--muted)}
+.r.big{color:var(--cream);font-size:18px;font-weight:600;padding:12px 20px 4px}
+.place{margin:16px 20px 20px;width:calc(100% - 40px)}
+.save{margin:0 20px 18px;padding:12px 14px;border-radius:12px;background:rgba(127,174,90,.12);color:#b8d39b;font-size:13px;line-height:1.5}
+
+/* confirmation */
+#done{display:none;max-width:720px;margin:0 auto;padding:clamp(48px,10vh,110px) clamp(16px,4vw,48px) 90px;text-align:center}
+.check{width:110px;height:110px;margin:0 auto 26px}
+.check circle{stroke:var(--herb);stroke-width:3;fill:none;stroke-dasharray:300;stroke-dashoffset:300;animation:draw 1s .1s forwards}
+.check path{stroke:var(--cream);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:draw .5s .9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#done .no{display:inline-block;margin-top:18px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;font-size:13px;letter-spacing:.14em;color:var(--gold)}
+#done p.lead{color:var(--muted);font-size:17px;line-height:1.6;margin-top:16px}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:44px 0 10px;position:relative}
+.track::before{content:"";position:absolute;left:16.6%;right:16.6%;top:17px;height:2px;background:var(--line)}
+.track .fill{position:absolute;left:16.6%;top:17px;height:2px;background:var(--gold);width:0;transition:width 1.2s ease}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.st i{width:36px;height:36px;border-radius:50%;background:var(--ink2);border:2px solid var(--line);display:grid;place-items:center;font-style:normal;transition:all .4s}
+.st.on{color:var(--cream)}
+.st.on i{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.recap{margin-top:36px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--ink2);overflow:hidden}
+.empty{max-width:520px;margin:0 auto;padding:110px 20px;text-align:center}
+.empty div{font-size:56px}
+.empty p{color:var(--muted);margin:14px 0 26px}
+</style>
+</head>
+<body class="pg">
+<div class="demo-note"><b>Demo checkout</b> · nothing is charged and no order is sent to the restaurant</div>
+<header class="bar">
+  <a class="back" href="../order/">← Back to menu</a>
+  <a href="../" class="logo">J’s Noodles <em>Star Thai</em></a>
+</header>
+
+<div id="form"></div>
+<section id="done"></section>
+
+<footer class="ft">
+  <div class="cta"><div><h2>Hungry <em>yet?</em></h2><p>Order direct for pickup — no app fees, and every dollar stays with the family kitchen.</p></div><a class="pill red" href="../order/">Start your order →</a></div>
+  <div class="cols">
+    <div class="brand"><div class="mark">J’s Noodles <em>Star Thai</em></div><p>Family-owned Thai kitchen on South Federal, since the early 2000s.</p><span class="open"><i></i>Dine in · Take out · Order online</span></div>
+    <div><h4>Visit</h4><p>945 S Federal Blvd, Ste E<br>Denver, CO 80219</p><a href="https://www.google.com/maps/dir/?api=1&destination=J%27s+Noodles+Star+Thai+945+S+Federal+Blvd+Denver+CO+80219" target="_blank" rel="noopener">Get directions →</a></div>
+    <div><h4>Hours</h4><p>Tue · Wed · Fri — 11 AM–2 PM, 5:30–8 PM<br>Sat · Sun — 12–2 PM, 5:30–8 PM<br>Closed Mon &amp; Thu</p></div>
+    <div><h4>Explore</h4><a href="../">Home</a><a href="../order/">Order online</a><a href="../#menu">Signature dishes</a><a href="../#reviews">Reviews</a></div>
+  </div>
+  <div class="word">J’s Noodles <em>Star Thai</em></div>
+  <div class="base"><span>© 2026 J’s Noodles Star Thai</span><span>Concept site by <a href="/">Uchral</a> · demo, not a live store</span></div>
+</footer>
+
+<script src="../assets/app.js"></script>
+<script>
+(function(){
+  const {Cart,money,TAX}=PRS,$=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let mode='pickup';try{mode=localStorage.getItem('jns-mode')||'pickup'}catch(e){}
+  let tipPct=.15,time='ASAP',pay='store';
+
+  // pickup slots: ASAP + next 15-min slots
+  const slots=['ASAP · 15–20 min'];const d=new Date();d.setMinutes(Math.ceil((d.getMinutes()+30)/15)*15,0,0);
+  for(let i=0;i<8;i++){slots.push(d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));d.setMinutes(d.getMinutes()+15)}
+  time=slots[0];
+
+  const lines=()=>Cart.items();
+  function totals(){const sub=Cart.subtotal(),tax=sub*TAX,tip=sub*tipPct,del=mode==='delivery'?3.99:0;return{sub,tax,tip,del,total:sub+tax+tip+del}}
+
+  function render(){
+    if(!lines().length){$('#form').innerHTML=`<div class="empty"><div>🍜</div><h1>Your cart is <em>empty.</em></h1><p>Add a plate or two, then come back here.</p><a class="pill red" href="../order/">Browse the menu →</a></div>`;return}
+    const t=totals();
+    $('#form').innerHTML=`<div class="wrap"><div>
+      <h1>Almost <em>there.</em></h1><div class="steps"><span>Menu</span>→<b>Checkout</b>→<span>Confirmed</span></div>
+      <div class="box"><h2><i>1</i>How do you want it?</h2>
+        <div class="seg" id="mode"><button data-m="pickup" class="${mode==='pickup'?'on':''}"><b>🥡 Pickup</b><small>945 S Federal Blvd · free</small></button><button data-m="delivery" class="${mode==='delivery'?'on':''}"><b>🛵 Delivery</b><small>Within 5 miles · $3.99</small></button></div>
+        ${mode==='delivery'?`<div class="fields"><label class="f full" id="fa"><span>Delivery address</span><input id="addr" placeholder="Street, apt, city" autocomplete="street-address"></label></div>`:''}
+        <div style="margin-top:18px;font-size:13px;color:var(--muted)">${mode==='pickup'?'Pickup time':'Delivery time'}</div>
+        <div class="times" id="times">${slots.map(s=>`<button class="${s===time?'on':''}">${s}</button>`).join('')}</div>
+      </div>
+      <div class="box"><h2><i>2</i>Your details</h2>
+        <div class="fields">
+          <label class="f" id="fn"><span>Name</span><input id="name" autocomplete="name" placeholder="First & last name"></label>
+          <label class="f" id="fp"><span>Phone</span><input id="phone" type="tel" autocomplete="tel" placeholder="(303) 555-0123"></label>
+          <label class="f full"><span>Email (for receipt)</span><input id="email" type="email" autocomplete="email" placeholder="you@email.com"></label>
+          <label class="f full"><span>Note for the kitchen</span><textarea id="knote" rows="2" placeholder="Allergies, extra napkins…"></textarea></label>
+        </div>
+      </div>
+      <div class="box"><h2><i>3</i>Tip the team</h2>
+        <div class="tips" id="tips">${[0,.1,.15,.2].map(p=>`<button data-p="${p}" class="${p===tipPct?'on':''}">${p?Math.round(p*100)+'%':'No tip'}<small>${money(Cart.subtotal()*p)}</small></button>`).join('')}</div>
+      </div>
+      <div class="box"><h2><i>4</i>Payment</h2>
+        <div class="pay" id="pay">
+          <button data-p="store" class="${pay==='store'?'on':''}"><i></i><span><b>Pay at the restaurant</b><small>Cash or card when you ${mode==='pickup'?'pick up':'receive your order'}</small></span></button>
+          <button disabled><i></i><span><b>Pay online with card</b><small>Connects to the restaurant’s own Square / Stripe account at launch</small></span></button>
+        </div>
+      </div>
+    </div>
+    <aside class="sum"><h3>Order summary <a href="../order/">Edit</a></h3>
+      ${lines().map(l=>`<div class="li"><span class="x">${l.qty}×</span><div class="n">${esc(l.name)}${l.opts.length?`<small>${esc(l.opts.join(' · '))}</small>`:''}${l.note?`<small>“${esc(l.note)}”</small>`:''}</div><span>${money(l.unit*l.qty)}</span></div>`).join('')}
+      <div style="height:10px"></div>
+      <div class="r"><span>Subtotal</span><span>${money(t.sub)}</span></div>
+      ${t.del?`<div class="r"><span>Delivery</span><span>${money(t.del)}</span></div>`:''}
+      <div class="r"><span>Est. tax</span><span>${money(t.tax)}</span></div>
+      <div class="r"><span>Tip</span><span>${money(t.tip)}</span></div>
+      <div class="r big"><span>Total</span><span>${money(t.total)}</span></div>
+      <button class="pill red place" id="place">Place order · ${money(t.total)}</button>
+      <div class="save">✓ No service fee, no app markup. On delivery apps this order would cost about <b>${money(t.sub*0.25)}</b> more in fees and menu markups.</div>
+    </aside></div>`;
+  }
+
+  $('#form').onclick=e=>{
+    const m=e.target.closest('#mode button');if(m){mode=m.dataset.m;try{localStorage.setItem('jns-mode',mode)}catch(_){}render();return}
+    const tb=e.target.closest('#times button');if(tb){time=tb.textContent;document.querySelectorAll('#times button').forEach(b=>b.classList.toggle('on',b===tb));return}
+    const tp=e.target.closest('#tips button');if(tp){tipPct=+tp.dataset.p;const keep={n:$('#name').value,p:$('#phone').value,e:$('#email').value,k:$('#knote').value,a:$('#addr')&&$('#addr').value};render();$('#name').value=keep.n;$('#phone').value=keep.p;$('#email').value=keep.e;$('#knote').value=keep.k;if($('#addr'))$('#addr').value=keep.a||'';return}
+    if(e.target.closest('#place'))place();
+  };
+
+  function place(){
+    let ok=true;
+    const need=[['#fn','#name',v=>v.length>1],['#fp','#phone',v=>v.replace(/\D/g,'').length>=10]];
+    if(mode==='delivery')need.push(['#fa','#addr',v=>v.length>5]);
+    need.forEach(([w,i,test])=>{const good=test($(i).value.trim());$(w).classList.toggle('err',!good);if(!good&&ok){ok=false;$(i).focus()}});
+    if(!ok)return;
+    const t=totals(),c=lines(),name=$('#name').value.trim().split(' ')[0],no='PRS-'+String(Math.floor(1000+Math.random()*9000));
+    Cart.clear();
+    $('#form').style.display='none';
+    const done=$('#done');done.style.display='block';
+    done.innerHTML=`<svg class="check" viewBox="0 0 110 110"><circle cx="55" cy="55" r="48"/><path d="M34 57l14 14 28-30"/></svg>
+      <h1>Thank you, <em>${esc(name)}!</em></h1>
+      <span class="no">ORDER ${no}</span>
+      <p class="lead">${mode==='pickup'?`We’re on it. Pickup at <b style="color:var(--cream)">945 S Federal Blvd</b> · ${esc(time)}.`:`We’re on it. Delivery · ${esc(time)}.`}<br>A text update goes to ${esc($('#phone')?$('#phone').value:'your phone')} when it’s ready.</p>
+      <div class="track"><div class="fill" id="fill"></div>
+        <div class="st on" id="s1"><i>✓</i>Received</div><div class="st" id="s2"><i>🍜</i>In the kitchen</div><div class="st" id="s3"><i>🥡</i>${mode==='pickup'?'Ready for pickup':'On the way'}</div></div>
+      <div class="recap">${c.map(l=>`<div class="li"><span class="x">${l.qty}×</span><div class="n">${esc(l.name)}${l.opts.length?`<small>${esc(l.opts.join(' · '))}</small>`:''}</div><span>${money(l.unit*l.qty)}</span></div>`).join('')}
+        <div class="r big" style="padding-bottom:18px"><span>Total · pay at restaurant</span><span>${money(t.total)}</span></div></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px"><a class="pill red" href="https://www.google.com/maps/dir/?api=1&destination=J%27s+Noodles+Star+Thai+945+S+Federal+Blvd+Denver+CO+80219" target="_blank" rel="noopener">Get directions</a><a class="pill ghost" href="../">Back to home</a></div>
+      <p style="margin-top:26px;font-size:12px;color:var(--muted)">Demo — this order was not sent to the restaurant.</p>`;
+    scrollTo({top:0,behavior:'smooth'});
+    setTimeout(()=>{$('#fill').style.width='33.3%';$('#s2').classList.add('on')},1600);
+    setTimeout(()=>{$('#fill').style.width='66.6%';$('#s3').classList.add('on')},4200);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

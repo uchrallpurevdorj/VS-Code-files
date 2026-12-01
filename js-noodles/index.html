@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>J’s Noodles Star Thai — Family-owned Thai on South Federal, Denver</title>
+<meta name="description" content="Drunken noodles, country pad thai, tom kha and mango sticky rice at 945 S Federal Blvd, Denver. Family owned. Dine in, take out or order online.">
+<meta name="theme-color" content="#0b1310">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"J's Noodles Star Thai","servesCuisine":["Thai"],"priceRange":"$","telephone":"+1-303-922-5495","address":{"@type":"PostalAddress","streetAddress":"945 S Federal Blvd, Ste E","addressLocality":"Denver","addressRegion":"CO","postalCode":"80219","addressCountry":"US"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.8","reviewCount":"609"}}
+</script>
+<style>
+:root{
+  --ink:#0b1310; --ink2:#13211b; --cream:#f3e6d0; --cream2:#e9d6b6;
+  --chili:#e0552c; --herb:#7fae5a; --gold:#e8b847; --muted:rgba(243,230,208,.62);
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{background:var(--ink);color:var(--cream);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:var(--ink);display:grid;place-items:center}
+#loader .word{font-family:var(--serif);font-size:clamp(80px,22vw,220px);font-weight:300;font-style:italic;letter-spacing:-.04em;line-height:1;overflow:hidden}
+#loader .word span{display:inline-block}
+#loader .bar{position:absolute;bottom:12vh;left:50%;width:160px;height:1px;background:rgba(243,230,208,.15);transform:translateX(-50%)}
+#loader .bar i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,48px);mix-blend-mode:difference}
+.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.02em}
+.logo em{font-weight:300}
+nav .links{display:flex;gap:28px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+nav .links a{opacity:.85}
+@media(max-width:760px){nav .links{display:none}}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.02em;transition:transform .3s,background .3s}
+.pill.red{background:var(--chili);color:#fff}
+.pill.red:hover{transform:scale(1.04);background:#ef6a3c}
+.pill.ghost{border:1px solid rgba(243,230,208,.35)}
+.pill.ghost:hover{background:rgba(243,230,208,.08)}
+.pill svg{width:16px;height:16px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden}
+.hero .bg{position:absolute;inset:-10% 0 0 0;height:120%}
+.hero .bg img{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.05);transform:scale(1.15)}
+.hero::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 80% at 50% 30%,transparent 0,rgba(11,19,16,.35) 55%,rgba(11,19,16,.92) 100%),
+  linear-gradient(180deg,rgba(11,19,16,.55) 0,transparent 30%,transparent 55%,var(--ink) 100%)}
+.steam{position:absolute;left:50%;top:6%;width:min(520px,90vw);transform:translateX(-50%);z-index:2;pointer-events:none;opacity:.55;filter:url(#wobble) blur(2px)}
+.steam path{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round;opacity:0;animation:rise 6s ease-in infinite}
+.steam path:nth-child(2){animation-delay:2s;stroke-width:10}
+.steam path:nth-child(3){animation-delay:4s;stroke-width:12}
+@keyframes rise{0%{opacity:0;transform:translateY(60px) scaleY(.8)}25%{opacity:.5}100%{opacity:0;transform:translateY(-120px) scaleY(1.2)}}
+.hero .content{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 clamp(18px,4vw,48px) clamp(90px,10vh,110px)}
+.eyebrow{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(54px,11vw,170px);line-height:.88;letter-spacing:-.045em;margin:18px 0 22px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .line>span{display:inline-block}
+.hero .sub{max-width:460px;color:var(--muted);font-size:16px;line-height:1.6;margin-bottom:28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.badge{position:absolute;right:clamp(18px,5vw,64px);bottom:clamp(140px,22vh,220px);z-index:3;width:132px;height:132px}
+.badge svg{width:100%;height:100%;animation:spin 18s linear infinite}
+.badge text{font-family:var(--sans);font-size:10.5px;letter-spacing:3.2px;fill:var(--cream);text-transform:uppercase}
+.badge .c{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:30px;font-style:italic;color:var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.badge{width:96px;height:96px;top:96px;bottom:auto;right:18px}.badge .c{font-size:22px}}
+
+/* ---------- marquee ---------- */
+.marquee{border-block:1px solid rgba(243,230,208,.12);padding:22px 0;overflow:hidden;white-space:nowrap;background:var(--ink)}
+.marquee .track{display:inline-flex;gap:48px;animation:mq 28s linear infinite;font-family:var(--serif);font-size:clamp(28px,5vw,54px);font-weight:300;font-style:italic}
+.marquee .track span{display:inline-flex;align-items:center;gap:48px}
+.marquee .track span::after{content:"✦";font-style:normal;font-size:.45em;color:var(--chili)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- story ---------- */
+section{position:relative}
+.wrap{padding:clamp(80px,14vh,160px) clamp(18px,4vw,48px)}
+.story{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+@media(max-width:860px){.story{grid-template-columns:1fr}}
+.big{font-family:var(--serif);font-weight:300;font-size:clamp(34px,5.2vw,76px);line-height:1.02;letter-spacing:-.03em}
+.big em{font-style:italic;color:var(--gold)}
+.big .w{display:inline-block;opacity:.14;transition:opacity .2s}
+.body{color:var(--muted);font-size:17px;line-height:1.75;max-width:520px;margin-top:28px}
+.stats{display:flex;gap:40px;margin-top:40px;flex-wrap:wrap}
+.stat b{display:block;font-family:var(--serif);font-size:56px;font-weight:400;letter-spacing:-.03em;color:var(--cream)}
+.stat span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.frames{position:relative;aspect-ratio:4/5}
+.frames .f{position:absolute;overflow:hidden;border-radius:4px}
+.frames .f img{width:100%;height:130%;object-fit:cover}
+.frames .f1{inset:0 18% 14% 0}
+.frames .f2{width:52%;aspect-ratio:3/4;right:0;bottom:0;border:8px solid var(--ink)}
+.frames .tag{position:absolute;left:-10px;bottom:8%;z-index:2;background:var(--chili);color:#fff;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:10px 16px;transform:rotate(-4deg)}
+
+/* ---------- dishes (horizontal) ---------- */
+.dishes{background:var(--cream);color:var(--ink);overflow:hidden}
+.dishes .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(70px,12vh,130px) clamp(18px,4vw,48px) 40px;flex-wrap:wrap}
+.dishes .head .eyebrow{color:var(--chili)}
+.dishes .head h2{font-family:var(--serif);font-weight:300;font-size:clamp(44px,8vw,120px);letter-spacing:-.045em;line-height:.9;margin-top:14px}
+.dishes .head h2 em{font-style:italic;color:var(--chili)}
+.dishes .head p{max-width:320px;color:rgba(11,19,16,.6);line-height:1.6}
+.rail{display:flex;gap:clamp(16px,2vw,28px);padding:0 clamp(18px,4vw,48px) clamp(70px,12vh,120px);width:max-content}
+.card{width:clamp(280px,30vw,420px);flex-shrink:0}
+.card .ph{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#d9c29d}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.07)}
+.card .no{position:absolute;top:14px;left:14px;background:var(--ink);color:var(--cream);font-size:11px;letter-spacing:.14em;padding:6px 10px;border-radius:99px}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:18px}
+.card h3{font-family:var(--serif);font-size:28px;font-weight:400;letter-spacing:-.02em}
+.card .vn{font-family:var(--serif);font-style:italic;color:var(--chili);font-size:15px;margin-top:2px}
+.card .price{font-weight:600;font-size:15px;white-space:nowrap}
+.card p{color:rgba(11,19,16,.62);font-size:14.5px;line-height:1.6;margin-top:10px}
+@media(max-width:760px){
+  .rail{width:auto;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .card{width:78vw;scroll-snap-align:center}
+}
+
+/* ---------- bowl / how to ---------- */
+.how{text-align:center;overflow:hidden}
+.how .big{max-width:900px;margin:18px auto 0}
+.how .eyebrow{justify-content:center}
+.bowlwrap{position:relative;width:min(520px,86vw);aspect-ratio:1;margin:56px auto 0}
+.bowl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#e0a24a 0,#c9772c 45%,#8f4a18 62%,#f4ede2 63%,#fbf7f0 72%,#d9cfc0 74%,#ece4d8 100%);box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.05)}
+.bowl::before{content:"";position:absolute;inset:14%;border-radius:50%;background:repeating-radial-gradient(circle at 46% 54%,rgba(255,236,200,.0) 0 14px,rgba(255,236,200,.22) 15px 16px);mix-blend-mode:screen}
+.g{position:absolute;font-size:clamp(34px,7vw,54px);opacity:0;transform:translateY(-140px) scale(.6) rotate(-30deg);transition:all .7s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.g.on{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:40px}
+.chip{border:1px solid rgba(243,230,208,.3);color:var(--cream);background:transparent;padding:12px 18px;border-radius:999px;font:500 14px var(--sans);cursor:pointer;transition:all .25s}
+.chip.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.hint{color:var(--muted);font-size:14px;margin-top:16px;min-height:22px}
+
+/* ---------- reviews ---------- */
+.reviews{background:var(--ink2)}
+.rating{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-bottom:56px}
+.rating b{font-family:var(--serif);font-size:clamp(90px,14vw,190px);font-weight:300;line-height:.8;letter-spacing:-.05em}
+.stars{color:var(--gold);font-size:26px;letter-spacing:6px}
+.rating small{display:block;color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:860px){.quotes{grid-template-columns:1fr}}
+.q{border-top:1px solid rgba(243,230,208,.16);padding-top:26px}
+.q p{font-family:var(--serif);font-size:clamp(22px,2.2vw,30px);font-weight:300;line-height:1.25;letter-spacing:-.01em}
+.q span{display:block;margin-top:18px;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- visit ---------- */
+.visit{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(28px,5vw,72px);align-items:stretch}
+@media(max-width:860px){.visit{grid-template-columns:1fr}}
+.visit h2{font-family:var(--serif);font-weight:300;font-size:clamp(48px,7vw,104px);letter-spacing:-.045em;line-height:.92}
+.visit h2 em{font-style:italic;color:var(--gold)}
+.info{margin-top:36px;display:grid;gap:26px}
+.info div small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.info div p{font-size:18px;line-height:1.55}
+.info .note{font-size:12px;color:var(--muted)}
+.map{position:relative;border-radius:4px;overflow:hidden;min-height:420px;background:var(--ink2)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) invert(.92) sepia(.25) contrast(.9)}
+
+
+/* ---------- mobile sticky order ---------- */
+.sticky{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;gap:10px;transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sticky.show{transform:none}
+.sticky a{flex:1;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.sticky .pill.ghost{background:rgba(11,19,16,.85);backdrop-filter:blur(10px);flex:.6}
+@media(max-width:760px){.sticky{display:flex}}
+
+/* JS-only initial states (content stays visible without JS) */
+.js .reveal{opacity:0;transform:translateY(40px)}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<div class="grain"></div>
+
+<svg width="0" height="0" style="position:absolute"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3"><animate attributeName="seed" values="1;30;1" dur="9s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="38"/></filter></svg>
+
+<div id="loader" aria-hidden="true">
+  <div class="word"><span>J</span><span>’</span><span>s</span></div>
+  <div class="bar"><i></i></div>
+</div>
+
+<nav>
+  <a href="#top" class="logo">J’s Noodles <em>Star Thai</em></a>
+  <div class="links"><a href="#story">Story</a><a href="#menu">Menu</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></div>
+  <a class="pill red" href="order/">Order Online</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="bg"><img src="https://images.unsplash.com/photo-1741243413081-999c4b1a80ab?auto=format&fit=crop&w=1800&q=75" alt="Drunken noodles in a hot wok"></div>
+  <svg class="steam" viewBox="0 0 400 300"><path d="M120 300 C 90 240, 160 210, 120 150 S 140 60, 110 10"/><path d="M200 300 C 170 230, 240 200, 200 140 S 220 50, 190 0"/><path d="M280 300 C 250 240, 320 210, 280 150 S 300 60, 270 10"/></svg>
+  <div class="badge"><svg viewBox="0 0 132 132"><defs><path id="circ" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><text><textPath href="#circ">Family owned · South Federal · </textPath></text></svg><div class="c">ไทย</div></div>
+  <div class="content">
+    <div class="eyebrow">Thai kitchen · South Federal Blvd</div>
+    <h1><span class="line"><span>Wok fire,</span></span><span class="line"><span>family <em>recipes.</em></span></span></h1>
+    <p class="sub">A family-run Thai kitchen tucked into a South Federal strip mall. Every plate cooked to order — the way it has been for twenty years.</p>
+    <div class="ctas">
+      <a class="pill red" href="order/">Order Online <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <a class="pill ghost" href="#menu">See Signature Dishes</a>
+    </div>
+  </div>
+</header>
+
+<div class="marquee"><div class="track">
+  <span>Pad Kee Mao</span><span>Pad Thai</span><span>Tom Kha</span><span>Panang</span><span>Pad See Ew</span><span>Larb</span><span>Mango Sticky Rice</span>
+  <span>Pad Kee Mao</span><span>Pad Thai</span><span>Tom Kha</span><span>Panang</span><span>Pad See Ew</span><span>Larb</span><span>Mango Sticky Rice</span>
+</div></div>
+
+<!-- STORY -->
+<section id="story" class="wrap story">
+  <div>
+    <div class="eyebrow">Our story</div>
+    <p class="big split" style="margin-top:22px">A small room on Federal, a hot wok, and food that is <em>worth the wait.</em></p>
+    <p class="body reveal">J’s Noodles has been cooking on South Federal for about two decades — first as J’s Noodles, today as J’s Noodles Star Thai. It is still family owned and run, and still made to order, one plate at a time. Regulars come back for the drunken noodles, the tom kha and the people behind the counter.</p>
+    <div class="stats reveal">
+      <div class="stat"><b data-count="4.8" data-dec="1">0</b><span>Google rating</span></div>
+      <div class="stat"><b data-count="600" data-suffix="+">0</b><span>Guest reviews</span></div>
+      <div class="stat"><b data-count="20" data-suffix="+">0</b><span>Years on Federal</span></div>
+    </div>
+  </div>
+  <div class="frames">
+    <div class="f f1"><img class="par" src="https://images.unsplash.com/photo-1675150277436-9c7348972c11?auto=format&fit=crop&w=1000&q=75" alt="A table full of Thai dishes"></div>
+    <div class="f f2"><img class="par" src="https://images.unsplash.com/photo-1645696329525-8ec3bee460a9?auto=format&fit=crop&w=700&q=75" alt="Pad see ew on a plate"></div>
+    <div class="tag">Cooked to order</div>
+  </div>
+</section>
+
+<!-- DISHES -->
+<section id="menu" class="dishes">
+  <div class="head">
+    <div><div class="eyebrow">Signature dishes</div><h2>What regulars <em>order.</em></h2></div>
+    <p>The plates guests rave about most. Tap any dish to order it for pickup.</p>
+  </div>
+  <div class="rail" id="rail">
+    <article class="card"><a href="order/"><div class="ph"><span class="no">3</span><img src="https://images.unsplash.com/photo-1741243413081-999c4b1a80ab?auto=format&fit=crop&w=800&q=75" alt="Drunken Noodles"></div>
+      <div class="row"><div><h3>Drunken Noodles</h3><div class="vn">Pad Kee Mao</div></div><span class="price">$14.95</span></div>
+      <p>Wide rice noodles, chili, garlic and holy basil. The most-mentioned dish in reviews.</p></a></article>
+    <article class="card"><a href="order/"><div class="ph"><span class="no">0</span><img src="https://images.unsplash.com/photo-1632660373393-c83bf5413d16?auto=format&fit=crop&w=800&q=75" alt="Country Pad Thai"></div>
+      <div class="row"><div><h3>Country Pad Thai</h3><div class="vn">House style</div></div><span class="price">$14.95</span></div>
+      <p>The house twist on pad thai — less sweet, more smoky wok. A cult favorite.</p></a></article>
+    <article class="card"><a href="order/"><div class="ph"><span class="no">S2</span><img src="https://images.unsplash.com/photo-1618449840665-9ed506d73a34?auto=format&fit=crop&w=800&q=75" alt="Tom Kha"></div>
+      <div class="row"><div><h3>Tom Kha</h3><div class="vn">Coconut lemon soup</div></div><span class="price">$7.95</span></div>
+      <p>Coconut milk, galangal, lemongrass and lime leaf. “The best in Denver.”</p></a></article>
+    <article class="card"><a href="order/"><div class="ph"><span class="no">31</span><img src="https://images.unsplash.com/photo-1680674774705-90b4904b3a7f?auto=format&fit=crop&w=800&q=75" alt="Pineapple Fried Rice"></div>
+      <div class="row"><div><h3>Pineapple Fried Rice</h3><div class="vn">Kao pad sapparot</div></div><span class="price">$14.95</span></div>
+      <p>Pineapple, cashews and egg — the vibrant balance Westword wrote about.</p></a></article>
+    <article class="card"><a href="order/"><div class="ph"><span class="no">32</span><img src="https://images.unsplash.com/photo-1761314037238-e4da5023e844?auto=format&fit=crop&w=800&q=75" alt="Panang Curry"></div>
+      <div class="row"><div><h3>Panang Curry</h3><div class="vn">Rich red curry</div></div><span class="price">$14.95</span></div>
+      <p>Nutty, coconut-rich curry with lime leaf. Served with jasmine rice.</p></a></article>
+    <article class="card"><a href="order/"><div class="ph"><span class="no">—</span><img src="https://images.unsplash.com/photo-1705234384751-84081009588e?auto=format&fit=crop&w=800&q=75" alt="Mango Sticky Rice"></div>
+      <div class="row"><div><h3>Mango Sticky Rice</h3><div class="vn">Kau neaw ma muong</div></div><span class="price">$6.95</span></div>
+      <p>Sweet sticky rice, ripe mango and warm coconut cream. Save room.</p></a></article>
+  </div>
+</section>
+
+<!-- BUILD YOUR PLATE -->
+<section class="wrap how">
+  <div class="eyebrow">Make it yours</div>
+  <p class="big split">Every plate comes off the wok <em>your way.</em> Tap to build yours.</p>
+  <div class="bowlwrap" id="bowl">
+    <div class="bowl"></div>
+    <span class="g" data-k="basil" style="left:18%;top:22%">🌿</span>
+    <span class="g" data-k="lime" style="left:64%;top:18%">🍋</span>
+    <span class="g" data-k="chili" style="left:70%;top:56%">🌶️</span>
+    <span class="g" data-k="peanut" style="left:24%;top:60%">🥜</span>
+    <span class="g" data-k="egg" style="left:44%;top:38%">🍳</span>
+    <span class="g" data-k="shrimp" style="left:44%;top:64%">🦐</span>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip" data-k="shrimp" data-t="Chicken, pork, beef, tofu or shrimp — your call.">Protein</button>
+    <button class="chip" data-k="basil" data-t="Holy basil — the soul of drunken noodles.">Holy basil</button>
+    <button class="chip" data-k="egg" data-t="Egg scrambled straight into the wok.">Egg</button>
+    <button class="chip" data-k="peanut" data-t="Crushed peanuts for crunch.">Peanuts</button>
+    <button class="chip" data-k="chili" data-t="Mild, medium, hot — or Thai hot. Go slow.">Thai chili</button>
+    <button class="chip" data-k="lime" data-t="A squeeze of lime wakes it all up.">Lime</button>
+  </div>
+  <p class="hint" id="hint">&nbsp;</p>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews" class="wrap reviews">
+  <div class="rating reveal">
+    <b>4.8</b>
+    <div><div class="stars">★★★★★</div><small>600+ guest reviews</small></div>
+  </div>
+  <div class="quotes">
+    <div class="q reveal"><p>“Best Thai in Denver, full stop.”</p><span>— Guest review</span></div>
+    <div class="q reveal"><p>“If you want an authentic Thai restaurant, this is the spot.”</p><span>— Guest review</span></div>
+    <div class="q reveal"><p>“The owner is very nice and welcoming. Home made, fresh and authentic.”</p><span>— Guest review</span></div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit" class="wrap visit">
+  <div>
+    <div class="eyebrow">Visit us</div>
+    <h2 style="margin-top:18px">Pull up a <em>chair.</em></h2>
+    <div class="info">
+      <div><small>Address</small><p>945 S Federal Blvd, Ste E<br>Denver, CO 80219</p></div>
+      <div><small>Hours</small><p>Tue · Wed · Fri — 11 AM–2 PM, 5:30–8 PM<br>Sat · Sun — 12–2 PM, 5:30–8 PM<br>Closed Mon &amp; Thu</p></div>
+      <div><small>Call · Dine in · Take out</small><p style="margin-bottom:6px"><a href="tel:+13039225495">(303) 922-5495</a></p><p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <a class="pill red" href="order/">Order Online</a>
+        <a class="pill ghost" href="https://www.google.com/maps/dir/?api=1&destination=J%27s+Noodles+Star+Thai+945+S+Federal+Blvd+Denver+CO+80219" target="_blank" rel="noopener">Directions</a></p></div>
+    </div>
+  </div>
+  <div class="map"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=J%27s+Noodles+Star+Thai,+945+S+Federal+Blvd,+Denver,+CO+80219&output=embed"></iframe></div>
+</section>
+
+<footer class="ft">
+  <div class="cta"><div><h2>Hungry <em>yet?</em></h2><p>Order direct for pickup — no app fees, and every dollar stays with the family kitchen.</p></div><a class="pill red" href="order/">Start your order →</a></div>
+  <div class="cols">
+    <div class="brand"><div class="mark">J’s Noodles <em>Star Thai</em></div><p>Family-owned Thai kitchen on South Federal, since the early 2000s.</p><span class="open"><i></i>Dine in · Take out · Order online</span></div>
+    <div><h4>Visit</h4><p>945 S Federal Blvd, Ste E<br>Denver, CO 80219</p><a href="https://www.google.com/maps/dir/?api=1&destination=J%27s+Noodles+Star+Thai+945+S+Federal+Blvd+Denver+CO+80219" target="_blank" rel="noopener">Get directions →</a></div>
+    <div><h4>Hours</h4><p>Tue · Wed · Fri — 11 AM–2 PM, 5:30–8 PM<br>Sat · Sun — 12–2 PM, 5:30–8 PM<br>Closed Mon &amp; Thu</p></div>
+    <div><h4>Explore</h4><a href="./">Home</a><a href="order/">Order online</a><a href="#menu">Signature dishes</a><a href="#reviews">Reviews</a></div>
+  </div>
+  <div class="word">J’s Noodles <em>Star Thai</em></div>
+  <div class="base"><span>© 2026 J’s Noodles Star Thai</span><span>Concept site by <a href="/">Uchral</a> · demo, not a live store</span></div>
+</footer>
+
+<div class="sticky" id="sticky">
+  <a class="pill ghost" href="https://www.google.com/maps/dir/?api=1&destination=J%27s+Noodles+Star+Thai+945+S+Federal+Blvd+Denver+CO+80219" target="_blank" rel="noopener">Directions</a>
+  <a class="pill red" href="order/">Order Online</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  // image fallback: warm gradient if a photo fails
+  document.querySelectorAll('img').forEach(function(img){
+    img.addEventListener('error',function(){img.style.opacity=0;img.parentElement.style.background='linear-gradient(135deg,#2f7a52,#123323)';});
+  });
+
+  // build-your-bowl
+  var hint=document.getElementById('hint');
+  document.getElementById('chips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    b.classList.toggle('on');
+    var g=document.querySelector('.g[data-k="'+b.dataset.k+'"]'); if(g) g.classList.toggle('on',b.classList.contains('on'));
+    hint.textContent=b.classList.contains('on')?b.dataset.t:' ';
+    var all=document.querySelectorAll('.chip.on').length;
+    if(all===6) hint.textContent='Perfect plate. Now come get the real one →';
+  });
+
+  // split big lines into words
+  document.querySelectorAll('.split').forEach(function(el){
+    var html='';
+    el.childNodes.forEach(function(n){
+      var txt=n.textContent, wrapEm=n.nodeType===1;
+      txt.split(/(\s+)/).forEach(function(w){
+        if(/^\s+$/.test(w)||!w){html+=w;return}
+        html+='<span class="w">'+(wrapEm?'<em>'+w+'</em>':w)+'</span>';
+      });
+    });
+    el.innerHTML=html;
+  });
+
+  var sticky=document.getElementById('sticky');
+  var loader=document.getElementById('loader');
+
+  if(!window.gsap){ // no-JS-lib fallback: show everything
+    loader.remove(); document.documentElement.classList.remove('js');
+    document.querySelectorAll('.w').forEach(function(w){w.style.opacity=1});
+    window.addEventListener('scroll',function(){sticky.classList.toggle('show',scrollY>innerHeight*.7)});
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  var lenis;
+  if(window.Lenis){
+    lenis=new Lenis({lerp:.09});
+    lenis.on('scroll',ScrollTrigger.update);
+    gsap.ticker.add(function(t){lenis.raf(t*1000)}); gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();lenis.scrollTo(t,{offset:-10})}})});
+  }
+
+  // loader -> hero intro
+  var tl=gsap.timeline();
+  tl.from('#loader .word span',{yPercent:110,stagger:.08,duration:.9,ease:'power4.out'})
+    .to('#loader .bar i',{width:'100%',duration:.9,ease:'power2.inOut'},'<.2')
+    .to('#loader',{clipPath:'inset(0 0 100% 0)',duration:1,ease:'power4.inOut'},'+=.15')
+    .set('#loader',{display:'none'})
+    .from('.hero .bg img',{scale:1.45,duration:2.2,ease:'power3.out'},'-=.9')
+    .from('.hero h1 .line>span',{yPercent:110,duration:1.1,stagger:.12,ease:'power4.out'},'-=1.8')
+    .from('.hero .eyebrow, .hero .sub, .hero .ctas',{y:24,opacity:0,stagger:.1,duration:.8,ease:'power3.out'},'-=.8')
+    .from('.badge',{scale:0,rotate:-90,duration:1,ease:'back.out(1.6)'},'-=.8')
+    .from('nav',{y:-30,opacity:0,duration:.6},'-=.8');
+
+  // hero parallax
+  gsap.to('.hero .bg',{yPercent:18,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('.hero .content',{yPercent:-30,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'center top',end:'bottom top',scrub:true}});
+
+  // word-by-word light up
+  document.querySelectorAll('.split').forEach(function(el){
+    gsap.to(el.querySelectorAll('.w'),{opacity:1,stagger:.05,ease:'none',scrollTrigger:{trigger:el,start:'top 82%',end:'bottom 45%',scrub:true}});
+  });
+
+  // generic reveals
+  gsap.utils.toArray('.reveal').forEach(function(el){
+    gsap.to(el,{opacity:1,y:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});
+  });
+
+  // image inner parallax + clip reveal
+  gsap.utils.toArray('.frames .f').forEach(function(f,i){
+    gsap.from(f,{clipPath:'inset(100% 0 0 0)',duration:1.4,ease:'power4.inOut',delay:i*.15,scrollTrigger:{trigger:'.frames',start:'top 80%'}});
+    gsap.fromTo(f.querySelector('img'),{yPercent:-15},{yPercent:0,ease:'none',scrollTrigger:{trigger:f,start:'top bottom',end:'bottom top',scrub:true}});
+  });
+
+  // counters
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var o={v:0},to=parseFloat(el.dataset.count),dec=+el.dataset.dec||0,suf=el.dataset.suffix||'';
+    gsap.to(o,{v:to,duration:2,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 90%'},onUpdate:function(){el.textContent=o.v.toFixed(dec)+suf}});
+  });
+
+  // horizontal dishes rail (desktop/tablet)
+  var mm=gsap.matchMedia();
+  mm.add('(min-width: 761px)',function(){
+    var rail=document.getElementById('rail');
+    var dist=function(){return rail.scrollWidth-innerWidth};
+    gsap.to(rail,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:'.dishes',start:'top top',end:function(){return '+='+dist()},pin:true,scrub:1,invalidateOnRefresh:true}});
+  });
+  mm.add('(max-width: 760px)',function(){
+    gsap.from('.card',{y:60,opacity:0,stagger:.1,duration:1,ease:'power3.out',scrollTrigger:{trigger:'#rail',start:'top 85%'}});
+  });
+
+  // bowl spin-in
+  gsap.from('.bowl',{rotate:-120,scale:.6,opacity:0,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:'#bowl',start:'top 80%'}});
+
+  // footer giant text slide
+  gsap.fromTo('.ft .word',{xPercent:8},{xPercent:-14,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
+
+  // mobile sticky order bar
+  ScrollTrigger.create({start:function(){return innerHeight*.7},onUpdate:function(s){sticky.classList.toggle('show',s.scroll()>innerHeight*.7 && s.progress<.97)}});
+})();
+</script>
+</body>
+</html>
