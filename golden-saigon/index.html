@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Golden Saigon — Mama Le’s Vietnamese kitchen in Aurora since 1995</title>
+<meta name="description" content="Family-run Vietnamese restaurant on S Parker Rd, Aurora since 1995. Mama Le’s clay pot curry, phở, roll-your-own lettuce wraps and house ginger ale. Order online.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7c843">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#f7c843;--sun2:#f2b81f;--paper:#fbf1dc;--brown:#2b1210;--lac:#a3201a;--leaf:#4f6b2a;--muted:rgba(43,18,16,.66);--line:rgba(43,18,16,.16);
+  --serif:"Instrument Serif",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--pad:clamp(18px,5vw,72px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--brown);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+em{font-style:italic}
+.serif{font-family:var(--serif);font-weight:400}
+
+/* loader */
+.load{position:fixed;inset:0;z-index:200;background:var(--sun);display:grid;place-items:center}
+.load .yr{font-family:var(--serif);font-size:clamp(90px,22vw,280px);line-height:1;letter-spacing:-.02em}
+.load small{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:99px;font-weight:700;font-size:15px;transition:transform .25s,background .25s,color .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.lac{background:var(--lac);color:var(--paper)}.btn.lac:hover{background:#86170f}
+.btn.line{border:1.5px solid var(--brown)}.btn.line:hover{background:var(--brown);color:var(--sun)}
+.btn.sun{background:var(--sun);color:var(--brown)}
+
+/* nav */
+nav.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--pad);transition:background .3s,box-shadow .3s}
+nav.top.solid{background:rgba(251,241,220,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:40px;height:40px;flex-shrink:0}
+.logo .wm{font-family:var(--serif);font-size:26px;line-height:1}
+.logo .wm em{color:var(--lac)}
+.logo .wm small{display:block;font-family:var(--sans);font-size:9.5px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;margin-top:4px;opacity:.7}
+nav.top .links{display:flex;gap:28px;font-weight:600;font-size:14px}
+nav.top .links a{position:relative}
+nav.top .links a::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:2px;background:var(--lac);transition:right .3s}
+nav.top .links a:hover::after{right:0}
+nav.top .right{display:flex;align-items:center;gap:12px}
+.now{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;padding:8px 12px;border-radius:99px;background:rgba(43,18,16,.08);white-space:nowrap}
+.now i{width:8px;height:8px;border-radius:50%;background:#9a9a9a}
+.now.open i{background:#2f9e44;box-shadow:0 0 0 0 rgba(47,158,68,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(47,158,68,0)}100%{box-shadow:0 0 0 0 rgba(47,158,68,0)}}
+nav.top .btn{padding:11px 18px;font-size:14px}
+
+/* hero */
+.hero{position:relative;min-height:100svh;background:var(--sun);padding:120px var(--pad) 60px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:var(--brown)}
+.rays{position:absolute;right:-30vw;top:50%;width:120vw;height:120vw;transform:translateY(-50%);opacity:.18;pointer-events:none}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--lac)}
+.hero .eyebrow::before{content:"";width:34px;height:2px;background:var(--lac)}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(58px,9.2vw,150px);line-height:.88;letter-spacing:-.025em;margin:22px 0 26px}
+.hero h1 em{color:var(--lac)}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .ln>span{display:inline-block}
+.hero p.lede{max-width:470px;font-size:clamp(16px,1.4vw,19px);color:rgba(43,18,16,.8)}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.stats{display:flex;gap:clamp(20px,3vw,44px);margin-top:44px;flex-wrap:wrap}
+.stats div b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.4vw,48px);line-height:1}
+.stats div span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.stats div b span{font-size:inherit;font-weight:inherit;letter-spacing:0;text-transform:none;opacity:1}
+.pot{position:relative;justify-self:center;width:min(500px,40vw);aspect-ratio:1}
+.pot .ph{position:absolute;inset:11%;border-radius:50%;overflow:hidden;background:var(--sun2);box-shadow:0 40px 80px -30px rgba(43,18,16,.6);border:6px solid var(--brown)}
+.pot .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.pot .ring{position:absolute;inset:0;animation:spin 26s linear infinite}
+.pot .ring text{font-family:var(--sans);font-weight:800;font-size:12.4px;letter-spacing:.32em;fill:var(--brown)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steam{position:absolute;left:30%;right:30%;top:-4%;height:30%;pointer-events:none}
+.steam path{fill:none;stroke:var(--brown);stroke-width:2.2;stroke-linecap:round;opacity:.5;stroke-dasharray:6 10;animation:rise 2.4s linear infinite}
+.steam path:nth-child(2){animation-delay:-.8s}.steam path:nth-child(3){animation-delay:-1.6s}
+@keyframes rise{to{stroke-dashoffset:-64}}
+.badge{position:absolute;right:2%;bottom:6%;width:128px;height:128px;border-radius:50%;background:var(--lac);color:var(--paper);display:grid;place-items:center;text-align:center;transform:rotate(-10deg);box-shadow:0 14px 30px -10px rgba(43,18,16,.6)}
+.badge b{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1;display:block}
+.badge small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-top:4px;opacity:.85}
+
+/* strip */
+.strip{background:var(--brown);color:var(--sun);overflow:hidden;white-space:nowrap;padding:18px 0}
+.strip .tr{display:inline-flex;gap:40px;animation:mq 30s linear infinite;font-family:var(--serif);font-size:clamp(26px,3vw,40px)}
+.strip .tr span{display:inline-flex;align-items:center;gap:40px}
+.strip .tr span::after{content:"✺";font-size:.6em;color:var(--lac)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section{position:relative}
+.sec{padding:clamp(80px,11vw,150px) var(--pad)}
+.kick{font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--lac);display:flex;align-items:center;gap:10px}
+.kick::before{content:"";width:28px;height:2px;background:currentColor}
+h2.big{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.6vw,104px);line-height:.92;letter-spacing:-.02em;margin-top:18px}
+h2.big em{color:var(--lac)}
+
+/* story */
+.story{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(40px,6vw,100px)}
+.story .stick{position:sticky;top:110px;align-self:start}
+.story .stick p{margin-top:24px;max-width:420px;color:var(--muted);font-size:17px}
+.story .photo{margin-top:34px;border-radius:200px 200px 10px 10px;overflow:hidden;aspect-ratio:4/5;max-width:380px;background:var(--sun2);border:2px solid var(--brown)}
+.story .photo img{width:100%;height:100%;object-fit:cover}
+.tl{position:relative;padding-left:56px}
+.tl svg.rail{position:absolute;left:14px;top:8px;width:4px;height:calc(100% - 16px);overflow:visible}
+.tl .ev{position:relative;padding-bottom:clamp(54px,7vw,90px)}
+.tl .ev:last-child{padding-bottom:0}
+.tl .ev::before{content:"";position:absolute;left:-50px;top:14px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--lac)}
+.tl .ev .y{font-family:var(--serif);font-size:clamp(56px,7vw,96px);line-height:.9;color:var(--sun2);-webkit-text-stroke:1.5px var(--brown)}
+.tl .ev h3{font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.6vw,38px);line-height:1.05;margin:12px 0 10px}
+.tl .ev p{color:var(--muted);max-width:520px}
+
+/* curry */
+.curry{background:var(--brown);color:var(--paper);overflow:hidden}
+.curry .kick{color:var(--sun)}
+.curry h2.big em{color:var(--sun)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,100px);align-items:center;margin-top:50px}
+.clay{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.clay .ph{position:absolute;inset:8%;border-radius:50%;overflow:hidden;border:2px solid rgba(247,200,67,.5)}
+.clay .ph img{width:100%;height:100%;object-fit:cover}
+.clay .heatglow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(247,200,67,.0) 45%,rgba(163,32,26,.55) 70%,transparent 72%);transition:opacity .5s;opacity:.25}
+.clay .price{position:absolute;left:0;bottom:6%;background:var(--sun);color:var(--brown);border-radius:99px;padding:14px 22px;font-family:var(--serif);font-size:34px;line-height:1;box-shadow:0 14px 30px -12px #000}
+.builder p.lead{color:rgba(251,241,220,.75);font-size:17px;max-width:460px}
+.builder h4{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--sun);margin:30px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:11px 16px;border-radius:99px;border:1.5px solid rgba(251,241,220,.3);font-weight:700;font-size:14px;transition:all .25s}
+.chip small{font-weight:600;opacity:.6;margin-left:6px}
+.chip:hover{border-color:var(--sun)}
+.chip.on{background:var(--sun);border-color:var(--sun);color:var(--brown)}
+.chip.on small{opacity:.75}
+.heat{display:flex;gap:8px}
+.heat button{flex:1;padding:14px 10px;border-radius:12px;border:1.5px solid rgba(251,241,220,.3);font-weight:700;font-size:14px;transition:all .25s}
+.heat button .c{display:block;font-size:18px;letter-spacing:2px;margin-bottom:4px}
+.heat button.on{background:var(--lac);border-color:var(--lac)}
+.builder .go{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:34px}
+.builder .note{font-size:13px;color:rgba(251,241,220,.55);margin-top:14px}
+
+/* menu */
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.f{padding:10px 16px;border-radius:99px;border:1.5px solid var(--brown);font-weight:700;font-size:14px;transition:all .2s}
+.f.on{background:var(--brown);color:var(--sun)}
+.ctabs{display:flex;gap:6px;overflow-x:auto;margin:44px 0 10px;padding-bottom:6px;scrollbar-width:none;border-bottom:2px solid var(--brown)}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs button{padding:12px 16px 14px;font-family:var(--serif);font-size:clamp(20px,2vw,26px);white-space:nowrap;opacity:.45;position:relative;transition:opacity .2s}
+.ctabs button.on{opacity:1}
+.ctabs button.on::after{content:"";position:absolute;left:16px;right:16px;bottom:-8px;height:5px;background:var(--lac)}
+.mlist{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(30px,5vw,80px);margin-top:20px;min-height:300px}
+.mi{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:baseline;padding:20px 0;border-bottom:1px dashed var(--line);position:relative;cursor:pointer}
+.mi .n{font-family:var(--serif);font-size:18px;color:var(--lac);min-width:26px}
+.mi h3{font-size:17px;font-weight:800;line-height:1.25}
+.mi h3 i{font-family:var(--serif);font-style:italic;font-weight:400;font-size:17px;color:var(--muted);margin-left:6px}
+.mi p{font-size:14px;color:var(--muted);margin-top:4px}
+.mi .fl{display:inline-flex;gap:5px;margin-top:8px}
+.mi .fl span{font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:99px;background:rgba(43,18,16,.08)}
+.mi .fl span.h{background:rgba(163,32,26,.12);color:var(--lac)}
+.mi .fl span.v{background:rgba(79,107,42,.15);color:var(--leaf)}
+.mi .pr{font-family:var(--serif);font-size:26px;line-height:1}
+.mi .add{position:absolute;right:0;bottom:16px;font-size:12px;font-weight:800;color:var(--lac);opacity:0;transform:translateX(6px);transition:all .25s}
+.mi:hover .add{opacity:1;transform:none}
+.mi:hover h3{color:var(--lac)}
+.mempty{grid-column:1/-1;padding:40px 0;color:var(--muted)}
+.mfoot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:40px}
+.mfoot p{color:var(--muted);font-size:14px}
+
+/* wraps */
+.wraps{background:var(--sun);border-top:2px solid var(--brown);border-bottom:2px solid var(--brown)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:50px}
+.step{background:var(--paper);border:2px solid var(--brown);border-radius:14px;overflow:hidden;box-shadow:8px 8px 0 var(--brown);transition:transform .3s,box-shadow .3s}
+.step:hover{transform:translate(-3px,-3px);box-shadow:11px 11px 0 var(--brown)}
+.step .im{aspect-ratio:4/3;background:var(--sun2);overflow:hidden;border-bottom:2px solid var(--brown)}
+.step .im img{width:100%;height:100%;object-fit:cover}
+.step .tx{padding:22px}
+.step .num{font-family:var(--serif);font-size:44px;line-height:1;color:var(--lac)}
+.step h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.05;margin:6px 0 8px}
+.step p{color:var(--muted);font-size:15px}
+.wcta{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:44px;padding:26px 30px;border-radius:14px;background:var(--brown);color:var(--paper)}
+.wcta b{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.6vw,36px)}
+.wcta b em{color:var(--sun)}
+.wcta span{display:block;font-size:14px;opacity:.7}
+
+/* press */
+.press{text-align:center}
+.press .q{max-width:1000px;margin:30px auto 0;min-height:clamp(200px,24vw,280px);position:relative}
+.press blockquote{position:absolute;inset:0;font-family:var(--serif);font-size:clamp(34px,4.6vw,66px);line-height:1.04;letter-spacing:-.01em;opacity:0;transition:opacity .7s,transform .7s;transform:translateY(16px)}
+.press blockquote.on{opacity:1;transform:none}
+.press blockquote cite{display:block;font-family:var(--sans);font-style:normal;font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--lac);margin-top:22px}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.dots button{width:30px;height:5px;border-radius:9px;background:var(--line);transition:background .3s}
+.dots button.on{background:var(--lac)}
+
+/* next door */
+.nd{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--brown);border-radius:18px;overflow:hidden;margin:0 var(--pad)}
+.nd .im{background:var(--sun2);min-height:340px;overflow:hidden}
+.nd .im img{width:100%;height:100%;object-fit:cover}
+.nd .tx{padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:16px;background:var(--paper)}
+.nd h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,4.4vw,64px);line-height:.95}
+.nd h2 em{color:var(--lac)}
+.nd p{color:var(--muted);max-width:420px}
+.nd .arrow{font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+
+/* visit */
+.visit .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);margin-top:50px}
+.hours{border-top:2px solid var(--brown)}
+.hours .r{display:flex;justify-content:space-between;padding:16px 4px;border-bottom:1px solid var(--line);font-size:17px}
+.hours .r b{font-weight:700}
+.hours .r.off{color:var(--muted)}
+.hours .r.today{background:var(--sun);font-weight:800;padding-left:14px;padding-right:14px;border-radius:8px;border-bottom-color:transparent}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
+.contact h4{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--lac);margin-bottom:8px}
+.contact a{text-decoration:underline;text-underline-offset:3px}
+.mapbox{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--brown);min-height:420px;background:var(--sun2)}
+.mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:sepia(.25) saturate(.8)}
+
+/* footer */
+footer{background:var(--brown);color:var(--paper);padding:clamp(70px,9vw,120px) var(--pad) 40px;overflow:hidden}
+footer .cta{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+footer .cta h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6vw,92px);line-height:.92}
+footer .cta h2 em{color:var(--sun)}
+footer .word{font-family:var(--serif);font-size:clamp(80px,19vw,300px);line-height:.8;letter-spacing:-.03em;margin:70px 0 30px;color:transparent;-webkit-text-stroke:1px rgba(247,200,67,.4);white-space:nowrap}
+footer .word em{color:var(--sun);-webkit-text-stroke:0}
+footer .base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.65;border-top:1px solid rgba(251,241,220,.15);padding-top:22px}
+footer .base a{text-decoration:underline}
+
+.sticky{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;display:none;gap:10px}
+.sticky a{flex:1;justify-content:center;box-shadow:0 14px 30px -8px rgba(43,18,16,.6)}
+.toast{position:fixed;left:50%;top:84px;z-index:90;transform:translate(-50%,-20px);opacity:0;background:var(--brown);color:var(--sun);padding:12px 18px;border-radius:99px;font-size:14px;font-weight:700;transition:all .35s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:980px){
+  nav.top .links{display:none}
+  .hero{grid-template-columns:1fr;padding-top:110px;text-align:left}
+  .pot{width:min(420px,84vw);order:-1;margin-top:10px}
+  .story,.cgrid,.visit .vgrid,.nd{grid-template-columns:1fr}
+  .story .stick{position:relative;top:0}
+  .mlist{grid-template-columns:1fr}
+  .wgrid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  nav.top .right .btn,.hero .ctas .btn.line{display:none}
+  .sticky{display:flex}
+  footer{padding-bottom:110px}
+  .logo .wm{font-size:22px}
+  .now{padding:7px 10px;font-size:11px}
+  .badge{width:104px;height:104px}.badge b{font-size:17px}
+  .stats{gap:22px 30px}
+  .contact{grid-template-columns:1fr}
+  .mapbox{min-height:320px}
+  .mi .add{display:none}
+  .heat button{font-size:12px;padding:12px 6px}
+  .nd .im{min-height:220px}
+  .clay .price{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="load" id="load"><div class="yr" id="yr">1995</div><small>Golden Saigon · Aurora</small></div>
+
+<nav class="top" id="nav">
+  <a href="#top" class="logo" aria-label="Golden Saigon home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#a3201a" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M32 8l-3.5 3.5M11.5 28.5L8 32"/></g><circle cx="20" cy="20" r="9.5" fill="#f7c843" stroke="#2b1210" stroke-width="2"/><path d="M14 19.5h12a6 6 0 0 1-12 0z" fill="#2b1210"/></svg>
+    <span class="wm">Golden <em>Saigon</em><small>Since 1995 · Aurora</small></span>
+  </a>
+  <div class="links"><a href="#story">Our story</a><a href="#curry">The curry</a><a href="#menu">Menu</a><a href="#visit">Visit</a></div>
+  <div class="right"><span class="now" id="now"><i></i><span>…</span></span><a class="btn lac" href="order/">Order online</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="rays" viewBox="0 0 200 200" aria-hidden="true"><g fill="#2b1210" id="raysg"></g></svg>
+  <div>
+    <span class="eyebrow">Family-run on Parker Rd</span>
+    <h1><span class="ln"><span>Thirty years</span></span><span class="ln"><span>at the <em>same</em></span></span><span class="ln"><span><em>table.</em></span></span></h1>
+    <p class="lede">Mama Le opened Golden Saigon in this strip mall in 1995. Her six kids grew up working the dining room. The clay pot curry is still the reason people keep coming back.</p>
+    <div class="ctas"><a class="btn lac" href="order/">Order online →</a><a class="btn line" href="#menu">See the menu</a></div>
+    <div class="stats">
+      <div><b data-n="1995" data-plain>1995</b><span>Same address</span></div>
+      <div><b><span data-n="4.8" data-d="1">4.8</span>★</b><span>Google rating</span></div>
+      <div><b><span data-n="2700">2,700</span>+</b><span>Reviews</span></div>
+    </div>
+  </div>
+  <div class="pot">
+    <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#circ">MAMA LE’S CURRY ✺ SINCE 1995 ✺ AURORA, COLORADO ✺ </textPath></text></svg>
+    <div class="ph"><img src="https://images.unsplash.com/photo-1761314037238-e4da5023e844?auto=format&fit=crop&w=900&q=75" alt="Golden Saigon clay pot curry"></div>
+    <svg class="steam" viewBox="0 0 100 60" aria-hidden="true"><path d="M30 58c-8-10 8-18 0-28s8-18 0-28"/><path d="M50 58c-8-10 8-18 0-28s8-18 0-28"/><path d="M70 58c-8-10 8-18 0-28s8-18 0-28"/></svg>
+    <div class="badge"><div><b>Best<br>Vietnamese</b><small>Westword 2023</small></div></div>
+  </div>
+</header>
+
+<div class="strip" aria-hidden="true"><div class="tr"><span>Mama Le’s curry</span><span>Phở in bone broth</span><span>Roll-your-own lettuce wraps</span><span>House-made ginger ale</span><span>Clay pot salmon</span><span>Mama Le’s curry</span><span>Phở in bone broth</span><span>Roll-your-own lettuce wraps</span><span>House-made ginger ale</span><span>Clay pot salmon</span></div></div>
+
+<section class="sec" id="story">
+  <div class="story">
+    <div class="stick">
+      <span class="kick">Our story</span>
+      <h2 class="big">A family<br>you can <em>taste.</em></h2>
+      <p>Same strip mall, same family, same recipes. Thirty years later, Golden Saigon is still a family-run room on S Parker Rd.</p>
+      <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1672858502748-fb7dc81ef830?auto=format&fit=crop&w=700&q=70" alt="Family dinner at Golden Saigon"></div>
+    </div>
+    <div class="tl" id="tl">
+      <svg class="rail" preserveAspectRatio="none" viewBox="0 0 4 100" aria-hidden="true"><line x1="2" y1="0" x2="2" y2="100" stroke="rgba(43,18,16,.15)" stroke-width="4"/><line id="railfill" x1="2" y1="0" x2="2" y2="100" stroke="#a3201a" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      <div class="ev"><div class="y">1995</div><h3>Mama Le opens the doors.</h3><p>A small Vietnamese kitchen in a strip mall on Parker Road. It has stayed at the same address ever since.</p></div>
+      <div class="ev"><div class="y">6 kids</div><h3>Raised in the dining room.</h3><p>All six of her children grew up working here: bussing tables, rolling spring rolls and learning the recipes.</p></div>
+      <div class="ev"><div class="y">Curry</div><h3>The dish nobody expected.</h3><p>Vietnam isn’t famous for curry. Mama Le’s southern-style clay pot curry turned into the plate people drive across town for.</p></div>
+      <div class="ev"><div class="y">2023</div><h3>Best Vietnamese in Denver.</h3><p>Westword named Golden Saigon the city’s best Vietnamese restaurant. Today the family also runs Golden Banh Mi right next door.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec curry" id="curry">
+  <span class="kick">Signature</span>
+  <h2 class="big">Build your<br><em>curry.</em></h2>
+  <div class="cgrid">
+    <div class="clay">
+      <div class="heatglow" id="glow"></div>
+      <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1761314037238-e4da5023e844?auto=format&fit=crop&w=900&q=75" alt="Clay pot curry"></div>
+      <div class="price" id="cprice">$19.95</div>
+    </div>
+    <div class="builder">
+      <p class="lead">Southern Vietnamese clay pot curry with fresh vegetables and jasmine rice. Pick a protein, set the heat, and it’s in your cart.</p>
+      <h4>1 · Protein</h4>
+      <div class="chips" id="prot"></div>
+      <h4>2 · Heat</h4>
+      <div class="heat" id="heat"><button data-h="0"><span class="c">🌶</span>Mild</button><button data-h="1" class="on"><span class="c">🌶🌶</span>Medium</button><button data-h="2"><span class="c">🌶🌶🌶</span>Mama Le hot</button></div>
+      <div class="go"><button class="btn sun" id="addCurry">Add to order · <span id="cprice2">$19.95</span></button><a class="btn" style="color:var(--paper);border:1.5px solid rgba(251,241,220,.3)" href="order/">Full menu →</a></div>
+      <p class="note">Served with jasmine rice. Gluten-free.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="menu">
+  <div class="mhead">
+    <div><span class="kick">The menu</span><h2 class="big">Something for<br><em>every</em> table.</h2></div>
+    <div class="filters" id="filters"><button class="f on" data-f="">All</button><button class="f" data-f="g">Gluten-free</button><button class="f" data-f="h">Spicy 🌶</button><button class="f" data-f="v">Vegan / veg</button></div>
+  </div>
+  <div class="ctabs" id="ctabs"></div>
+  <div class="mlist" id="mlist"></div>
+  <div class="mfoot"><p>Real prices from the restaurant’s menu. GF = gluten-free.</p><a class="btn lac" href="order/">Order for pickup or delivery →</a></div>
+</section>
+
+<section class="sec wraps">
+  <span class="kick">The Golden Saigon way</span>
+  <h2 class="big">Wrap it <em>yourself.</em></h2>
+  <div class="wgrid">
+    <div class="step"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1772004839635-77804fbc7729?auto=format&fit=crop&w=700&q=70" alt=""></div><div class="tx"><div class="num">01</div><h3>Pick three grills</h3><p>Beef, chicken, pork, tofu or shrimp. Hot off the grill.</p></div></div>
+    <div class="step"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1560162071-da4c4a91077a?auto=format&fit=crop&w=700&q=70" alt=""></div><div class="tx"><div class="num">02</div><h3>Soften the paper</h3><p>Rice paper, noodles, lettuce, herbs, pickled carrot and cucumber.</p></div></div>
+    <div class="step"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1710508876894-59022309c1d9?auto=format&fit=crop&w=700&q=70" alt=""></div><div class="tx"><div class="num">03</div><h3>Roll, dip, repeat</h3><p>House sauces on the side. Everyone builds their own.</p></div></div>
+  </div>
+  <div class="wcta"><div><b>Family Style Rolls · <em>$34.95</em></b><span>Serves 2–3 · gluten-free</span></div><button class="btn sun" id="addRolls">Add to order</button></div>
+</section>
+
+<section class="sec press">
+  <span class="kick" style="justify-content:center">What people say</span>
+  <div class="q" id="quotes">
+    <blockquote class="on">“A cozy, family-owned institution.”<cite>Visit Aurora</cite></blockquote>
+    <blockquote>The curry is the dish that keeps customers coming back.<cite>Westword · Best Vietnamese 2023</cite></blockquote>
+    <blockquote>4.8 stars from more than 2,700 Google reviews.<cite>Google Maps</cite></blockquote>
+  </div>
+  <div class="dots" id="qdots"><button class="on" aria-label="Quote 1"></button><button aria-label="Quote 2"></button><button aria-label="Quote 3"></button></div>
+</section>
+
+<a class="nd" href="https://goldenbanhmi.com" target="_blank" rel="noopener">
+  <div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1600454309261-3dc9b7597637?auto=format&fit=crop&w=900&q=70" alt="" onerror="this.remove()"></div>
+  <div class="tx"><span class="kick">Right next door</span><h2>Golden <em>Banh Mi.</em></h2><p>Same family, one door over. Bread baked in-house and the Phở-rench dip.</p><span class="arrow">Visit Golden Banh Mi →</span></div>
+</a>
+
+<section class="sec visit" id="visit">
+  <span class="kick">Visit</span>
+  <h2 class="big">Pull up a <em>chair.</em></h2>
+  <div class="vgrid">
+    <div>
+      <div class="hours" id="hours"></div>
+      <div class="contact">
+        <div><h4>Address</h4><p>2648 S Parker Rd, Unit 2<br>Aurora, CO 80014</p><a href="https://www.google.com/maps/dir/?api=1&destination=Golden+Saigon+2648+S+Parker+Rd+Aurora+CO+80014" target="_blank" rel="noopener">Get directions</a></div>
+        <div><h4>Call</h4><p><a href="tel:+13036717100">(303) 671-7100</a><br><a href="tel:+13036710336">(303) 671-0336</a></p></div>
+      </div>
+    </div>
+    <div class="mapbox"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=Golden+Saigon,+2648+S+Parker+Rd,+Aurora,+CO+80014&output=embed"></iframe></div>
+  </div>
+</section>
+
+<footer>
+  <div class="cta"><h2>Hungry?<br><em>Mama Le’s cooking.</em></h2><a class="btn sun" href="order/">Order online →</a></div>
+  <div class="word">Golden <em>Saigon</em></div>
+  <div class="base"><span>© 2026 Golden Saigon · 2648 S Parker Rd, Aurora</span><span>Concept site by <a href="/">Uchral</a> · demo, not a live store</span></div>
+</footer>
+
+<div class="sticky"><a class="btn line" style="background:var(--paper)" href="tel:+13036717100">Call</a><a class="btn lac" href="order/">Order online</a></div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  var P=window.PRS,$=function(s){return document.querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+
+  // sun rays
+  var g=$('#raysg'),h='';for(var i=0;i<36;i++){h+='<path d="M100 100 L'+(100+100*Math.cos((i*10-1.6)*Math.PI/180))+' '+(100+100*Math.sin((i*10-1.6)*Math.PI/180))+' L'+(100+100*Math.cos((i*10+1.6)*Math.PI/180))+' '+(100+100*Math.sin((i*10+1.6)*Math.PI/180))+'Z"/>'}g.innerHTML=h;
+
+  // open now (America/Denver): Wed–Sun 12–8
+  var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function denver(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'long',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=x.value});return{d:DAYS.indexOf(o.weekday),h:(+o.hour%24)+(+o.minute)/60}}
+  var t=denver(),openDay=[0,3,4,5,6].indexOf(t.d)>-1,isOpen=openDay&&t.h>=12&&t.h<20;
+  var nw=$('#now');nw.classList.toggle('open',isOpen);nw.querySelector('span').textContent=isOpen?'Open now · till 8 PM':(openDay&&t.h<12?'Opens today at 12':'Closed now');
+  var order=[3,4,5,6,0,1,2];
+  $('#hours').innerHTML=order.map(function(d){var off=d===1||d===2;return '<div class="r'+(off?' off':'')+(d===t.d?' today':'')+'"><b>'+DAYS[d]+(d===t.d?' · today':'')+'</b><span>'+(off?'Closed':'12 – 8 PM')+'</span></div>'}).join('');
+
+  // toast
+  var tt;function toast(m){var el=$('#toast');el.textContent='✓ '+m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},2000)}
+
+  // curry builder
+  var PROTS=[['Chicken','c1',0],['Beef','c1',1],['Pork','c1',2],['Vegan tofu','c3'],['Shrimp','c2'],['Seafood','c4']],pi=0,hi=1,HEATS=['Mild','Medium','Mama Le hot'];
+  $('#prot').innerHTML=PROTS.map(function(p,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+p[0]+'<small>'+P.money(P.ALL[p[1]].p)+'</small></button>'}).join('');
+  function cupd(){var it=P.ALL[PROTS[pi][1]],m=P.money(it.p);$('#cprice').textContent=m;$('#cprice2').textContent=m;$('#glow').style.opacity=[.15,.4,.85][hi];
+    if(window.gsap)gsap.fromTo('#cprice',{scale:.85},{scale:1,duration:.4,ease:'back.out(3)'})}
+  $('#prot').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;pi=+b.dataset.i;document.querySelectorAll('#prot .chip').forEach(function(c){c.classList.toggle('on',c===b)});cupd()};
+  $('#heat').onclick=function(e){var b=e.target.closest('button');if(!b)return;hi=+b.dataset.h;document.querySelectorAll('#heat button').forEach(function(c){c.classList.toggle('on',c===b)});cupd()};
+  $('#addCurry').onclick=function(){var p=PROTS[pi],it=P.ALL[p[1]],opts=[];if(p[2]!=null)opts.push(p[0]);opts.push(HEATS[hi]);
+    P.Cart.add({id:it.id,name:it.name,opts:opts,note:'',unit:it.p,qty:1,key:opts.join('|')+'#'});toast(it.name+(p[2]!=null?' ('+p[0]+')':'')+' added · '+P.Cart.count()+' in cart')};
+  $('#addRolls').onclick=function(){var it=P.ALL.r1;P.Cart.add({id:it.id,name:it.name,opts:['Beef','Chicken','Shrimp'],note:'',unit:it.p,qty:1,key:'Beef|Chicken|Shrimp#'});toast('Family Style Rolls added · '+P.Cart.count()+' in cart')};
+
+  // menu board
+  var cat=0,flt='';
+  $('#ctabs').innerHTML=P.MENU.map(function(c,i){return '<button class="'+(i?'':'on')+'" data-c="'+i+'">'+esc(c.cat)+'</button>'}).join('');
+  function fl(f){f=f||'';return (f.indexOf('g')>-1?'<span>GF</span>':'')+(f.indexOf('h')>-1?'<span class="h">SPICY</span>':'')+(f.indexOf('v')>-1?'<span class="v">VEG</span>':'')}
+  function renderMenu(){var items=P.MENU[cat].items.filter(function(i){return !flt||(i.f||'').indexOf(flt)>-1});
+    $('#mlist').innerHTML=items.length?items.map(function(i){return '<div class="mi" data-id="'+i.id+'"><span class="n">'+esc(i.no)+'</span><div><h3>'+esc(i.name)+'<i>'+esc(i.en)+'</i></h3><p>'+esc(i.d)+'</p>'+(i.f?'<div class="fl">'+fl(i.f)+'</div>':'')+'</div><span class="pr">'+P.money(i.p)+'</span><span class="add">Order →</span></div>'}).join(''):'<p class="mempty">Nothing in this section matches that filter. Try another tab.</p>';
+    if(window.gsap&&!reduce)gsap.from('#mlist .mi',{y:16,opacity:0,duration:.45,stagger:.03,ease:'power2.out'})}
+  $('#ctabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;cat=+b.dataset.c;document.querySelectorAll('#ctabs button').forEach(function(x){x.classList.toggle('on',x===b)});renderMenu()};
+  $('#filters').onclick=function(e){var b=e.target.closest('.f');if(!b)return;flt=b.dataset.f;document.querySelectorAll('#filters .f').forEach(function(x){x.classList.toggle('on',x===b)});renderMenu()};
+  $('#mlist').onclick=function(e){if(e.target.closest('.mi'))location.href='order/'};
+
+  // quotes
+  var qs=document.querySelectorAll('#quotes blockquote'),ds=document.querySelectorAll('#qdots button'),qi=0,qt;
+  function showQ(n){qi=n;qs.forEach(function(q,i){q.classList.toggle('on',i===n)});ds.forEach(function(d,i){d.classList.toggle('on',i===n)})}
+  function autoQ(){clearInterval(qt);qt=setInterval(function(){showQ((qi+1)%qs.length)},5000)}
+  ds.forEach(function(d,i){d.onclick=function(){showQ(i);autoQ()}});autoQ();
+
+  // nav
+  var nav=$('#nav');function ns(){nav.classList.toggle('solid',scrollY>40)}addEventListener('scroll',ns,{passive:true});ns();
+
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderMenu();
+  if(!window.gsap||reduce){$('#load').remove();$('#railfill').setAttribute('stroke-dashoffset','0');return}
+
+  gsap.registerPlugin(ScrollTrigger);
+  if(window.Lenis){var lenis=new Lenis({lerp:.1});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(function(t){lenis.raf(t*1000)});gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el){e.preventDefault();lenis.scrollTo(el,{offset:-70})}})})}
+
+  // loader: 1995 → 2026
+  var yr={v:1995},tl=gsap.timeline();
+  tl.to(yr,{v:2026,duration:1.3,ease:'power2.inOut',onUpdate:function(){$('#yr').textContent=Math.round(yr.v)}})
+    .to('#load',{yPercent:-100,duration:.9,ease:'expo.inOut'},'+=.15')
+    .set('#load',{display:'none'})
+    .from('.hero h1 .ln>span',{yPercent:110,duration:1,stagger:.1,ease:'expo.out'},'-=.45')
+    .from('.hero .eyebrow,.hero .lede,.hero .ctas,.stats',{y:24,opacity:0,duration:.8,stagger:.08,ease:'power3.out'},'-=.7')
+    .from('.pot',{scale:.7,rotate:-20,opacity:0,duration:1.2,ease:'expo.out'},'-=1.1')
+    .from('.badge',{scale:0,rotate:-60,duration:.8,ease:'back.out(2)'},'-=.6');
+
+  // counters
+  document.querySelectorAll('.stats [data-n]').forEach(function(el){if(el.hasAttribute('data-plain'))return;var n=+el.dataset.n,d=+(el.dataset.d||0),o={v:0};
+    tl.to(o,{v:n,duration:1.4,ease:'power2.out',onUpdate:function(){el.textContent=d?o.v.toFixed(d):Math.round(o.v).toLocaleString()}},'<')});
+
+  // parallax
+  gsap.to('.rays',{rotate:40,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('.pot .ph img',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('.story .photo img',{yPercent:-10,scale:1.12,ease:'none',scrollTrigger:{trigger:'#story',start:'top bottom',end:'bottom top',scrub:true}});
+
+  // timeline rail
+  gsap.to('#railfill',{attr:{'stroke-dashoffset':0},ease:'none',scrollTrigger:{trigger:'#tl',start:'top 70%',end:'bottom 60%',scrub:true}});
+  gsap.utils.toArray('.tl .ev').forEach(function(ev){gsap.from(ev.children,{y:40,opacity:0,duration:.9,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:ev,start:'top 80%'}})});
+
+  // reveals
+  gsap.utils.toArray('h2.big').forEach(function(h){gsap.from(h,{y:60,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 85%'}})});
+  gsap.from('.clay',{rotate:-25,scale:.8,opacity:0,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:'.cgrid',start:'top 75%'}});
+  gsap.from('.builder>*',{y:30,opacity:0,duration:.8,stagger:.07,ease:'power3.out',scrollTrigger:{trigger:'.cgrid',start:'top 70%'}});
+  gsap.from('.step',{y:80,rotate:function(i){return [-4,2,-2][i]},opacity:0,duration:1,stagger:.12,ease:'expo.out',scrollTrigger:{trigger:'.wgrid',start:'top 80%'}});
+  gsap.from('.nd',{y:60,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.nd',start:'top 85%'}});
+  gsap.from('.hours .r',{x:-30,opacity:0,duration:.6,stagger:.05,ease:'power3.out',scrollTrigger:{trigger:'#hours',start:'top 80%'}});
+  gsap.from('footer .word',{xPercent:-12,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
+})();
+</script>
+</body>
+</html>

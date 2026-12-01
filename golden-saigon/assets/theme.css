@@ -1,0 +1,48 @@
+/* Golden Saigon — "curry gold & lacquer, since 1995" theme for order + checkout (loads after site.css). */
+:root{
+  --ink:#fbf1dc;--ink2:#f6e6c4;--ink3:#efd9ad;--cream:#2b1210;--chili:#a3201a;--herb:#4f6b2a;--gold:#a3201a;
+  --muted:rgba(43,18,16,.62);--line:rgba(43,18,16,.14);
+  --serif:"Instrument Serif",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;
+  --lac:#a3201a;--sun:#f7c843;--brown:#2b1210;
+}
+html,body{background:var(--ink);font-family:var(--sans)}
+.pg h1,.pg h2,.ft h2{font-family:var(--serif)!important;font-weight:400!important;letter-spacing:-.01em!important}
+.pg h1 em,.pg h2 em{color:var(--lac)!important;font-style:italic!important}
+.bar{background:rgba(251,241,220,.92)!important;border-bottom:1px solid var(--line)}
+.bar .logo{font-family:var(--serif);font-size:24px;font-weight:400}
+.bar .logo em{color:var(--lac);font-style:italic}
+.pill,.cartbtn{border-radius:99px!important}
+.pill.red,.cartbtn{background:var(--lac)!important;color:#fbf1dc!important}
+.pill.red:hover{background:#86170f!important}
+.cartbtn b{color:var(--lac)!important;background:var(--sun)!important}
+.pill.ghost{border:1.5px solid var(--brown)!important;color:var(--brown)}
+.demo-note{background:var(--brown)!important;color:rgba(251,241,220,.8)!important}
+.demo-note b{color:var(--sun)!important}
+
+.pg .hero{background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.35),transparent 40%),var(--sun)!important;border-bottom:2px solid var(--brown)}
+.pg .hero::before{display:none}
+.pg .hero h1{font-size:clamp(48px,7vw,96px)!important;line-height:.95!important}
+.pg .hero .ey{color:var(--lac)!important;font-weight:800;letter-spacing:.18em}
+.pg .hero .meta{color:rgba(43,18,16,.75)!important}
+.pg .mode{border-radius:99px!important;background:rgba(43,18,16,.08)!important;border:0!important}
+.pg .mode button{border-radius:99px!important}
+.pg .mode button.on{background:var(--brown)!important;color:var(--sun)!important}
+.pg .tabs a.on,.pg .tabs button.on{background:var(--brown)!important;color:var(--sun)!important;border-radius:99px!important}
+.pg .search{border-radius:99px!important}
+.pg .cat h2{font-size:clamp(34px,4vw,52px)!important}
+.pg .item{border-radius:6px!important;background:#fffaf0!important;border:1px solid var(--line)!important;border-left:4px solid var(--sun)!important;transition:transform .25s,box-shadow .25s,border-color .25s}
+.pg .item:hover{transform:translateY(-3px);border-left-color:var(--lac)!important;box-shadow:0 18px 40px -20px rgba(43,18,16,.4)}
+.pg .item .no{color:var(--lac)!important;font-family:var(--serif);font-size:18px}
+.pg .item .tag{background:var(--sun)!important;color:var(--brown)!important}
+.pg .side,.pg .sum,.pg .card,.pg .box{border-radius:10px!important;background:#fffaf0!important;border:1px solid var(--line)!important;box-shadow:0 24px 50px -30px rgba(43,18,16,.45)}
+.pg .opt.on{border-color:var(--lac)!important;background:rgba(163,32,26,.06)!important;color:var(--cream)!important}
+.pg .seg button.on,.pg .times button.on,.pg .tips button.on,.pg .pay button.on{border-color:var(--lac)!important;background:rgba(163,32,26,.06)!important;color:var(--cream)!important}
+.pg input,.pg textarea{background:#fff!important;color:var(--cream)!important}
+
+.ft{background:var(--brown)!important;color:#fbf1dc!important;--muted:rgba(251,241,220,.72);--line:rgba(251,241,220,.16);--cream:#fbf1dc}
+.ft h4{color:var(--sun)!important}
+.ft .cta h2 em,.ft .brand .mark em{color:var(--sun)!important;font-style:italic}
+.ft .brand .mark{font-family:var(--serif);font-weight:400}
+.ft .word{font-family:var(--serif)!important;font-weight:400!important;-webkit-text-stroke:1px rgba(247,200,67,.35)!important}
+.ft .word em{color:var(--sun)!important;-webkit-text-stroke:0!important;font-style:italic}
+.ft .pill.red{background:var(--sun)!important;color:var(--brown)!important}
