@@ -52,9 +52,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- nav ---------- */
 nav.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px var(--pad);background:rgba(251,246,236,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:12px;font-family:var(--d);font-weight:800;font-size:22px;letter-spacing:-.02em}
-.logo .tile{width:34px;height:34px;border-radius:8px}
-.logo em{font-style:normal;color:var(--terra)}
+.logo{display:flex;align-items:center;gap:11px}
+.logo .mk{width:38px;height:38px;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.logo:hover .mk{transform:rotate(90deg)}
+.logo .wm{display:flex;flex-direction:column;line-height:1}
+.logo .wm b{font-family:var(--d);font-weight:800;font-size:23px;letter-spacing:-.03em}
+.logo .wm small{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--terra);margin-top:4px}
 .now{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:rgba(15,92,77,.08);font-size:12px;font-weight:600;color:var(--jade)}
 .now i{width:8px;height:8px;border-radius:50%;background:#2fb36b;box-shadow:0 0 0 0 rgba(47,179,107,.5);animation:pulse 2s infinite}
 .now.closed{color:var(--terra);background:rgba(214,69,43,.08)}.now.closed i{background:var(--terra);animation:none}
@@ -64,7 +67,8 @@ nav.top .links a{opacity:.75;transition:opacity .2s}nav.top .links a:hover{opaci
 nav.top .right{display:flex;align-items:center;gap:12px}
 nav.top .btn{padding:12px 18px;font-size:14px}
 @media(max-width:920px){nav.top .links{display:none}}
-@media(max-width:520px){nav.top .now{display:none}.logo{font-size:19px}}
+@media(max-width:720px){nav.top .right .btn,.hero .ctas .btn.j{display:none}}
+@media(max-width:520px){nav.top .now{padding:6px 10px;font-size:11px}}
 
 /* ---------- hero ---------- */
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(40px,7vh,90px) var(--pad) clamp(60px,9vh,110px)}
@@ -218,7 +222,7 @@ footer .base a{text-decoration:underline}
 <body>
 
 <nav class="top">
-  <a href="#top" class="logo"><span class="tile tA"></span>Saigon <em>Bistro</em></a>
+  <a href="#top" class="logo"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><g fill="#0f5c4d"><circle cx="12" cy="6.2" r="5.2"/><circle cx="17.8" cy="12" r="5.2"/><circle cx="12" cy="17.8" r="5.2"/><circle cx="6.2" cy="12" r="5.2"/></g><circle cx="12" cy="12" r="4.6" fill="#f2c14e"/><circle cx="12" cy="12" r="2" fill="#d6452b"/></svg><span class="wm"><b>Saigon</b><small>Bistro · Aurora</small></span></a>
   <div class="links"><a href="#roll">Roll your own</a><a href="#menu">Menu</a><a href="#sea">Seafood</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></div>
   <div class="right"><span class="now" id="now"><i></i><span>Open now</span></span><a class="btn j" href="order/">Order Online</a></div>
 </nav>
