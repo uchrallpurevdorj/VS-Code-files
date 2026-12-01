@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saigon Bistro — Authentic Vietnamese in Aurora, CO</title>
+<meta name="description" content="Phở, bún, rice paper wraps and Saigon seafood at 12303 E Mississippi Ave, Aurora. Open every day 11–9. Dine in, take out or order online.">
+<meta name="theme-color" content="#fbf6ec">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Saigon Bistro","servesCuisine":["Vietnamese"],"priceRange":"$$","telephone":"+1-303-745-1637","address":{"@type":"PostalAddress","streetAddress":"12303 E Mississippi Ave, Ste 145","addressLocality":"Aurora","addressRegion":"CO","postalCode":"80012","addressCountry":"US"},"openingHours":"Mo-Su 11:00-21:00"}
+</script>
+<style>
+:root{
+  --cream:#fbf6ec; --cream2:#f3ead8; --ink:#0e2f28; --jade:#0f5c4d; --jade2:#0a463b; --terra:#d6452b; --butter:#f2c14e; --sky:#9cc5bd;
+  --mute:rgba(14,47,40,.62); --line:rgba(14,47,40,.13);
+  --d:"Syne",system-ui,sans-serif; --b:"Be Vietnam Pro",system-ui,sans-serif; --pad:clamp(18px,4vw,60px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--cream)}
+body{background:var(--cream);color:var(--ink);font-family:var(--b);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.eb{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:14px;font-weight:600;font-size:15px;transition:transform .25s,background .25s,box-shadow .25s}
+.btn.j{background:var(--jade);color:var(--cream);box-shadow:0 12px 28px -12px rgba(15,92,77,.7)}
+.btn.j:hover{background:#13715f;transform:translateY(-2px)}
+.btn.o{border:1.5px solid var(--jade);color:var(--jade)}
+.btn.o:hover{background:var(--jade);color:var(--cream)}
+.btn.y{background:var(--butter);color:var(--ink)}
+.btn svg{width:16px;height:16px}
+
+/* ---------- encaustic tiles (pure CSS) ---------- */
+.tA{background:
+  radial-gradient(circle at 0 0,var(--jade) 0 27%,transparent 27.5%),radial-gradient(circle at 100% 0,var(--jade) 0 27%,transparent 27.5%),
+  radial-gradient(circle at 0 100%,var(--jade) 0 27%,transparent 27.5%),radial-gradient(circle at 100% 100%,var(--jade) 0 27%,transparent 27.5%),
+  radial-gradient(circle,var(--terra) 0 11%,var(--butter) 11.5% 20%,transparent 20.5%),var(--cream)}
+.tB{background:radial-gradient(circle,var(--cream) 0 15%,transparent 15.5%),conic-gradient(from 45deg,var(--terra) 0 25%,var(--cream2) 0 50%,var(--terra) 0 75%,var(--cream2) 0)}
+.tC{background:
+  radial-gradient(circle at 50% 0,var(--butter) 0 24%,transparent 24.5%),radial-gradient(circle at 50% 100%,var(--butter) 0 24%,transparent 24.5%),
+  radial-gradient(circle at 0 50%,var(--butter) 0 24%,transparent 24.5%),radial-gradient(circle at 100% 50%,var(--butter) 0 24%,transparent 24.5%),
+  radial-gradient(circle,var(--cream) 0 12%,transparent 12.5%),var(--jade)}
+.tD{background:linear-gradient(45deg,transparent 46%,var(--jade) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--jade) 46% 54%,transparent 54%),
+  radial-gradient(circle,var(--terra) 0 16%,transparent 16.5%),var(--sky)}
+.band{height:46px;display:flex;overflow:hidden;border-block:4px solid var(--cream)}
+.band .row{display:flex;gap:4px;flex-shrink:0;padding-right:4px}
+.band i{width:46px;height:38px;flex-shrink:0;border-radius:3px}
+
+/* ---------- nav ---------- */
+nav.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px var(--pad);background:rgba(251,246,236,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--d);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo .tile{width:34px;height:34px;border-radius:8px}
+.logo em{font-style:normal;color:var(--terra)}
+.now{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:rgba(15,92,77,.08);font-size:12px;font-weight:600;color:var(--jade)}
+.now i{width:8px;height:8px;border-radius:50%;background:#2fb36b;box-shadow:0 0 0 0 rgba(47,179,107,.5);animation:pulse 2s infinite}
+.now.closed{color:var(--terra);background:rgba(214,69,43,.08)}.now.closed i{background:var(--terra);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(47,179,107,0)}100%{box-shadow:0 0 0 0 rgba(47,179,107,0)}}
+nav.top .links{display:flex;gap:28px;font-size:14px;font-weight:500}
+nav.top .links a{opacity:.75;transition:opacity .2s}nav.top .links a:hover{opacity:1}
+nav.top .right{display:flex;align-items:center;gap:12px}
+nav.top .btn{padding:12px 18px;font-size:14px}
+@media(max-width:920px){nav.top .links{display:none}}
+@media(max-width:520px){nav.top .now{display:none}.logo{font-size:19px}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(40px,7vh,90px) var(--pad) clamp(60px,9vh,110px)}
+.hero h1{font-family:var(--d);font-weight:800;font-size:clamp(54px,8.2vw,138px);line-height:.9;letter-spacing:-.045em;margin:20px 0 26px}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+.hero h1 .w > span{display:inline-block}
+.hero h1 .t{color:var(--terra)}
+.hero h1 .vn{display:block;font-family:var(--b);font-weight:400;font-style:italic;font-size:.26em;letter-spacing:0;color:var(--mute);margin-top:14px}
+.hero p.lead{font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:var(--mute);max-width:460px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.facts span{padding:9px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:500;background:#fff}
+.facts b{color:var(--terra)}
+.mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;background:var(--cream2);border-radius:26px;box-shadow:0 40px 80px -40px rgba(14,47,40,.45)}
+.ti{aspect-ratio:1;perspective:900px;cursor:pointer}
+.ti .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.6,.1,.2,1)}
+.ti .fa,.ti .ba{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.ti .ba{transform:rotateY(180deg);background:var(--jade)}
+.ti .ba img{width:100%;height:100%;object-fit:cover}
+.ti .ba span{position:absolute;left:8px;bottom:8px;padding:5px 9px;border-radius:8px;background:rgba(251,246,236,.92);font-size:11px;font-weight:600}
+.ti.flip .in{transform:rotateY(180deg)}
+.ti:hover .in{transform:rotateY(0)}
+.mosaic-cap{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--mute)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.mosaic{max-width:520px}}
+
+/* ---------- roll your own ---------- */
+.roll{background:var(--jade);color:var(--cream);padding:clamp(80px,12vh,140px) var(--pad);position:relative;overflow:hidden}
+.roll .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center}
+.roll h2,.sec h2{font-family:var(--d);font-weight:800;font-size:clamp(42px,6vw,96px);line-height:.92;letter-spacing:-.045em}
+.roll h2 em{font-style:normal;color:var(--butter)}
+.roll p{color:rgba(251,246,236,.75);font-size:17px;line-height:1.6;max-width:440px;margin-top:20px}
+.roll .eb{color:var(--butter)}
+.ings{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.ing{padding:11px 16px;border-radius:12px;border:1.5px solid rgba(251,246,236,.3);font-size:14px;font-weight:500;transition:background .2s,border-color .2s,color .2s}
+.ing:hover{border-color:var(--butter)}
+.ing.on{background:var(--butter);color:var(--ink);border-color:var(--butter)}
+.stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto}
+.paper{position:absolute;inset:6%;border-radius:50%;background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px),
+  radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(245,232,205,.35) 60%,rgba(245,232,205,.2));
+  border:2px solid rgba(251,246,236,.45);box-shadow:0 30px 60px -20px rgba(0,0,0,.45),inset 0 0 40px rgba(255,255,255,.15);transform-origin:50% 50%}
+.paper .it{position:absolute;font-size:clamp(34px,5vw,52px);transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.roll .out{margin-top:24px;min-height:84px}
+.roll .out b{display:block;font-family:var(--d);font-size:24px;color:var(--butter)}
+.roll .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.roll .btn.o{border-color:rgba(251,246,236,.4);color:var(--cream)}
+.roll .btn.o:hover{background:var(--cream);color:var(--jade)}
+@media(max-width:900px){.roll .grid{grid-template-columns:1fr}.stage{max-width:380px}}
+
+/* ---------- chapters (menu) ---------- */
+.sec{padding:clamp(90px,13vh,150px) var(--pad)}
+.sec h2 em{font-style:normal;color:var(--terra)}
+.sec .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:44px}
+.sec .head p{max-width:380px;color:var(--mute);line-height:1.6}
+.chap{display:grid;grid-template-columns:minmax(240px,.8fr) 2fr;gap:clamp(24px,4vw,60px)}
+.idx{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.idx button{display:flex;align-items:baseline;gap:16px;text-align:left;padding:16px 4px;border-bottom:1px solid var(--line);transition:padding .3s,color .3s}
+.idx button small{font-family:var(--d);font-size:13px;color:var(--mute);width:24px}
+.idx button b{font-family:var(--d);font-size:clamp(20px,2vw,28px);font-weight:700;letter-spacing:-.02em}
+.idx button i{font-style:italic;font-size:13px;color:var(--mute);margin-left:auto}
+.idx button.on{padding-left:16px;color:var(--terra)}
+.idx button.on small{color:var(--terra)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-content:start}
+.dc{background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.dc:hover{transform:translateY(-6px);box-shadow:0 26px 50px -28px rgba(14,47,40,.45)}
+.dc .ph{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--jade)}
+.dc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.dc:hover .ph img{transform:scale(1.06)}
+.dc .ph .no{position:absolute;left:12px;top:12px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-family:var(--d);font-weight:800;font-size:13px;background:var(--cream)}
+.dc .ph .tg{position:absolute;right:12px;top:12px;padding:6px 10px;border-radius:8px;background:var(--butter);font-size:11px;font-weight:600}
+.dc .bd{padding:18px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dc h3{font-family:var(--d);font-weight:700;font-size:20px;letter-spacing:-.02em}
+.dc .en{font-size:13px;font-style:italic;color:var(--mute)}
+.dc .pr{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.dc .pr span:last-child{width:34px;height:34px;border-radius:10px;background:var(--jade);color:var(--cream);display:grid;place-items:center;font-size:18px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.chap{grid-template-columns:1fr}.idx{flex-direction:row;overflow-x:auto;border-top:0;gap:8px;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:0 var(--pad)}.idx::-webkit-scrollbar{display:none}
+  .idx button{flex-shrink:0;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.idx button i,.idx button small{display:none}.idx button b{font-size:16px}.idx button.on{padding-left:14px;background:var(--jade);color:var(--cream);border-color:var(--jade)}
+  .cards{grid-template-columns:1fr 1fr;gap:12px}.dc h3{font-size:16px}.dc .bd{padding:14px}.dc .en{font-size:12px}}
+
+/* ---------- sea (sticky swap) ---------- */
+.sea{background:var(--cream2);padding:clamp(90px,13vh,150px) var(--pad)}
+.sea .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px)}
+.sea .pin{position:sticky;top:110px;height:min(72vh,640px);border-radius:28px;overflow:hidden;background:var(--jade)}
+.sea .pin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .7s,transform 1.2s}
+.sea .pin img.on{opacity:1;transform:scale(1)}
+.sea .pin .lbl{position:absolute;left:20px;bottom:20px;right:20px;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:16px;background:rgba(251,246,236,.94);font-weight:600}
+.sea .list{display:flex;flex-direction:column}
+.sea .it{padding:clamp(40px,9vh,90px) 0;border-bottom:1px solid var(--line);opacity:.35;transition:opacity .5s}
+.sea .it.on{opacity:1}
+.sea .it small{font-family:var(--d);font-weight:700;color:var(--terra)}
+.sea .it h3{font-family:var(--d);font-weight:800;font-size:clamp(30px,3.6vw,54px);letter-spacing:-.035em;line-height:1;margin:10px 0}
+.sea .it p{color:var(--mute);line-height:1.6;max-width:420px}
+.sea .it .p{margin-top:12px;font-weight:700}
+.sea .it .mimg{display:none}
+@media(max-width:820px){.sea .wrap{grid-template-columns:1fr}.sea .pin{display:none}.sea .it{opacity:1;padding:34px 0}.sea .it .mimg{display:block;border-radius:18px;overflow:hidden;margin-bottom:16px;aspect-ratio:16/10;background:var(--jade)}.sea .it .mimg img{width:100%;height:100%;object-fit:cover}}
+
+/* ---------- numbers ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+.nums div{padding:clamp(30px,5vh,56px) var(--pad);border-right:1px solid var(--line)}
+.nums div:last-child{border-right:0}
+.nums b{display:block;font-family:var(--d);font-weight:800;font-size:clamp(40px,5vw,80px);letter-spacing:-.04em;color:var(--jade);line-height:1}
+.nums span{display:block;margin-top:10px;color:var(--mute);font-size:14px}
+@media(max-width:820px){.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(2){border-right:0}.nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* ---------- reviews marquee ---------- */
+.rv{padding:clamp(90px,13vh,150px) 0;overflow:hidden}
+.rv .head{padding:0 var(--pad);margin-bottom:40px}
+.mq{display:flex;gap:16px;width:max-content;margin-bottom:16px}
+.mq .q{width:360px;flex-shrink:0;padding:26px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.mq .q p{font-size:17px;line-height:1.5}
+.mq .q span{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--mute)}
+.mq .q span i{width:26px;height:26px;border-radius:7px}
+.mq .q.c{background:var(--jade);color:var(--cream);border-color:var(--jade)}.mq .q.c span{color:rgba(251,246,236,.7)}
+.mq .q.y{background:var(--butter);border-color:var(--butter)}
+
+/* ---------- visit ---------- */
+.visit .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,60px);align-items:stretch}
+.clockcard{background:var(--jade);color:var(--cream);border-radius:28px;padding:clamp(28px,4vw,50px);display:flex;flex-direction:column;gap:24px}
+.clockcard .top{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.clock{width:190px;height:190px;flex-shrink:0}
+.clock .st{font-family:var(--d);font-weight:800;font-size:30px;letter-spacing:-.02em}
+.clockcard h3{font-family:var(--d);font-weight:800;font-size:clamp(30px,3vw,44px);letter-spacing:-.03em;line-height:1}
+.clockcard p{color:rgba(251,246,236,.75);line-height:1.6}
+.clockcard .rowi{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:22px;border-top:1px solid rgba(251,246,236,.2)}
+.clockcard small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--butter);margin-bottom:6px;font-weight:600}
+.clockcard .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.clockcard .btn.o{border-color:rgba(251,246,236,.4);color:var(--cream)}
+.mapbox{border-radius:28px;overflow:hidden;min-height:420px;position:relative;background:var(--cream2)}
+.mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:saturate(.7) hue-rotate(-10deg)}
+@media(max-width:900px){.visit .wrap{grid-template-columns:1fr}.mapbox{min-height:300px}}
+
+/* ---------- footer ---------- */
+footer{background:var(--ink);color:var(--cream)}
+footer .cta{padding:clamp(70px,11vh,120px) var(--pad) 50px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+footer h2{font-family:var(--d);font-weight:800;font-size:clamp(46px,7.5vw,124px);line-height:.9;letter-spacing:-.045em}
+footer h2 em{font-style:normal;color:var(--butter)}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px;padding:44px var(--pad);border-top:1px solid rgba(251,246,236,.15)}
+footer h4{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--butter);margin-bottom:12px;font-weight:600}
+footer .cols p,footer .cols a{display:block;color:rgba(251,246,236,.72);line-height:1.75;font-size:15px}
+footer .cols a:hover{color:#fff}
+footer .base{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px var(--pad) calc(26px + env(safe-area-inset-bottom));border-top:1px solid rgba(251,246,236,.15);font-size:12px;color:rgba(251,246,236,.6)}
+footer .base a{text-decoration:underline}
+@media(max-width:820px){footer .cols{grid-template-columns:1fr 1fr}}
+.sticky{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;display:none;gap:10px}
+.sticky .btn{flex:1;justify-content:center;padding:15px}
+.sticky .btn.o{background:var(--cream)}
+@media(max-width:720px){.sticky{display:flex}footer .base{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <a href="#top" class="logo"><span class="tile tA"></span>Saigon <em>Bistro</em></a>
+  <div class="links"><a href="#roll">Roll your own</a><a href="#menu">Menu</a><a href="#sea">Seafood</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></div>
+  <div class="right"><span class="now" id="now"><i></i><span>Open now</span></span><a class="btn j" href="order/">Order Online</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <div class="eb">Vietnamese kitchen · Aurora, Colorado</div>
+    <h1><span class="w"><span>Saigon,</span></span><br><span class="w"><span>served</span></span> <span class="w"><span class="t">daily.</span></span><span class="vn">Ăn ngon như ở nhà — eat like you’re home.</span></h1>
+    <p class="lead">Steaming phở, roll-your-own rice paper feasts and Saigon-style seafood — from a family kitchen on East Mississippi Avenue. Open every single day.</p>
+    <div class="ctas">
+      <a class="btn j" href="order/">Order for pickup <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <a class="btn o" href="#menu">Browse the menu</a>
+    </div>
+    <div class="facts"><span><b>★ 4.7</b> · 3,000+ ratings</span><span>Open <b>7 days</b> · 11–9</span><span>Dine in · Takeout · Delivery</span></div>
+  </div>
+  <div>
+    <div class="mosaic" id="mosaic"></div>
+    <div class="mosaic-cap"><span>Hover a tile to see the pattern</span><span>Saigon cement tiles × our kitchen</span></div>
+  </div>
+</header>
+
+<div class="band" id="band"></div>
+
+<!-- ROLL YOUR OWN -->
+<section class="roll" id="roll">
+  <div class="grid">
+    <div>
+      <div class="eb">Bánh tráng cuốn · #91</div>
+      <h2>Roll it <em>yourself.</em></h2>
+      <p>Our signature feast arrives as a pile of grilled meats, crispy crab, fresh herbs and rice paper — and you roll every bite at the table. Try it here first.</p>
+      <div class="ings" id="ings">
+        <button class="ing" data-e="🥬" data-n="lettuce">Lettuce</button>
+        <button class="ing" data-e="🌿" data-n="herbs">Fresh herbs</button>
+        <button class="ing" data-e="🍜" data-n="vermicelli">Vermicelli</button>
+        <button class="ing" data-e="🥒" data-n="cucumber">Cucumber</button>
+        <button class="ing" data-e="🍖" data-n="grilled pork">Grilled pork</button>
+        <button class="ing" data-e="🍗" data-n="grilled chicken">Grilled chicken</button>
+        <button class="ing" data-e="🦀" data-n="soft-shell crab">Soft-shell crab</button>
+        <button class="ing" data-e="🌯" data-n="egg roll">Egg roll</button>
+      </div>
+      <div class="actions"><button class="btn y" id="rollit">Roll it</button><button class="btn o" id="reset">Start over</button></div>
+      <div class="out" id="out"></div>
+    </div>
+    <div class="stage"><div class="paper" id="paper"></div></div>
+  </div>
+</section>
+
+<!-- MENU CHAPTERS -->
+<section class="sec" id="menu">
+  <div class="head">
+    <div><div class="eb">The menu · 100+ dishes</div><h2 style="margin-top:14px">Eight <em>chapters.</em></h2></div>
+    <p>From the weekly phở to a whole crispy fish for the table. Pick a chapter — every dish below is orderable.</p>
+  </div>
+  <div class="chap">
+    <div class="idx" id="idx"></div>
+    <div class="cards" id="cards"></div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:46px"><a class="btn j" href="order/">See the full order menu →</a></div>
+</section>
+
+<!-- SEA -->
+<section class="sea" id="sea">
+  <div class="wrap">
+    <div class="pin" id="pin">
+      <img src="https://images.unsplash.com/photo-1609834272245-8ca8337f81f7?auto=format&fit=crop&w=1200&q=75" alt="Soft shell crab" class="on">
+      <img src="https://images.unsplash.com/photo-1562158079-e4b9ed06b62d?auto=format&fit=crop&w=1200&q=75" alt="Shrimp and shellfish">
+      <img src="https://images.unsplash.com/photo-1586198618297-c1b33f900523?auto=format&fit=crop&w=1200&q=75" alt="Whole fish">
+      <img src="https://images.unsplash.com/photo-1569904400880-17901e6acc0c?auto=format&fit=crop&w=1200&q=75" alt="Dungeness crab">
+      <div class="lbl"><span id="lbl">Cua Lột Chiên</span><span style="color:var(--terra)" id="lblp">$22.99</span></div>
+    </div>
+    <div class="list">
+      <div class="eb">Hải sản · from the sea</div>
+      <h2 style="font-family:var(--d);font-weight:800;font-size:clamp(42px,5.4vw,86px);letter-spacing:-.045em;line-height:.92;margin:14px 0 10px">Saigon is a <em style="font-style:normal;color:var(--terra)">port city.</em></h2>
+      <p style="color:var(--mute);line-height:1.6;max-width:420px">So we cook a lot of seafood — the way it’s done back home, in garlic butter, tamarind and lemongrass.</p>
+      <div class="it" data-i="0" data-n="Cua Lột Chiên" data-p="$22.99"><div class="mimg"><img src="https://images.unsplash.com/photo-1609834272245-8ca8337f81f7?auto=format&fit=crop&w=900&q=70" alt=""></div><small>No. 6</small><h3>Soft shell crab</h3><p>Fried whole, crisp to the shell, with vegetables and rice noodles for wrapping.</p><div class="p">$22.99</div></div>
+      <div class="it" data-i="1" data-n="Tôm Rang Muối" data-p="Garlic butter"><div class="mimg"><img src="https://images.unsplash.com/photo-1562158079-e4b9ed06b62d?auto=format&fit=crop&w=900&q=70" alt=""></div><small>No. 8 · 78 · 79</small><h3>Garlic butter everything</h3><p>Grilled escargot, salt &amp; pepper shrimp and squid, tossed hot in garlic butter.</p><div class="p">from $23.99</div></div>
+      <div class="it" data-i="2" data-n="Cá Chiên Xù" data-p="$41.50"><div class="mimg"><img src="https://images.unsplash.com/photo-1586198618297-c1b33f900523?auto=format&fit=crop&w=900&q=70" alt=""></div><small>No. 66</small><h3>Whole crispy tilapia</h3><p>A whole fish, fried golden, with green mango and papaya salad. Order it for the table.</p><div class="p">$41.50</div></div>
+      <div class="it" data-i="3" data-n="Cua Rang Muối" data-p="Market price"><div class="mimg"><img src="https://images.unsplash.com/photo-1569904400880-17901e6acc0c?auto=format&fit=crop&w=900&q=70" alt=""></div><small>No. 88 – 90</small><h3>Dungeness crab, three ways</h3><p>Salt &amp; pepper garlic butter, tamarind, or ginger &amp; scallion. Ask for today’s market price.</p><div class="p">Market price</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="nums">
+  <div><b data-c="100" data-s="+">0</b><span>Dishes on the menu</span></div>
+  <div><b data-c="7">0</b><span>Days a week, 11 to 9</span></div>
+  <div><b data-c="4.7" data-d="1">0</b><span>Stars across 3,000+ delivery ratings</span></div>
+  <div><b>#53</b><span>Combination rice plate — the #1 best seller</span></div>
+</div>
+
+<!-- REVIEWS -->
+<section class="rv" id="reviews">
+  <div class="head"><div class="eb">What guests say</div><h2 style="font-family:var(--d);font-weight:800;font-size:clamp(42px,6vw,96px);letter-spacing:-.045em;line-height:.92;margin-top:14px">Warm, generous, <em style="font-style:normal;color:var(--terra)">authentic.</em></h2></div>
+  <div class="mq" id="mq1"></div>
+  <div class="mq" id="mq2"></div>
+</section>
+
+<!-- VISIT -->
+<section class="sec visit" id="visit" style="padding-top:0">
+  <div class="wrap">
+    <div class="clockcard">
+      <div class="top">
+        <svg class="clock" id="clock" viewBox="0 0 200 200"></svg>
+        <div><small>Hours</small><h3 id="ctitle">Open every day</h3><p id="csub">11 AM – 9 PM, seven days a week.</p></div>
+      </div>
+      <div class="rowi">
+        <div><small>Address</small><p>12303 E Mississippi Ave, Ste 145<br>Aurora, CO 80012</p></div>
+        <div><small>Call</small><p><a href="tel:+13037451637">(303) 745-1637</a></p><small style="margin-top:12px">Service</small><p>Dine in · Takeout · Delivery</p></div>
+      </div>
+      <div class="ctas"><a class="btn y" href="order/">Order ahead</a><a class="btn o" href="https://www.google.com/maps/dir/?api=1&destination=Saigon+Bistro+12303+E+Mississippi+Ave+Aurora+CO+80012" target="_blank" rel="noopener">Directions</a></div>
+    </div>
+    <div class="mapbox"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=Saigon+Bistro,+12303+E+Mississippi+Ave,+Aurora,+CO+80012&output=embed"></iframe></div>
+  </div>
+</section>
+
+<div class="band" id="band2"></div>
+<footer>
+  <div class="cta"><h2>Hẹn gặp lại —<br><em>see you soon.</em></h2><a class="btn y" href="order/">Start your order →</a></div>
+  <div class="cols">
+    <div><h4>Saigon Bistro</h4><p>Authentic Vietnamese cuisine in Aurora. Phở, rice paper wraps, hot pots and Saigon seafood.</p></div>
+    <div><h4>Visit</h4><p>12303 E Mississippi Ave, Ste 145<br>Aurora, CO 80012</p></div>
+    <div><h4>Hours</h4><p>Every day<br>11 AM – 9 PM</p></div>
+    <div><h4>Explore</h4><a href="order/">Order online</a><a href="#menu">Menu</a><a href="#sea">Seafood</a><a href="tel:+13037451637">Call us</a></div>
+  </div>
+  <div class="base"><span>© 2026 Saigon Bistro</span><span>Concept site by <a href="/">Uchral</a> · demo, not a live store</span></div>
+</footer>
+
+<div class="sticky"><a class="btn o" href="tel:+13037451637">Call</a><a class="btn j" href="order/">Order Online</a></div>
+
+<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)}, A=PRS.ALL, U=PRS.U, money=PRS.money, MENU=PRS.MENU;
+  var T=['tA','tB','tC','tD'];
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  // tile bands
+  ['#band','#band2'].forEach(function(id){var h='';for(var i=0;i<60;i++)h+='<i class="'+T[i%4]+'"></i>';$(id).innerHTML='<div class="row">'+h+'</div><div class="row">'+h+'</div>'});
+
+  // hero mosaic
+  var picks=['18','53','91','36a','74','3a','30','64','1'];
+  $('#mosaic').innerHTML=picks.map(function(id,k){var i=A[id];return '<a class="ti" href="order/"><div class="in"><div class="fa '+T[(k*3+1)%4]+'"></div><div class="ba"><img src="'+U(i.img,500)+'" alt="'+esc(i.en)+'"><span>#'+i.no+' · '+esc(i.en)+'</span></div></div></a>'}).join('');
+
+  // live open status (Mountain time, open 11–21 daily)
+  function mtHour(){var s=new Date().toLocaleString('en-US',{timeZone:'America/Denver',hour:'numeric',minute:'numeric',hour12:false});var p=s.split(':');return (+p[0]%24)+(+p[1])/60}
+  var h=mtHour(), open=h>=11&&h<21;
+  var nw=$('#now'); nw.classList.toggle('closed',!open); nw.querySelector('span').textContent=open?'Open now · until 9 PM':'Closed · opens 11 AM';
+  $('#ctitle').textContent=open?'Open right now':'Closed right now';
+  $('#csub').textContent=open?'Kitchen’s cooking until 9 PM tonight. Open every day, 11 AM – 9 PM.':'We open at 11 AM — order ahead and skip the wait. Open every day, 11 AM – 9 PM.';
+  // clock: arc from 11 to 9 (10 of 12 hours), needle at current time
+  (function(){var R=78,C=2*Math.PI*R,ang=function(hh){return (hh%12)/12*360-90};
+    var nx=100+60*Math.cos(ang(h)*Math.PI/180), ny=100+60*Math.sin(ang(h)*Math.PI/180), ticks='';
+    for(var i=0;i<12;i++){var a=(i/12*360-90)*Math.PI/180;ticks+='<line x1="'+(100+90*Math.cos(a))+'" y1="'+(100+90*Math.sin(a))+'" x2="'+(100+96*Math.cos(a))+'" y2="'+(100+96*Math.sin(a))+'" stroke="rgba(251,246,236,.5)" stroke-width="2"/>'}
+    $('#clock').innerHTML='<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="rgba(251,246,236,.15)" stroke-width="16"/>'+
+      '<circle id="arc" cx="100" cy="100" r="'+R+'" fill="none" stroke="#f2c14e" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(C*10/12)+' '+C+'" stroke-dashoffset="0" transform="rotate('+ang(11)+' 100 100)"/>'+ticks+
+      '<line id="needle" x1="100" y1="100" x2="'+nx+'" y2="'+ny+'" stroke="'+(open?'#fbf6ec':'#d6452b')+'" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#fbf6ec"/>'+
+      '<text x="100" y="146" text-anchor="middle" fill="rgba(251,246,236,.7)" font-size="13" font-family="Be Vietnam Pro">11 — 9</text>';
+  })();
+
+  // menu chapters
+  $('#idx').innerHTML=MENU.map(function(c,k){return '<button data-k="'+k+'" class="'+(k?'':'on')+'"><small>0'+(k+1)+'</small><b>'+esc(c.cat)+'</b><i>'+esc(c.vn.split(' · ')[0])+'</i></button>'}).join('');
+  function showChap(k){var c=MENU[k];
+    $('#cards').innerHTML=c.items.slice(0,6).map(function(i){return '<a class="dc" href="order/"><div class="ph">'+(i.img?'<img src="'+U(i.img,600)+'" alt="'+esc(i.name)+'" loading="lazy">':'')+'<span class="no">'+(i.no==='—'?'✦':i.no)+'</span>'+(i.tag?'<span class="tg">'+esc(i.tag)+'</span>':'')+'</div><div class="bd"><h3>'+esc(i.name)+'</h3><div class="en">'+esc(i.en)+'</div><div class="pr"><span>'+money(i.p)+'</span><span>+</span></div></div></a>'}).join('');
+    document.querySelectorAll('#idx button').forEach(function(b){b.classList.toggle('on',+b.dataset.k===k)});
+    if(window.gsap)gsap.from('#cards .dc',{y:30,opacity:0,stagger:.06,duration:.5,ease:'power3.out'});
+    document.querySelectorAll('#cards img').forEach(function(im){im.addEventListener('error',function(){im.style.opacity=0})});
+  }
+  $('#idx').addEventListener('click',function(e){var b=e.target.closest('button');if(b)showChap(+b.dataset.k)});
+
+  // reviews marquee
+  var R1=[['The food is so delicious and the staff is very friendly. Everyone makes this place feel warm and special.','Google review',''],['The coconut curry is hands down the best I’ve had. Rich, flavorful and perfectly balanced.','Google review','c'],['Their egg rolls were especially great compared to other Vietnamese restaurants in the area.','Google review','y'],['We order phở here at least once a week. Always so fresh and tasty.','Delivery review','']];
+  var R2=[['Spacious, local, authentic Vietnamese restaurant with a cozy vibe. Great service.','Google review','y'],['The grilled beef noodle bowl is delicious — the beef is great and there is a lot of it.','Delivery review',''],['Suitable for family and kids. Everything is perfect.','Google review','c'],['The crab soup was delicious. Bún bò Huế next time.','Google review','']];
+  function q(a,k){return '<div class="q '+a[2]+'"><p>“'+esc(a[0])+'”</p><span><i class="'+T[k%4]+'"></i>'+a[1]+'</span></div>'}
+  $('#mq1').innerHTML=R1.concat(R1).concat(R1).map(q).join(''); $('#mq2').innerHTML=R2.concat(R2).concat(R2).map(q).join('');
+
+  // roll your own
+  var paper=$('#paper'), added=[], rolled=false;
+  $('#ings').addEventListener('click',function(e){var b=e.target.closest('.ing');if(!b||rolled)return;
+    if(b.classList.contains('on')){b.classList.remove('on');var el=paper.querySelector('[data-n="'+b.dataset.n+'"]');if(el)el.remove();added=added.filter(function(x){return x!==b.dataset.n});return}
+    b.classList.add('on');added.push(b.dataset.n);
+    var s=document.createElement('span');s.className='it';s.dataset.n=b.dataset.n;s.textContent=b.dataset.e;
+    var a=Math.random()*Math.PI*2, r=8+Math.random()*26; s.style.left=(50+Math.cos(a)*r)+'%';s.style.top=(50+Math.sin(a)*r)+'%';
+    paper.appendChild(s); if(window.gsap)gsap.from(s,{y:-160,rotate:(Math.random()-.5)*120,opacity:0,duration:.7,ease:'bounce.out'});
+    $('#out').innerHTML='<span style="opacity:.75">'+added.length+' on the paper. Add more, then roll it.</span>'});
+  $('#rollit').addEventListener('click',function(){if(rolled)return;
+    if(!added.length){$('#out').innerHTML='<span style="opacity:.75">Add something first — try grilled pork and herbs.</span>';return}
+    rolled=true;
+    var done=function(){$('#out').innerHTML='<b>Perfect roll. 🌯</b>Now get the real thing: #91 Saigon Bistro Đặc Biệt — grilled meats, crispy crab, herbs and rice paper for the table. <a href="order/" style="color:#f2c14e;text-decoration:underline;font-weight:600">$53.99 · order it →</a>'};
+    if(window.gsap){gsap.timeline().to(paper.querySelectorAll('.it'),{left:'50%',top:'50%',scale:.6,duration:.5,ease:'power2.in'})
+      .to(paper,{scaleY:.32,borderRadius:'90px',duration:.7,ease:'power3.inOut'},'-=.1')
+      .to(paper,{rotate:-14,scaleX:.86,duration:.5,ease:'back.out(2)'}).add(done)}else done()});
+  $('#reset').addEventListener('click',function(){rolled=false;added=[];paper.innerHTML='';document.querySelectorAll('.ing.on').forEach(function(b){b.classList.remove('on')});
+    if(window.gsap)gsap.to(paper,{scaleY:1,scaleX:1,rotate:0,borderRadius:'50%',duration:.6,ease:'power3.out'});$('#out').innerHTML=''});
+
+  document.querySelectorAll('img').forEach(function(im){im.addEventListener('error',function(){im.style.opacity=0})});
+  if(!window.gsap){showChap(0);document.querySelectorAll('.ti').forEach(function(t){t.classList.add('flip')});return}
+  gsap.registerPlugin(ScrollTrigger);
+  showChap(0);
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce&&window.Lenis){var lenis=new Lenis({lerp:.1});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(function(t){lenis.raf(t*1000)});gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el){e.preventDefault();lenis.scrollTo(el,{offset:-80})}})})}
+
+  // hero intro
+  var tl=gsap.timeline({delay:.15});
+  tl.from('.hero h1 .w > span',{yPercent:110,duration:1,stagger:.1,ease:'power4.out'})
+    .from('.hero .vn,.hero .lead,.hero .ctas,.hero .facts,.hero .eb',{y:20,opacity:0,stagger:.08,duration:.7},'-=.6')
+    .from('.ti',{scale:.6,opacity:0,stagger:{each:.05,from:'center'},duration:.6,ease:'back.out(1.6)'},'<');
+  document.querySelectorAll('.ti').forEach(function(t,k){setTimeout(function(){t.classList.add('flip')},1300+k*140)});
+
+  // tile bands drift
+  gsap.to('#band .row',{xPercent:-50,ease:'none',scrollTrigger:{trigger:'#band',start:'top bottom',end:'bottom top',scrub:true}});
+  gsap.fromTo('#band2 .row',{xPercent:-50},{xPercent:0,ease:'none',scrollTrigger:{trigger:'#band2',start:'top bottom',end:'bottom top',scrub:true}});
+
+  // section reveals
+  document.querySelectorAll('.sec h2,.roll h2,.rv h2,.sea .list > h2').forEach(function(h){gsap.from(h,{y:50,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 88%'}})});
+  gsap.from('.paper',{scale:.5,rotate:-90,opacity:0,duration:1.3,ease:'power3.out',scrollTrigger:{trigger:'#roll',start:'top 70%'}});
+  gsap.from('.ing',{y:16,opacity:0,stagger:.04,duration:.5,scrollTrigger:{trigger:'#ings',start:'top 90%'}});
+  gsap.from('.clockcard,.mapbox',{y:60,opacity:0,stagger:.12,duration:1,ease:'power3.out',scrollTrigger:{trigger:'#visit',start:'top 80%'}});
+
+  // counters
+  document.querySelectorAll('[data-c]').forEach(function(el){var o={v:0},to=+el.dataset.c,d=+el.dataset.d||0,s=el.dataset.s||'';
+    ScrollTrigger.create({trigger:el,start:'top 90%',once:true,onEnter:function(){gsap.to(o,{v:to,duration:1.6,ease:'power2.out',onUpdate:function(){el.textContent=o.v.toFixed(d)+s}})}})});
+
+  // seafood sticky swap
+  var imgs=document.querySelectorAll('#pin img');
+  document.querySelectorAll('.sea .it').forEach(function(it){
+    ScrollTrigger.create({trigger:it,start:'top 60%',end:'bottom 60%',onToggle:function(st){if(!st.isActive)return;
+      document.querySelectorAll('.sea .it').forEach(function(x){x.classList.toggle('on',x===it)});
+      imgs.forEach(function(im,k){im.classList.toggle('on',k===+it.dataset.i)});$('#lbl').textContent=it.dataset.n;$('#lblp').textContent=it.dataset.p}});
+  });
+
+  // marquees
+  [['#mq1',-1],['#mq2',1]].forEach(function(m){var el=$(m[0]),w=el.scrollWidth/3;
+    gsap.fromTo(el,{x:m[1]<0?0:-w},{x:m[1]<0?-w:0,duration:45,ease:'none',repeat:-1});
+  });
+})();
+</script>
+</body>
+</html>
