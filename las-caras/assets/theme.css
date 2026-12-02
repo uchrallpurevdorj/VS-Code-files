@@ -68,3 +68,19 @@ html,body{background:var(--ink);font-family:var(--sans)}
 .pg .emptyc .eico{margin:0 auto 12px}
 .pg .st i{border-radius:50%;color:var(--booth)}
 .pg .times button.on,.pg .tips button.on,.pg .pay button.on{border-color:var(--booth)!important;background:rgba(29,74,67,.1)!important;color:var(--cream)!important;font-weight:700}
+
+/* payment options */
+.pg .pay{display:grid;gap:10px}
+.pg .pay>button{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px!important;border:2px solid var(--line)!important;border-radius:var(--r-card)!important;background:#fffaf0;text-align:left;transition:border-color .2s,background .2s,box-shadow .2s}
+.pg .pay>button:hover{border-color:rgba(29,74,67,.5)!important}
+.pg .pay .pi{width:44px;height:44px;flex:none;border-radius:var(--r-ctl);display:grid;place-items:center;background:rgba(29,74,67,.1);color:var(--booth);transition:background .2s,color .2s}
+.pg .pay b{display:block;font-family:var(--serif);font-weight:900;font-size:17px;color:var(--cream)}
+.pg .pay small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.pg .pay>button>i{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(27,19,17,.3)!important;background:none!important;box-shadow:none!important}
+.pg .pay>button.on{border-color:var(--booth)!important;background:rgba(29,74,67,.07)!important;box-shadow:4px 4px 0 var(--booth)}
+.pg .pay>button.on .pi{background:var(--booth);color:#f6ecd9}
+.pg .pay>button.on>i{border-color:var(--booth)!important;background:var(--booth) radial-gradient(circle,#f6ecd9 0 3.5px,transparent 4px)!important}
+.pg .cardf{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;border:2px dashed rgba(29,74,67,.35);border-radius:var(--r-card);background:rgba(29,74,67,.04)}
+.pg .cardf .full{grid-column:1/-1}
+.pg .secure{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:2px}
+.pg .secure svg{flex:none;margin-top:2px}
