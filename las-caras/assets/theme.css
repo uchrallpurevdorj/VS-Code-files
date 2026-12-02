@@ -1,5 +1,5 @@
 /* Las Caras Mexican Grill — booth green / salmon / cream / chili red (loads after site.css). */
-:root{
+:root{--r-card:16px;--r-ctl:12px;
   --ink:#f6ecd9;--ink2:#efe1c8;--ink3:#e6d4b4;--cream:#1b1311;--chili:#c2200f;--herb:#1d4a43;--gold:#c2200f;
   --muted:rgba(27,19,17,.64);--line:rgba(27,19,17,.14);
   --serif:"Fraunces",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;
@@ -11,7 +11,7 @@ html,body{background:var(--ink);font-family:var(--sans)}
 .bar{background:rgba(246,236,217,.94)!important;border-bottom:2px solid var(--booth)}
 .bar .logo{font-family:var(--serif);font-size:24px;font-weight:900}
 .bar .logo em{color:var(--terra);font-style:italic;font-weight:900}
-.pill,.cartbtn{border-radius:10px!important}
+.pill,.cartbtn{border-radius:var(--r-ctl)!important}
 .pill.red,.cartbtn{background:var(--terra)!important;color:#fff!important}
 .pill.red:hover{background:#a01a0c!important}
 .cartbtn b{color:var(--dark)!important;background:var(--mari)!important}
@@ -25,11 +25,11 @@ html,body{background:var(--ink);font-family:var(--sans)}
 .pg .hero .ey{color:var(--mari)!important;font-weight:800;letter-spacing:.2em}
 .pg .hero .meta{color:rgba(246,236,217,.88)!important}
 .pg .hero .meta b{color:#fff!important}
-.pg .mode{border-radius:10px!important;background:rgba(246,236,217,.12)!important;border:1px solid rgba(246,236,217,.3)!important}
-.pg .mode button{border-radius:8px!important;color:#f6ecd9}
+.pg .mode{border-radius:var(--r-ctl)!important;background:rgba(246,236,217,.12)!important;border:1px solid rgba(246,236,217,.3)!important}
+.pg .mode button{border-radius:9px!important;color:#f6ecd9}
 .pg .mode button.on{background:#f6ecd9!important;color:var(--booth)!important}
-.pg .tabs a.on,.pg .tabs button.on{background:var(--booth)!important;color:var(--ink)!important;border-radius:10px!important}
-.pg .search{border-radius:10px!important}
+.pg .tabs a.on,.pg .tabs button.on{background:var(--booth)!important;color:var(--ink)!important;border-radius:99px!important}
+.pg .search{border-radius:var(--r-ctl)!important}
 .pg .cat h2{font-size:clamp(30px,3.6vw,48px)!important}
 .pg .item{border-radius:14px!important;background:#fffaf0!important;border:1.5px solid var(--line)!important;transition:transform .3s,box-shadow .3s}
 .pg .item:hover{transform:translateY(-4px);box-shadow:0 20px 40px -22px rgba(29,74,67,.55);border-color:var(--booth)!important}
@@ -47,3 +47,24 @@ html,body{background:var(--ink);font-family:var(--sans)}
 .ft .word{font-family:var(--serif)!important;font-weight:900!important;-webkit-text-stroke:1.5px rgba(231,160,138,.4)!important}
 .ft .word em{color:var(--salmon)!important;-webkit-text-stroke:0!important;font-style:italic}
 .ft .pill.red{background:var(--mari)!important;color:var(--dark)!important}
+
+/* unified radii: cards 16 · controls 12 · chips 999 */
+.pg .item,.pg .side,.pg .sum,.pg .card,.pg .box,.pg .recap{border-radius:var(--r-card)!important}
+.pg .f input,.pg .f select,.pg .f textarea,.pg input,.pg textarea,.pg .tips button,.pg .pay button,.pg .qty,.pg .save{border-radius:var(--r-ctl)!important}
+.pg .times button{border-radius:99px!important}
+/* pickup / delivery cards */
+.pg .seg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pg .seg button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:16px!important;border:2px solid var(--line)!important;border-radius:var(--r-card)!important;background:#fffaf0;text-align:left;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.pg .seg button:hover{border-color:rgba(29,74,67,.5)!important}
+.pg .seg .ico{width:46px;height:46px;border-radius:var(--r-ctl);display:grid;place-items:center;background:rgba(29,74,67,.1);color:var(--booth);transition:background .2s,color .2s}
+.pg .seg .tt b{display:block;font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:-.01em;color:var(--cream)}
+.pg .seg .tt small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--muted)}
+.pg .seg .rd{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(27,19,17,.3);transition:all .2s}
+.pg .seg button.on{border-color:var(--booth)!important;background:rgba(29,74,67,.07)!important;box-shadow:4px 4px 0 var(--booth)}
+.pg .seg button.on .ico{background:var(--booth);color:#f6ecd9}
+.pg .seg button.on .rd{border-color:var(--booth);background:var(--booth) radial-gradient(circle,#f6ecd9 0 3.5px,transparent 4px)}
+@media(max-width:420px){.pg .seg{grid-template-columns:1fr}.pg .seg button{flex-direction:row;align-items:center}.pg .seg .rd{top:50%;transform:translateY(-50%)}}
+.pg .eico,.pg .empty .eico{width:68px;height:68px;border-radius:50%;background:rgba(194,32,15,.1);color:var(--terra);display:grid;place-items:center;margin:0 auto 14px}
+.pg .emptyc .eico{margin:0 auto 12px}
+.pg .st i{border-radius:50%;color:var(--booth)}
+.pg .times button.on,.pg .tips button.on,.pg .pay button.on{border-color:var(--booth)!important;background:rgba(29,74,67,.1)!important;color:var(--cream)!important;font-weight:700}
