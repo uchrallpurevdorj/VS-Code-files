@@ -111,6 +111,8 @@ label.f span{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted
   const {Cart,money,TAX}=PRS,$=s=>document.querySelector(s);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let mode='pickup';try{mode=localStorage.getItem('lcg-mode')||'pickup'}catch(e){}
+  // After deploying the Cloudflare Worker (worker/stripe-worker.js), paste its URL here to switch from the demo to real Stripe TEST checkout.
+  const PAY_API='';
   let tipPct=.15,time='ASAP',pay='apple';
 
   // pickup slots: ASAP + next 15-min slots
@@ -149,7 +151,7 @@ label.f span{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted
           <button type="button" data-p="apple" class="${pay==='apple'?'on':''}"><span class="pi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Apple Pay</b><small>One tap on iPhone, Mac or iPad</small></span><i></i></button>
           <button type="button" data-p="google" class="${pay==='google'?'on':''}"><span class="pi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg></span><span><b>Google Pay</b><small>One tap on Android and Chrome</small></span><i></i></button>
           <button type="button" data-p="card" class="${pay==='card'?'on':''}"><span class="pi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/></svg></span><span><b>Credit or debit card</b><small>Visa, Mastercard, Amex, Discover</small></span><i></i></button>
-          <div class="cardf" id="cardf" style="display:${pay==='card'?'grid':'none'}">
+          <div class="cardf" id="cardf" style="display:${pay==='card'&&!PAY_API?'grid':'none'}">
             <label class="f full" id="fcn"><span>Card number</span><input id="ccn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23"></label>
             <label class="f" id="fce"><span>Expiry</span><input id="cce" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"></label>
             <label class="f" id="fcc"><span>CVC</span><input id="ccc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"></label>
@@ -179,36 +181,51 @@ label.f span{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted
     const m=e.target.closest('#mode button');if(m){mode=m.dataset.m;try{localStorage.setItem('lcg-mode',mode)}catch(_){}render();return}
     const tb=e.target.closest('#times button');if(tb){time=tb.textContent;document.querySelectorAll('#times button').forEach(b=>b.classList.toggle('on',b===tb));return}
     const tp=e.target.closest('#tips button');if(tp){tipPct=+tp.dataset.p;const keep={n:$('#name').value,p:$('#phone').value,e:$('#email').value,k:$('#knote').value,a:$('#addr')&&$('#addr').value};render();$('#name').value=keep.n;$('#phone').value=keep.p;$('#email').value=keep.e;$('#knote').value=keep.k;if($('#addr'))$('#addr').value=keep.a||'';return}
-    const pb=e.target.closest('#pay button[data-p]');if(pb){pay=pb.dataset.p;document.querySelectorAll('#pay button[data-p]').forEach(b=>b.classList.toggle('on',b===pb));$('#cardf').style.display=pay==='card'?'grid':'none';$('#place').textContent=payLabel(totals().total);return}
+    const pb=e.target.closest('#pay button[data-p]');if(pb){pay=pb.dataset.p;document.querySelectorAll('#pay button[data-p]').forEach(b=>b.classList.toggle('on',b===pb));$('#cardf').style.display=pay==='card'&&!PAY_API?'grid':'none';$('#place').textContent=payLabel(totals().total);return}
     if(e.target.closest('#place'))place();
   };
 
   function place(){
     let ok=true;
     const need=[['#fn','#name',v=>v.length>1],['#fp','#phone',v=>v.replace(/\D/g,'').length>=10]];
-    if(pay==='card'){need.push(['#fcn','#ccn',v=>{const n=v.replace(/\D/g,'');return n.length>=13&&n.length<=19}],['#fce','#cce',v=>/^(0[1-9]|1[0-2])\s?\/?\s?\d{2}$/.test(v)],['#fcc','#ccc',v=>/^\d{3,4}$/.test(v)])}
+    if(pay==='card'&&!PAY_API){need.push(['#fcn','#ccn',v=>{const n=v.replace(/\D/g,'');return n.length>=13&&n.length<=19}],['#fce','#cce',v=>/^(0[1-9]|1[0-2])\s?\/?\s?\d{2}$/.test(v)],['#fcc','#ccc',v=>/^\d{3,4}$/.test(v)])}
     if(mode==='delivery')need.push(['#fa','#addr',v=>v.length>5]);
     need.forEach(([w,i,test])=>{const good=test($(i).value.trim());$(w).classList.toggle('err',!good);if(!good&&ok){ok=false;$(i).focus()}});
     if(!ok)return;
-    const t=totals(),c=lines(),name=$('#name').value.trim().split(' ')[0],no='PRS-'+String(Math.floor(1000+Math.random()*9000));
-    Cart.clear();
+    const t=totals(),c=lines(),name=$('#name').value.trim().split(' ')[0],no='PRS-'+String(Math.floor(1000+Math.random()*9000)),phone=$('#phone').value;
+    const snap={t,c,name,no,phone,time,mode};
+    if(PAY_API){
+      const btn=$('#place');btn.disabled=true;btn.textContent='Opening secure checkout…';
+      try{localStorage.setItem('lcg-pending',JSON.stringify(snap))}catch(_){}
+      fetch(PAY_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:c.map(l=>({name:l.name,opts:l.opts,unit:l.unit,qty:l.qty})),tax:t.tax,tip:t.tip,delivery:t.del})})
+        .then(r=>r.json()).then(d=>{if(d.url)location.href=d.url;else throw new Error(d.error||'No url')})
+        .catch(()=>{btn.disabled=false;btn.textContent=payLabel(totals().total);alert('Could not open checkout. Please try again.')});
+      return;
+    }
+    Cart.clear();showDone(snap,false);
+  }
+
+  function showDone(sn,real){
+    const {t,c,name,no,phone,time,mode}=sn;
     $('#form').style.display='none';
     const done=$('#done');done.style.display='block';
     done.innerHTML=`<svg class="check" viewBox="0 0 110 110"><circle cx="55" cy="55" r="48"/><path d="M34 57l14 14 28-30"/></svg>
       <h1>Thank you, <em>${esc(name)}!</em></h1>
       <span class="no">ORDER ${no}</span>
-      <p class="lead">${mode==='pickup'?`We’re on it. Pickup at <b style="color:var(--cream)">3333 S Tamarac Dr</b> · ${esc(time)}.`:`We’re on it. Delivery · ${esc(time)}.`}<br>A text update goes to ${esc($('#phone')?$('#phone').value:'your phone')} when it’s ready.</p>
+      <p class="lead">${mode==='pickup'?`We’re on it. Pickup at <b style="color:var(--cream)">3333 S Tamarac Dr</b> · ${esc(time)}.`:`We’re on it. Delivery · ${esc(time)}.`}<br>A text update goes to ${esc(phone)} when it’s ready.</p>
       <div class="track"><div class="fill" id="fill"></div>
         <div class="st on" id="s1"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Received</div><div class="st" id="s2"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg></i>In the kitchen</div><div class="st" id="s3"><i>${mode==='pickup'?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2z"/><path d="M13 9h4l4 4v3h-8"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>'}</i>${mode==='pickup'?'Ready for pickup':'On the way'}</div></div>
       <div class="recap">${c.map(l=>`<div class="li"><span class="x">${l.qty}×</span><div class="n">${esc(l.name)}${l.opts.length?`<small>${esc(l.opts.join(' · '))}</small>`:''}</div><span>${money(l.unit*l.qty)}</span></div>`).join('')}
         <div class="r big" style="padding-bottom:18px"><span>Total · paid online</span><span>${money(t.total)}</span></div></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px"><a class="pill red" href="https://www.google.com/maps/dir/?api=1&destination=Las+Caras+Mexican+Grill+3333+S+Tamarac+Dr+Unit+T+Denver+CO+80231" target="_blank" rel="noopener">Get directions</a><a class="pill ghost" href="../">Back to home</a></div>
-      <p style="margin-top:26px;font-size:12px;color:var(--muted)">Demo — this order was not sent to the restaurant.</p>`;
+      <p style="margin-top:26px;font-size:12px;color:var(--muted)">${real?'Test payment completed in Stripe test mode. No real money moved, and the order was not sent to the restaurant.':'Demo — this order was not sent to the restaurant.'}</p>`;
     scrollTo({top:0,behavior:'smooth'});
     setTimeout(()=>{$('#fill').style.width='33.3%';$('#s2').classList.add('on')},1600);
     setTimeout(()=>{$('#fill').style.width='66.6%';$('#s3').classList.add('on')},4200);
   }
-  render();
+  const q=new URLSearchParams(location.search);
+  if(q.get('paid')==='1'){let sn=null;try{sn=JSON.parse(localStorage.getItem('lcg-pending'))}catch(_){}if(sn){Cart.clear();try{localStorage.removeItem('lcg-pending')}catch(_){}showDone(sn,true)}else render()}
+  else render();
 })();
 </script>
 </body>
