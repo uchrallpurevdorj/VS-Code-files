@@ -167,10 +167,7 @@
   const state = t => {
     ring.classList.remove('link', 'view', 'light');
     if (!t) return;
-    const view = t.closest('.bento figure, .set-img, .about-photo');
-    const link = t.closest('a, button, label, .opt, input, select, textarea, .chips span');
-    if (view && !link) { ring.classList.add('view'); label.textContent = 'Үзэх'; }
-    else if (link) ring.classList.add('link');
+    if (t.closest('a, button, label, .opt, input, select, textarea, .chips span')) ring.classList.add('link');
     if (t.closest('.hero')) ring.classList.add('light');
   };
   document.addEventListener('pointerover', e => state(e.target));
