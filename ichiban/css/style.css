@@ -17,7 +17,7 @@
   --wrap: 1280px;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: var(--ink); background: var(--washi); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -378,3 +378,9 @@ section { position: relative; }
   .hero-shade { background: linear-gradient(0deg, rgba(20, 16, 12, .9) 0%, rgba(20, 16, 12, .7) 55%, rgba(20, 16, 12, .35) 100%); }
   .scroll-hint { display: none; }
 }
+
+/* Lenis: native smooth behavior must be off or scroll lags/sticks */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
