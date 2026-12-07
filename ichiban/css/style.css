@@ -406,3 +406,4 @@ body { position: relative; }
   .menu { padding: 120px 0 130px; }
   .info { padding: 110px 0 100px; }
 }
+.about + .exp { padding-top: 20px; }
