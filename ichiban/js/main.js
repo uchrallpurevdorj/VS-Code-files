@@ -93,10 +93,8 @@
     gsap.fromTo(heroBg, { scale: 1.12 }, { scale: 1, duration: 2.2, ease: 'power2.out' });
     gsap.to(heroBg, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-copy', { yPercent: -18, opacity: 0, filter: 'blur(6px)', ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-cards', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: '90% top', scrub: true } });
     gsap.to('.hero-shade', { opacity: .55, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.from('.hero-copy > *', { y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .15 });
-    gsap.from('.hero-cards > *', { x: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: .12, delay: .6 });
   }
 
   // Image parallax inside frames
