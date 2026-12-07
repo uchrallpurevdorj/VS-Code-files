@@ -80,9 +80,12 @@
   // Staggered groups
   groups.forEach(([wrap, item]) => {
     document.querySelectorAll(wrap).forEach(w => {
-      gsap.from(w.querySelectorAll(item), {
-        y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08,
+      const items = [...w.querySelectorAll(item)];
+      items.forEach(i => (i.style.transition = 'none'));
+      gsap.from(items, {
+        y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08, clearProps: 'transform,opacity',
         scrollTrigger: { trigger: w, start: 'top 85%', once: true },
+        onComplete: () => items.forEach(i => (i.style.transition = '')),
       });
     });
   });
@@ -117,4 +120,58 @@
   if (badge) gsap.to(badge, { yPercent: -60, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   addEventListener('load', () => ScrollTrigger.refresh());
+})();
+
+// ---- Living hover: spotlight + subtle 3D tilt, and custom circle cursor ----
+(() => {
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!fine) return;
+
+  // spotlight + tilt
+  const tiltSel = '.feat, .info-card, .bento figure, .set, .opt';
+  document.querySelectorAll(tiltSel).forEach(el => {
+    const max = el.matches('.bento figure') ? 4 : 6;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--mx', x * 100 + '%');
+      el.style.setProperty('--my', y * 100 + '%');
+      if (!reduce) el.style.transform = `perspective(900px) rotateX(${(.5 - y) * max}deg) rotateY(${(x - .5) * max}deg) translateY(-6px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+
+  // cursor
+  const dot = document.createElement('div'); dot.className = 'cur-dot';
+  const ring = document.createElement('div'); ring.className = 'cur-ring'; ring.innerHTML = '<b></b>';
+  document.body.append(dot, ring);
+  const label = ring.querySelector('b');
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, shown = false;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX; my = e.clientY;
+    if (!shown) { shown = true; rx = mx; ry = my; document.documentElement.classList.add('has-cursor'); }
+    dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => document.documentElement.classList.remove('has-cursor'));
+  document.addEventListener('mouseenter', () => shown && document.documentElement.classList.add('has-cursor'));
+  addEventListener('pointerdown', () => ring.classList.add('down'));
+  addEventListener('pointerup', () => ring.classList.remove('down'));
+  (function loop() {
+    rx += (mx - rx) * .18; ry += (my - ry) * .18;
+    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    requestAnimationFrame(loop);
+  })();
+
+  const state = t => {
+    ring.classList.remove('link', 'view', 'light');
+    if (!t) return;
+    const view = t.closest('.bento figure, .set-img, .about-photo');
+    const link = t.closest('a, button, label, .opt, input, select, textarea, .chips span');
+    if (view && !link) { ring.classList.add('view'); label.textContent = 'Үзэх'; }
+    else if (link) ring.classList.add('link');
+    if (t.closest('.hero')) ring.classList.add('light');
+  };
+  document.addEventListener('pointerover', e => state(e.target));
 })();
