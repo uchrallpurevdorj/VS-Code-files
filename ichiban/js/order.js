@@ -8,6 +8,7 @@
   const MIN = 15, MAX = 1000;
   const $ = s => document.querySelector(s);
   const $$ = s => document.querySelectorAll(s);
+  const go = (el, block) => { if (!el) return; if (window.__lenis) window.__lenis.scrollTo(el, { offset: block === 'center' ? -innerHeight / 3 : -100 }); else el.scrollIntoView({ behavior: 'smooth', block: block || 'start' }); };
   const fmt = n => '₮' + Math.round(n).toLocaleString('en-US');
 
   const qs = new URLSearchParams(location.search);
@@ -70,14 +71,14 @@
       li.classList.toggle('done', s < n);
     });
     const target = $('#s' + n);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    go(target, 'start');
   }
 
   const nextBtn = $('#next');
   nextBtn.addEventListener('click', () => {
     if (state.step === 1) goStep(2);
     else if (state.step === 2) {
-      if (!$('#paid').checked) { $('#paid').focus(); $('#s2').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (!$('#paid').checked) { $('#paid').focus(); go($('#s2'), 'center'); return; }
       goStep(3);
     } else goStep(3);
   });
@@ -147,7 +148,7 @@
     $('#done').hidden = false;
     nextBtn.hidden = true;
     stepper.forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
-    $('#done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    go($('#done'), 'start');
   });
   form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f) f.classList.remove('bad'); fErr.textContent = ''; });
 

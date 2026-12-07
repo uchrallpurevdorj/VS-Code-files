@@ -1,24 +1,113 @@
-// Ichiban Catering — shared: mobile nav + scroll reveal
+// Ichiban Catering — shared: island nav, smooth scroll (Lenis), parallax (GSAP), reveal
 (() => {
-  const nav = document.querySelector('.nav');
-  const burger = nav && nav.querySelector('.burger');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Island nav
+  const island = document.getElementById('island');
+  const burger = island && island.querySelector('.burger');
   if (burger) {
     burger.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
+      const open = island.classList.toggle('open');
       burger.setAttribute('aria-expanded', open);
     });
-    nav.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => {
-      nav.classList.remove('open');
+    island.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      island.classList.remove('open');
       burger.setAttribute('aria-expanded', false);
     }));
   }
+  const onScroll = y => island && island.classList.toggle('compact', y > 40);
+
+  // Smooth scroll
+  let lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new Lenis({ duration: 1.15, easing: t => 1 - Math.pow(1 - t, 3.2), smoothWheel: true });
+    lenis.on('scroll', e => onScroll(e.scroll));
+    window.__lenis = lenis;
+    document.querySelectorAll('a[href*="#"]').forEach(a => {
+      const url = new URL(a.href, location.href);
+      if (url.pathname !== location.pathname || !url.hash) return;
+      a.addEventListener('click', e => {
+        const el = document.querySelector(url.hash);
+        if (!el) return;
+        e.preventDefault();
+        lenis.scrollTo(el, { offset: -90 });
+        history.replaceState(null, '', url.hash);
+      });
+    });
+  }
+  addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+  onScroll(scrollY);
 
   const els = document.querySelectorAll('.rv');
-  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
+  const hasGsap = window.gsap && window.ScrollTrigger && !reduce;
+
+  if (!hasGsap) {
+    if (!('IntersectionObserver' in window) || reduce) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
       if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { threshold: 0.12 });
+    els.forEach(e => io.observe(e));
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+  if (lenis) {
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // Reveal (GSAP handles it; drop CSS transition)
+  const groups = [['.sets', '.set'], ['.feats', '.feat'], ['.info-grid', '.info-card'], ['.chips', 'span'], ['.opts', '.opt']];
+  const inGroup = el => groups.some(([w, i]) => el.matches(i) && el.closest(w));
+  els.forEach(el => {
+    el.classList.add('in');
+    if (inGroup(el)) return;
+    gsap.fromTo(el, { y: 48, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  els.forEach((e, i) => { e.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(e); });
+  });
+  els.forEach(e => (e.style.transition = 'none'));
+
+  // Staggered groups
+  groups.forEach(([wrap, item]) => {
+    document.querySelectorAll(wrap).forEach(w => {
+      gsap.from(w.querySelectorAll(item), {
+        y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08,
+        scrollTrigger: { trigger: w, start: 'top 85%', once: true },
+      });
+    });
+  });
+
+  // Hero: background drifts slower, copy lifts & fades
+  const heroBg = document.querySelector('.hero-bg');
+  if (heroBg) {
+    gsap.fromTo(heroBg, { scale: 1.12 }, { scale: 1, duration: 2.2, ease: 'power2.out' });
+    gsap.to(heroBg, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-inner', { yPercent: -22, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.from('.hero-copy > *', { y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .15 });
+    gsap.from('.hero-cards > *', { x: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: .12, delay: .6 });
+  }
+
+  // Image parallax inside frames
+  document.querySelectorAll('[data-par]').forEach(img => {
+    const frame = img.parentElement;
+    gsap.fromTo(img, { yPercent: -7 }, {
+      yPercent: 7, ease: 'none',
+      scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
+    });
+  });
+
+  // Floating leaves
+  document.querySelectorAll('.leaf').forEach((leaf, i) => {
+    gsap.to(leaf, { yPercent: i % 2 ? -40 : 40, rotate: i % 2 ? 8 : -8, ease: 'none',
+      scrollTrigger: { trigger: leaf.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  // About badge floats
+  const badge = document.querySelector('.badge');
+  if (badge) gsap.to(badge, { yPercent: -60, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
 })();

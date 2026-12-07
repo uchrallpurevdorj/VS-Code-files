@@ -14,22 +14,20 @@
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="logo" href="../" aria-label="Ichiban Catering нүүр"><img src="../assets/logo.png" alt="Ichiban Catering" width="140" height="61"></a>
-    <nav class="nav-links" aria-label="Үндсэн цэс">
+<header class="island" id="island">
+  <span class="island-glow" aria-hidden="true"></span>
+  <a class="logo" href="../" aria-label="Ichiban Catering нүүр"><img src="../assets/logo.png" alt="Ichiban Catering" width="120" height="52"></a>
+  <nav class="nav-links" aria-label="Үндсэн цэс">
       <a href="../">Нүүр</a>
       <a href="../#menu">Меню</a>
       <a class="on" href="./">Захиалга</a>
       <a href="../#about">Бидний тухай</a>
-    </nav>
-    <a class="nav-phone" href="tel:+97688029415"><small>Утас</small><b>8802-9415</b></a>
-    <a class="btn btn-red btn-sm" href="#contact">Холбоо барих</a>
-    <button class="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button>
-  </div>
+  </nav>
+  <a class="btn btn-red btn-sm island-cta" href="#contact">Холбоо барих</a>
+  <button class="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
-<main class="wrap">
+<main class="wrap o-page">
   <div class="o-head">
     <div class="crumbs"><a href="../">Нүүр</a> &nbsp;/&nbsp; Захиалга</div>
     <h1>Захиалга өгөх</h1>
@@ -51,19 +49,28 @@
         <p class="sub">Нэг хүний үнэ. Хоол, тоног төхөөрөмж, ажилтан багтсан.</p>
         <div class="opts" role="radiogroup" aria-label="Сет">
           <button type="button" class="opt on" data-set="1" role="radio" aria-checked="true">
-            <img src="../assets/set1.jpg" alt=""><span class="radio"></span>
-            <b class="n">SET 1</b><div class="price">₮39,000<small>/ хүн</small></div>
-            <p>Салат, 2 үндсэн хоол, хачир, амттан</p>
+            <span class="opt-img"><img src="../assets/set1.jpg" alt=""><span class="opt-tag">SET 1</span><span class="opt-check" aria-hidden="true"></span></span>
+            <span class="opt-body">
+              <span class="opt-price">₮39,000<small>/ хүн</small></span>
+              <span class="opt-desc">Салат, 2 үндсэн хоол, хачир, амттан</span>
+              <span class="opt-meta">2 үндсэн хоол</span>
+            </span>
           </button>
           <button type="button" class="opt" data-set="2" role="radio" aria-checked="false">
-            <img src="../assets/set2.jpg" alt=""><span class="radio"></span>
-            <b class="n">SET 2</b><div class="price">₮59,000<small>/ хүн</small></div>
-            <p>Суши ролл, 3 үндсэн хоол, тарт</p>
+            <span class="opt-img"><img src="../assets/set2.jpg" alt=""><span class="opt-tag">SET 2</span><span class="opt-check" aria-hidden="true"></span></span>
+            <span class="opt-body">
+              <span class="opt-price">₮59,000<small>/ хүн</small></span>
+              <span class="opt-desc">Суши ролл, 3 үндсэн хоол, тарт</span>
+              <span class="opt-meta">3 үндсэн хоол</span>
+            </span>
           </button>
           <button type="button" class="opt" data-set="3" role="radio" aria-checked="false">
-            <img src="../assets/set3.jpg" alt=""><span class="radio"></span>
-            <b class="n">SET 3</b><div class="price">₮79,000<small>/ хүн</small></div>
-            <p>Хавирга, стейк, 4 үндсэн хоол, мусс</p>
+            <span class="opt-img"><img src="../assets/set3.jpg" alt=""><span class="opt-tag">SET 3</span><span class="opt-check" aria-hidden="true"></span></span>
+            <span class="opt-body">
+              <span class="opt-price">₮79,000<small>/ хүн</small></span>
+              <span class="opt-desc">Хавирга, стейк, 4 үндсэн хоол, мусс</span>
+              <span class="opt-meta">4 үндсэн хоол</span>
+            </span>
           </button>
         </div>
         <hr class="sep">
@@ -184,7 +191,7 @@
       <div class="foot-brand">
         <img src="../assets/logo.png" alt="Ichiban Catering" loading="lazy">
         <p>Таны хүссэн газарт ресторан. Хоол, тоног төхөөрөмж, үйлчилгээ — нэг дор.</p>
-        <a class="fb" href="https://www.facebook.com/search/top?q=Ichiban%20Catering" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+        <a class="fb" href="https://www.facebook.com/uurshop" target="_blank" rel="noopener" aria-label="Facebook">f</a>
       </div>
       <div class="foot-col">
         <h4>Цэс</h4>
@@ -194,14 +201,14 @@
         <h4>Холбоо барих</h4>
         <a href="tel:+97688029415">8802-9415</a><a href="tel:+97677236060">7723-6060</a><span>Улаанбаатар хот</span>
         <h4 class="mt">Сошиал</h4>
-        <a href="https://www.facebook.com/search/top?q=Ichiban%20Catering" target="_blank" rel="noopener">Facebook · Ichiban Catering</a>
+        <a href="https://www.facebook.com/uurshop" target="_blank" rel="noopener">Facebook · Ichiban Catering</a>
       </div>
       <div class="foot-col foot-map">
         <h4>Байршил</h4>
         <div class="map">
-          <iframe src="https://maps.google.com/maps?q=Ichiban%20Catering%20Ulaanbaatar&amp;z=12&amp;output=embed" title="Ichiban Catering байршил" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe src="https://maps.google.com/maps?q=47.9240588,106.9050293&amp;z=16&amp;output=embed" title="Ichiban Catering байршил" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="map-label"><b>Ichiban Catering</b><span>Улаанбаатар хот</span></div>
-          <a class="map-open" href="https://www.google.com/maps/search/?api=1&amp;query=Ichiban+Catering+Ulaanbaatar" target="_blank" rel="noopener">Газрын зураг дээр нээх →</a>
+          <a class="map-open" href="https://maps.app.goo.gl/q9VcVSMGTBCnVhm5A" target="_blank" rel="noopener">Газрын зураг дээр нээх →</a>
         </div>
       </div>
     </div>
@@ -212,7 +219,10 @@
   </div>
 </footer>
 
-<script src="../js/main.js"></script>
-<script src="../js/order.js"></script>
+<script src="../vendor/lenis.min.js" defer></script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../js/main.js" defer></script>
+<script src="../js/order.js" defer></script>
 </body>
 </html>

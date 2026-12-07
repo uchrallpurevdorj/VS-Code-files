@@ -7,7 +7,7 @@
 <meta name="description" content="Ichiban Catering — Улаанбаатарт явуулын буфет кейтеринг. Хоол, тоног төхөөрөмж, үйлчилгээний ажилтантайгаа очиж буфетаа бүрэн бэлдэнэ. 15+ хүнээс, 3 сет меню.">
 <meta property="og:title" content="Ichiban Catering — Таны хүссэн газарт ресторан">
 <meta property="og:description" content="Явуулын буфет кейтеринг · Улаанбаатар. 3 сет меню, нэг хүнд ₮39,000-аас.">
-<meta property="og:image" content="https://uchralpurevdorj.com/ichiban/assets/hero.jpg">
+<meta property="og:image" content="https://uchralpurevdorj.com/ichiban/assets/hero-full.jpg">
 <meta name="theme-color" content="#F7F5F0">
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,32 +17,32 @@
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="logo" href="./" aria-label="Ichiban Catering нүүр"><img src="assets/logo.png" alt="Ichiban Catering" width="140" height="61"></a>
-    <nav class="nav-links" aria-label="Үндсэн цэс">
+<header class="island" id="island">
+  <span class="island-glow" aria-hidden="true"></span>
+  <a class="logo" href="./" aria-label="Ichiban Catering нүүр"><img src="assets/logo.png" alt="Ichiban Catering" width="120" height="52"></a>
+  <nav class="nav-links" aria-label="Үндсэн цэс">
       <a class="on" href="./">Нүүр</a>
       <a href="#menu">Меню</a>
       <a href="order/">Захиалга</a>
       <a href="#about">Бидний тухай</a>
-    </nav>
-    <a class="nav-phone" href="tel:+97688029415"><small>Утас</small><b>8802-9415</b></a>
-    <a class="btn btn-red btn-sm" href="#contact">Холбоо барих</a>
-    <button class="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button>
-  </div>
+  </nav>
+  <a class="btn btn-red btn-sm island-cta" href="#contact">Холбоо барих</a>
+  <button class="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
 <main>
   <!-- Hero -->
   <section class="hero">
-    <div class="wrap">
-      <div class="rv">
+    <div class="hero-bg"><img src="assets/hero-full.jpg" alt="" width="2000" height="1500" fetchpriority="high"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
         <span class="tag">Кейтеринг үйлчилгээ · Улаанбаатар</span>
         <h1>Таны хүссэн газарт<br><em>ресторан.</em></h1>
         <p class="lead">Байгууллагын шинэ жил, хурим, төрсөн өдөр, хурал зөвлөгөөн. Хоол, тоног төхөөрөмж, үйлчилгээний ажилтантайгаа очиж буфетаа бүрэн бэлдэнэ.</p>
         <div class="hero-cta">
           <a class="btn btn-red" href="order/">Захиалга өгөх</a>
-          <a class="btn btn-line" href="#menu">Меню үзэх</a>
+          <a class="btn btn-glass" href="#menu">Меню үзэх</a>
         </div>
         <ul class="checks">
           <li>15+ хүнээс</li>
@@ -50,20 +50,19 @@
           <li>Бүгд нэг үнэд</li>
         </ul>
       </div>
-      <div class="hero-photo rv">
-        <img src="assets/hero.jpg" alt="Ichiban Catering буфет зохион байгуулалт" width="1400" height="1050" fetchpriority="high">
+      <div class="hero-cards">
         <div class="float price"><small>Нэг хүний үнэ</small><b>₮39,000-аас</b></div>
         <div class="float time">48 цагийн өмнө захиална</div>
       </div>
     </div>
-    <img class="leaf" src="assets/leaf.png" alt="" aria-hidden="true">
+    <a class="scroll-hint" href="#about" aria-label="Доош гүйлгэх"><span></span></a>
   </section>
 
   <!-- About -->
   <section class="about" id="about">
     <div class="wrap">
       <div class="about-photo rv">
-        <img src="assets/team.jpg" alt="Ichiban Catering-ийн тогооч, үйлчилгээний баг" loading="lazy" width="1200" height="891">
+        <div class="ph"><img data-par src="assets/team.jpg" alt="Ichiban Catering-ийн тогооч, үйлчилгээний баг" loading="lazy" width="1200" height="891"></div>
         <div class="badge"><small>Ichiban баг</small><b>Тогооч + үйлчилгээ</b></div>
       </div>
       <div class="rv">
@@ -92,7 +91,7 @@
       </div>
       <div class="sets">
         <article class="set rv">
-          <div class="set-img"><img src="assets/set1.jpg" alt="SET 1 буфет" loading="lazy"><span>SET 1</span></div>
+          <div class="set-img"><img data-par src="assets/set1.jpg" alt="SET 1 буфет" loading="lazy"><span>SET 1</span></div>
           <div class="set-body">
             <div class="price">₮39,000<small>/ хүн</small></div>
             <ul class="courses">
@@ -105,7 +104,7 @@
           </div>
         </article>
         <article class="set rv">
-          <div class="set-img"><img src="assets/set2.jpg" alt="SET 2 буфет" loading="lazy"><span>SET 2</span></div>
+          <div class="set-img"><img data-par src="assets/set2.jpg" alt="SET 2 буфет" loading="lazy"><span>SET 2</span></div>
           <div class="set-body">
             <div class="price">₮59,000<small>/ хүн</small></div>
             <ul class="courses">
@@ -118,7 +117,7 @@
           </div>
         </article>
         <article class="set rv">
-          <div class="set-img"><img src="assets/set3.jpg" alt="SET 3 буфет" loading="lazy"><span>SET 3</span></div>
+          <div class="set-img"><img data-par src="assets/set3.jpg" alt="SET 3 буфет" loading="lazy"><span>SET 3</span></div>
           <div class="set-body">
             <div class="price">₮79,000<small>/ хүн</small></div>
             <ul class="courses">
@@ -150,10 +149,11 @@
           </div>
         </div>
       </div>
-      <div class="bento rv">
-        <figure><img src="assets/hero.jpg" alt="Байгууллагын хүлээн авалт" loading="lazy"><figcaption>Байгууллагын хүлээн авалт</figcaption></figure>
-        <figure><img src="assets/set3.jpg" alt="Халуун хоолны буфет" loading="lazy"><figcaption>Халуун хоолны буфет</figcaption></figure>
-        <figure><img src="assets/team.jpg" alt="Манай баг ажил дээрээ" loading="lazy"><figcaption>Манай баг ажил дээрээ</figcaption></figure>
+      <div class="bento">
+        <figure class="b1 rv"><img data-par src="assets/hero-full.jpg" alt="Байгууллагын хүлээн авалт" loading="lazy"><figcaption>Байгууллагын хүлээн авалт</figcaption></figure>
+        <figure class="b2 rv"><img data-par src="assets/chef.jpg" alt="Тогооч ажил дээрээ" loading="lazy"><figcaption>Тогооч ажил дээрээ</figcaption></figure>
+        <figure class="b3 rv"><img data-par src="assets/spread.jpg" alt="Халуун хоолны буфет" loading="lazy"><figcaption>Халуун хоолны буфет</figcaption></figure>
+        <figure class="b4 rv"><img data-par src="assets/guests.jpg" alt="Зочдод үйлчилж буй нь" loading="lazy"><figcaption>Зочдод үйлчилж буй нь</figcaption></figure>
       </div>
     </div>
   </section>
@@ -195,7 +195,7 @@
       <div class="foot-brand">
         <img src="assets/logo.png" alt="Ichiban Catering" loading="lazy">
         <p>Таны хүссэн газарт ресторан. Хоол, тоног төхөөрөмж, үйлчилгээ — нэг дор.</p>
-        <a class="fb" href="https://www.facebook.com/search/top?q=Ichiban%20Catering" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+        <a class="fb" href="https://www.facebook.com/uurshop" target="_blank" rel="noopener" aria-label="Facebook">f</a>
       </div>
       <div class="foot-col">
         <h4>Цэс</h4>
@@ -205,14 +205,14 @@
         <h4>Холбоо барих</h4>
         <a href="tel:+97688029415">8802-9415</a><a href="tel:+97677236060">7723-6060</a><span>Улаанбаатар хот</span>
         <h4 class="mt">Сошиал</h4>
-        <a href="https://www.facebook.com/search/top?q=Ichiban%20Catering" target="_blank" rel="noopener">Facebook · Ichiban Catering</a>
+        <a href="https://www.facebook.com/uurshop" target="_blank" rel="noopener">Facebook · Ichiban Catering</a>
       </div>
       <div class="foot-col foot-map">
         <h4>Байршил</h4>
         <div class="map">
-          <iframe src="https://maps.google.com/maps?q=Ichiban%20Catering%20Ulaanbaatar&amp;z=12&amp;output=embed" title="Ichiban Catering байршил" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe src="https://maps.google.com/maps?q=47.9240588,106.9050293&amp;z=16&amp;output=embed" title="Ichiban Catering байршил" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="map-label"><b>Ichiban Catering</b><span>Улаанбаатар хот</span></div>
-          <a class="map-open" href="https://www.google.com/maps/search/?api=1&amp;query=Ichiban+Catering+Ulaanbaatar" target="_blank" rel="noopener">Газрын зураг дээр нээх →</a>
+          <a class="map-open" href="https://maps.app.goo.gl/q9VcVSMGTBCnVhm5A" target="_blank" rel="noopener">Газрын зураг дээр нээх →</a>
         </div>
       </div>
     </div>
@@ -223,6 +223,9 @@
   </div>
 </footer>
 
-<script src="js/main.js"></script>
+<script src="vendor/lenis.min.js" defer></script>
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/main.js" defer></script>
 </body>
 </html>
