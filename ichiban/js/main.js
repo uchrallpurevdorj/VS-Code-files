@@ -70,6 +70,13 @@
   });
   els.forEach(e => (e.style.transition = 'none'));
 
+  // Section junctions: content softly fades/blur-in when entering, eases back as it leaves
+  document.querySelectorAll('main > section:not(.hero)').forEach(sec => {
+    const head = sec.querySelector('.center, .exp-head, .about .wrap > div:last-child');
+    if (head) gsap.fromTo(head, { filter: 'blur(6px)' }, { filter: 'blur(0px)', ease: 'none', scrollTrigger: { trigger: sec, start: 'top 100%', end: 'top 70%', scrub: true } });
+    gsap.fromTo(sec, { opacity: .35 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 70%', scrub: true } });
+  });
+
   // Staggered groups
   groups.forEach(([wrap, item]) => {
     document.querySelectorAll(wrap).forEach(w => {
@@ -85,7 +92,9 @@
   if (heroBg) {
     gsap.fromTo(heroBg, { scale: 1.12 }, { scale: 1, duration: 2.2, ease: 'power2.out' });
     gsap.to(heroBg, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-inner', { yPercent: -22, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-copy', { yPercent: -18, opacity: 0, filter: 'blur(6px)', ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-cards', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: '90% top', scrub: true } });
+    gsap.to('.hero-shade', { opacity: .55, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.from('.hero-copy > *', { y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .15 });
     gsap.from('.hero-cards > *', { x: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: .12, delay: .6 });
   }
