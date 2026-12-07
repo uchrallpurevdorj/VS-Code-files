@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Захиалга өгөх — Ichiban Catering</title>
-<meta name="description" content="Ichiban Catering буфет захиалга: сет, хүний тоогоо сонгоод 50% урьдчилгаагаа төлж, арга хэмжээний мэдээллээ бөглөнө.">
+<meta name="description" content="Ichiban Catering буфет захиалга: сет, хүний тоогоо сонгоод мэдээллээ бөглөхөд Gmail-ээр код очно, тэр кодоор 50% урьдчилгаагаа төлнө.">
 <meta name="theme-color" content="#F7F5F0">
 <link rel="icon" href="../assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,9 +35,9 @@
     <ol class="stepper" id="stepper">
       <li class="on" data-s="1"><i>1</i><span>Сет, хүний тоо</span></li>
       <hr>
-      <li data-s="2"><i>2</i><span>Урьдчилгаа төлөх</span></li>
+      <li data-s="2"><i>2</i><span>Дэлгэрэнгүй мэдээлэл</span></li>
       <hr>
-      <li data-s="3"><i>3</i><span>Дэлгэрэнгүй мэдээлэл</span></li>
+      <li data-s="3"><i>3</i><span>Урьдчилгаа төлөх</span></li>
     </ol>
   </div>
 
@@ -92,30 +92,15 @@
         <div class="note">Ширээ, сандал, бүтээлэг олон хүнтэй захиалгад багтана. Цөөн хүнтэй бол хүсвэл үнэгүй гаргана.</div>
       </section>
 
-      <!-- Step 2 -->
+      <!-- Step 2: details -->
       <section class="card locked" id="s2" aria-disabled="true">
-        <h2>Урьдчилгаа төлөх</h2>
-        <p class="sub">Доорх данс руу 50% урьдчилгаагаа шилжүүлнэ үү.</p>
-        <div class="pay-amt"><small>Шилжүүлэх дүн</small><b data-out="deposit">₮975,000</b></div>
-        <div class="pay-grid">
-          <div class="bank">
-            <div><span><small>Банк</small><b>[Банкны нэр]</b></span><button type="button" class="copy" data-copy="[Банкны нэр]">Хуулах</button></div>
-            <div><span><small>Дансны дугаар</small><b>[0000 0000 00]</b></span><button type="button" class="copy" data-copy="[0000 0000 00]">Хуулах</button></div>
-            <div><span><small>Хүлээн авагч</small><b>[Данс эзэмшигчийн нэр]</b></span><button type="button" class="copy" data-copy="[Данс эзэмшигчийн нэр]">Хуулах</button></div>
-            <div><span><small>Гүйлгээний утга</small><b>Таны утасны дугаар</b></span></div>
-          </div>
-          <div class="qr"><div>QR код</div>Банкны апп-аар уншуулж төлнө</div>
-        </div>
-        <label class="chk"><input type="checkbox" id="paid"> Урьдчилгаагаа шилжүүлсэн</label>
-      </section>
-
-      <!-- Step 3 -->
-      <section class="card locked" id="s3" aria-disabled="true">
         <h2>Дэлгэрэнгүй мэдээлэл</h2>
-        <p class="sub">Арга хэмжээний мэдээллээ бөглөнө үү.</p>
+        <p class="sub">Мэдээллээ бөглөөд илгээхэд таны Gmail хаяг руу <b>захиалгын код</b> очно. Тэр кодыг урьдчилгаа шилжүүлэхдээ гүйлгээний утган дээр бичнэ.</p>
         <form class="form" id="orderForm" novalidate>
           <div class="f"><label for="fName">Нэр</label><input id="fName" name="name" placeholder="Таны нэр" autocomplete="name" required></div>
           <div class="f"><label for="fPhone">Утас</label><input id="fPhone" name="phone" type="tel" inputmode="tel" placeholder="8888-8888" autocomplete="tel" required></div>
+          <div class="f full"><label for="fEmail">Gmail хаяг</label><input id="fEmail" name="email" type="email" inputmode="email" placeholder="tanii.ner@gmail.com" autocomplete="email" required><span class="hint">Захиалгын код энэ хаяг руу очно.</span></div>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="f"><label for="fDate">Огноо</label><input id="fDate" name="date" type="date" required></div>
           <div class="f"><label for="fTime">Эхлэх цаг</label><input id="fTime" name="time" type="time" value="18:00" required></div>
           <p class="f full hint" style="margin-top:-12px">Огноог өнөөдрөөс 48 цагийн дараахаас сонгоно.</p>
@@ -135,15 +120,37 @@
           </div>
           <div class="f full"><label for="fNote">Нэмэлт хүсэлт</label><textarea id="fNote" name="note" placeholder="Хоолны онцгой хүсэлт, харшил, бусад"></textarea></div>
           <p class="err full" id="formErr" style="grid-column:1/-1;margin:0"></p>
-          <button class="btn btn-red" type="submit">Захиалга илгээх</button>
+          <button class="btn btn-red" type="submit" id="sendBtn"><span>Код авах</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></button>
         </form>
+      </section>
+
+      <!-- Step 3: deposit -->
+      <section class="card locked" id="s3" aria-disabled="true">
+        <h2>Урьдчилгаа төлөх</h2>
+        <div class="code-box">
+          <div><small>Таны захиалгын код</small><b id="oCode">——</b></div>
+          <p id="mailNote">Код таны Gmail рүү илгээгдэнэ.</p>
+        </div>
+        <div class="pay-amt"><small>Шилжүүлэх дүн · 50% урьдчилгаа</small><b data-out="deposit">₮975,000</b></div>
+        <div class="memo">
+          <small>Гүйлгээний утга <em>яг ингэж бичнэ</em></small>
+          <div><b id="oMemo">КОД Нэр Утас</b><button type="button" class="copy" id="memoCopy" data-copy="">Хуулах</button></div>
+          <span>Код, нэр, утасны дугаараа бичсэн гүйлгээг бид шууд таньж баталгаажуулна.</span>
+        </div>
+        <div class="pay-grid">
+          <div class="bank" id="bank"></div>
+          <div class="qr" id="qr"><div>QR код</div>Банкны апп-аар уншуулж төлнө</div>
+        </div>
+        <label class="chk"><input type="checkbox" id="paid"> Урьдчилгаагаа дээрх утгаар шилжүүлсэн</label>
+        <p class="err" id="payErr"></p>
+        <button class="btn btn-red" type="button" id="finishBtn" disabled>Захиалга дуусгах</button>
       </section>
 
       <!-- Done -->
       <section class="card done-card" id="done" hidden>
         <i>✓</i>
         <h2>Захиалга хүлээн авлаа</h2>
-        <p>Урьдчилгаа шалгагдсаны дараа бид тантай утсаар холбогдож захиалгыг баталгаажуулна.</p>
+        <p>Урьдчилгаа шалгагдсаны дараа бид тантай утсаар холбогдож захиалгыг баталгаажуулна. Захиалгын код: <b id="doneCode" style="color:var(--ink)"></b></p>
         <p id="doneSum" style="color:var(--ink);font-weight:500"></p>
         <a class="btn btn-line" href="tel:+97688029415">Залгах · 8802-9415</a>
       </section>
@@ -161,7 +168,7 @@
         <div class="dep"><small>Одоо төлөх · 50% урьдчилгаа</small><b data-out="deposit">₮975,000</b></div>
         <p class="rest">Үлдэгдэл <span data-out="rest">₮975,000</span></p>
         <button type="button" class="btn btn-red btn-block" id="next">Үргэлжлүүлэх →</button>
-        <p class="tiny">Урьдчилгаа орсны дараа захиалга баталгаажна.</p>
+        <p class="tiny">Код Gmail-ээр очно. Урьдчилгаа орсны дараа захиалга баталгаажна.</p>
       </div>
       <div class="help">
         <b>Тусламж хэрэгтэй юу?</b><span>Утсаар захиалах боломжтой</span><br>
@@ -223,6 +230,7 @@
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../js/main.js" defer></script>
+<script src="../js/config.js" defer></script>
 <script src="../js/order.js" defer></script>
 </body>
 </html>

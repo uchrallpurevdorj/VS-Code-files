@@ -1,4 +1,4 @@
-// Ichiban Catering — order flow: set + people → 50% deposit → details
+// Ichiban Catering — order flow: set + people → details (code to Gmail) → 50% deposit with code in memo
 (() => {
   const SETS = {
     1: { name: 'SET 1', price: 39000, img: '../assets/set1.jpg' },
@@ -56,7 +56,8 @@
   });
   people.addEventListener('blur', () => setPeople(people.value, true));
 
-  // Steps
+  // Steps: 1 set → 2 details (code by Gmail) → 3 deposit
+  const CFG = window.ICHIBAN || {};
   const stepper = $$('#stepper li');
   function goStep(n) {
     state.step = Math.max(state.step, n);
@@ -70,30 +71,26 @@
       li.classList.toggle('on', s === n);
       li.classList.toggle('done', s < n);
     });
-    const target = $('#s' + n);
-    go(target, 'start');
+    nextBtn.textContent = n === 1 ? 'Үргэлжлүүлэх →' : n === 2 ? 'Мэдээллээ бөглөх ↓' : 'Урьдчилгаа төлөх ↓';
+    go($('#s' + n), 'start');
   }
 
   const nextBtn = $('#next');
-  nextBtn.addEventListener('click', () => {
-    if (state.step === 1) goStep(2);
-    else if (state.step === 2) {
-      if (!$('#paid').checked) { $('#paid').focus(); go($('#s2'), 'center'); return; }
-      goStep(3);
-    } else goStep(3);
-  });
-  $('#paid').addEventListener('change', e => {
-    if (e.target.checked) { goStep(3); nextBtn.textContent = 'Мэдээллээ бөглөх ↓'; }
-  });
-  const obsNext = () => { if (state.step === 2) nextBtn.textContent = 'Төлбөрөө шилжүүлэх ↓'; };
-  nextBtn.addEventListener('click', obsNext);
+  nextBtn.addEventListener('click', () => goStep(state.step === 1 ? 2 : state.step));
 
-  // Copy buttons
-  $$('.copy').forEach(b => b.addEventListener('click', async () => {
+  // Bank details from config
+  const B = CFG.BANK || {};
+  const row = (label, val, copy) => `<div><span><small>${label}</small><b>${val}</b></span>${copy ? `<button type="button" class="copy" data-copy="${val}">Хуулах</button>` : ''}</div>`;
+  $('#bank').innerHTML = row('Банк', B.name || '—', true) + row('Дансны дугаар', B.account || '—', true) + row('Хүлээн авагч', B.holder || '—', true);
+  if (CFG.QR) $('#qr').innerHTML = `<img src="${CFG.QR}" alt="Төлбөрийн QR код">Банкны апп-аар уншуулж төлнө`;
+
+  // Copy buttons (delegated, so dynamic ones work)
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.copy'); if (!b) return;
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (_) {}
     b.textContent = 'Хуулсан'; b.classList.add('ok');
     setTimeout(() => { b.textContent = 'Хуулах'; b.classList.remove('ok'); }, 1500);
-  }));
+  });
 
   // Tables toggle
   $$('.toggle button').forEach(b => b.addEventListener('click', () => {
@@ -107,50 +104,86 @@
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   fDate.min = ymd(earliest());
 
-  // Submit
-  const form = $('#orderForm'), fErr = $('#formErr');
-  form.addEventListener('submit', e => {
+  // API (Apps Script: text/plain avoids CORS preflight)
+  async function api(payload) {
+    if (!CFG.API_URL) return null;
+    const r = await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Алдаа');
+    return d;
+  }
+  const localCode = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = 'IC'; for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+
+  // Step 2 submit → get code
+  const form = $('#orderForm'), fErr = $('#formErr'), sendBtn = $('#sendBtn');
+  let order = null;
+  form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (order) { goStep(3); return; }
+    fErr.textContent = '';
     let bad = [];
     form.querySelectorAll('[required]').forEach(el => {
       const ok = el.value.trim() !== '';
       el.closest('.f').classList.toggle('bad', !ok);
       if (!ok) bad.push(el);
     });
-    const phone = $('#fPhone');
-    if (phone.value && phone.value.replace(/\D/g, '').length < 8) { phone.closest('.f').classList.add('bad'); bad.push(phone); }
-    if (fDate.value && fTime.value) {
-      const when = new Date(`${fDate.value}T${fTime.value}`);
-      if (when < earliest()) {
-        fDate.closest('.f').classList.add('bad');
-        fErr.textContent = 'Арга хэмжээ одооноос дор хаяж 48 цагийн дараа байх ёстой.';
-        bad.push(fDate);
-      }
+    const phone = $('#fPhone'), email = $('#fEmail');
+    if (phone.value && phone.value.replace(/\D/g, '').length !== 8) { phone.closest('.f').classList.add('bad'); bad.push(phone); fErr.textContent = 'Утасны дугаар 8 оронтой байна.'; }
+    if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { email.closest('.f').classList.add('bad'); bad.push(email); fErr.textContent = 'Gmail хаягаа зөв оруулна уу.'; }
+    if (fDate.value && fTime.value && new Date(`${fDate.value}T${fTime.value}`) < earliest()) {
+      fDate.closest('.f').classList.add('bad'); bad.push(fDate);
+      fErr.textContent = 'Арга хэмжээ одооноос дор хаяж 48 цагийн дараа байх ёстой.';
     }
-    if (bad.length) {
-      if (!fErr.textContent) fErr.textContent = 'Улаанаар тэмдэглэсэн талбаруудыг бөглөнө үү.';
-      bad[0].focus();
-      return;
-    }
-    fErr.textContent = '';
-    const s = SETS[state.set];
-    const total = s.price * state.people;
-    const order = {
-      set: s.name, people: state.people, total, deposit: total / 2,
-      name: $('#fName').value.trim(), phone: phone.value.trim(),
+    if (bad.length) { if (!fErr.textContent) fErr.textContent = 'Улаанаар тэмдэглэсэн талбаруудыг бөглөнө үү.'; bad[0].focus(); return; }
+    if (form.website.value) return; // bot
+
+    const s = SETS[state.set], total = s.price * state.people;
+    const data = {
+      action: 'create', set: s.name, unit: s.price, people: state.people, total, deposit: total / 2,
+      name: $('#fName').value.trim(), phone: phone.value.replace(/\D/g, ''), email: email.value.trim(),
       date: fDate.value, time: fTime.value, location: $('#fLoc').value.trim(),
       type: $('#fType').value, tables: state.tables, note: $('#fNote').value.trim(),
-      createdAt: new Date().toISOString(),
     };
+    sendBtn.disabled = true; sendBtn.classList.add('loading'); sendBtn.querySelector('span').textContent = 'Илгээж байна…';
+    let res;
+    try { res = await api(data); }
+    catch (err) {
+      fErr.textContent = 'Илгээж чадсангүй. Дахин оролдох эсвэл 8802-9415 руу залгана уу.';
+      sendBtn.disabled = false; sendBtn.classList.remove('loading'); sendBtn.querySelector('span').textContent = 'Код авах';
+      return;
+    }
+    order = { ...data, code: res ? res.code : localCode(), emailed: !!(res && res.emailed), createdAt: new Date().toISOString() };
     try { localStorage.setItem('ichiban:lastOrder', JSON.stringify(order)); } catch (_) {}
-    $('#doneSum').textContent = `${order.set} · ${order.people} хүн · ${order.date} ${order.time} · Нийт ${fmt(total)}`;
+
+    const memo = `${order.code} ${order.name} ${order.phone}`;
+    $('#oCode').textContent = order.code;
+    $('#oMemo').textContent = memo; $('#memoCopy').dataset.copy = memo;
+    $('#mailNote').innerHTML = order.emailed
+      ? `Код болон төлбөрийн мэдээллийг <b>${order.email}</b> хаяг руу илгээлээ. Spam хавтсаа бас шалгаарай.`
+      : 'Энэ кодоо хадгалж аваарай.';
+    sendBtn.classList.remove('loading'); sendBtn.classList.add('sent'); sendBtn.querySelector('span').textContent = 'Код илгээгдлээ ✓';
+    form.querySelectorAll('input,select,textarea,.toggle button').forEach(el => el.disabled = true);
+    $('#s1').classList.add('locked');
+    goStep(3);
+  });
+  form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f) f.classList.remove('bad'); fErr.textContent = ''; });
+
+  // Step 3: confirm deposit
+  const paid = $('#paid'), finish = $('#finishBtn'), payErr = $('#payErr');
+  paid.addEventListener('change', () => { finish.disabled = !paid.checked; });
+  finish.addEventListener('click', async () => {
+    if (!order || !paid.checked) return;
+    finish.disabled = true; finish.textContent = 'Илгээж байна…'; payErr.textContent = '';
+    try { await api({ action: 'paid', code: order.code }); }
+    catch (_) { /* order already saved; owner sees it in the Sheet */ }
+    $('#doneCode').textContent = order.code;
+    $('#doneSum').textContent = `${order.set} · ${order.people} хүн · ${order.date} ${order.time} · Нийт ${fmt(order.total)}`;
     ['#s1', '#s2', '#s3'].forEach(id => $(id).hidden = true);
     $('#done').hidden = false;
     nextBtn.hidden = true;
     stepper.forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
     go($('#done'), 'start');
   });
-  form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f) f.classList.remove('bad'); fErr.textContent = ''; });
 
   render();
 })();
