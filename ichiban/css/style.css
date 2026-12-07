@@ -470,3 +470,34 @@ body { position: relative; }
 @media (max-width: 600px) {
   .island, .island.compact { top: 10px; width: calc(100% - 20px); }
 }
+
+/* ================= v6: icon system ================= */
+.ico { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-style: normal; color: var(--orange);
+  background: linear-gradient(145deg, #FFF4E8 0%, var(--orange-l) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -2px 6px rgba(232, 134, 42, .12), 0 6px 14px -6px rgba(232, 134, 42, .45);
+  transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), background .35s, color .35s, box-shadow .35s; }
+.ico svg { width: 26px; height: 26px; }
+.ico::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(232, 134, 42, .18); }
+.feat:nth-child(even) .ico, .info-card:nth-child(even) .ico { color: var(--green); background: linear-gradient(145deg, #F1F6F3 0%, var(--mist) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -2px 6px rgba(78, 143, 62, .12), 0 6px 14px -6px rgba(78, 143, 62, .45); }
+.feat:nth-child(even) .ico::after, .info-card:nth-child(even) .ico::after { border-color: rgba(78, 143, 62, .2); }
+.feat .ico { width: 50px; height: 50px; border-radius: 14px; margin-bottom: 14px; }
+.feat .ico svg { width: 26px; height: 26px; }
+.info-card .ico { margin-bottom: 24px; }
+.feat:hover .ico, .info-card:hover .ico { transform: translateY(-3px) rotate(-8deg) scale(1.08); color: #fff; background: linear-gradient(145deg, #F09A45, var(--orange)); box-shadow: 0 12px 22px -8px rgba(232, 134, 42, .7); }
+.feat:nth-child(even):hover .ico, .info-card:nth-child(even):hover .ico { background: linear-gradient(145deg, #63A552, var(--green)); box-shadow: 0 12px 22px -8px rgba(78, 143, 62, .7); }
+.ico svg path, .ico svg circle, .ico svg rect { transition: stroke-width .3s; }
+.feat:hover .ico svg *, .info-card:hover .ico svg * { stroke-width: 2; }
+/* info cards: big stat watermark */
+.info-card { overflow: hidden; }
+.info-card .stat { position: absolute; right: 20px; top: 14px; font-style: normal; font-weight: 700; font-size: 54px; letter-spacing: -.04em; line-height: 1; color: rgba(232, 134, 42, .14); transition: transform .6s cubic-bezier(.2, .8, .2, 1), color .4s; pointer-events: none; }
+.info-card:nth-child(even) .stat { color: rgba(78, 143, 62, .14); }
+.info-card:hover .stat { transform: translateY(-4px) scale(1.06); color: rgba(232, 134, 42, .28); }
+.info-card:nth-child(even):hover .stat { color: rgba(78, 143, 62, .28); }
+/* buttons with icons */
+.btn svg { width: 18px; height: 18px; flex: none; }
+.call-btns .btn:hover svg { animation: ring .6s ease; }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
+.fb svg { width: 20px; height: 20px; }
+.fb { color: #1877F2; transition: background .25s, color .25s, transform .3s; }
+.fb:hover { background: #1877F2; color: #fff; border-color: #1877F2; transform: translateY(-2px); }
+.info-card .ico { border-radius: 16px; }
