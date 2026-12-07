@@ -6,14 +6,18 @@
   const island = document.getElementById('island');
   const burger = island && island.querySelector('.burger');
   if (burger) {
-    burger.addEventListener('click', () => {
-      const open = island.classList.toggle('open');
+    const setOpen = open => {
+      island.classList.toggle('open', open);
       burger.setAttribute('aria-expanded', open);
-    });
-    island.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-      island.classList.remove('open');
-      burger.setAttribute('aria-expanded', false);
-    }));
+      burger.setAttribute('aria-label', open ? 'Цэс хаах' : 'Цэс нээх');
+      island.style.height = open ? island.scrollHeight + 'px' : '';
+      if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
+    };
+    burger.addEventListener('click', () => setOpen(!island.classList.contains('open')));
+    island.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', e => { if (island.classList.contains('open') && !island.contains(e.target)) setOpen(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    addEventListener('resize', () => { if (innerWidth > 960) setOpen(false); });
   }
   const onScroll = y => island && island.classList.toggle('compact', y > 40);
 
