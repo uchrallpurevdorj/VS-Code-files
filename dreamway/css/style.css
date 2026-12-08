@@ -273,7 +273,8 @@ h3 { font-weight: 800; font-size: 22px; }
 .fld.err .em { display: block; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; width: 1px !important; height: 1px; padding: 0 !important; margin: 0; }
 .chip span { display: inline-block; padding: 11px 16px; border-radius: 999px; border: 1.5px solid var(--border); font: 700 14.5px var(--font); cursor: pointer; transition: all .2s; background: #fff; }
 .chip input:checked + span { border-color: var(--primary); background: var(--primary); color: #fff; }
 .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -317,7 +318,8 @@ h3 { font-weight: 800; font-size: 22px; }
   .courses, .feats, .comm, .opts, .row2 { grid-template-columns: 1fr; }
   .ph--big { grid-column: auto; }
   .foot__grid { grid-template-columns: 1fr; }
-  .route__lbl { font-size: 26px; } .route__sub, .route__kr { font-size: 22px; }
+  .route__lbl { font-size: 40px; } .route__sub, .route__kr { font-size: 32px; }
+  .route { margin-top: 36px; }
   .paybox { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .grid10 { grid-template-columns: repeat(10, 1fr); gap: 4px; }
   .grid10 button { font-size: 11px; border-radius: 6px; }
@@ -479,4 +481,18 @@ h3 { font-weight: 800; font-size: 22px; }
   .pdf__h { margin-bottom: 0; }
   .pdf__h { flex-wrap: wrap; }
   .pli { flex-wrap: wrap; }
+}
+/* v4: жижиг дэлгэцэнд лого 2 мөр болохгүй */
+.brand small { white-space: nowrap; }
+@media (max-width: 420px) {
+  .brand { gap: 8px; }
+  .brand img { width: 34px; height: 34px; }
+  .brand b { font-size: 17px; }
+  .brand small { font-size: 8.5px; letter-spacing: .1em; }
+}
+/* team-forest зурагны зүүн доод буланд «GOOD LUCK» наалт бий: хагас тасрахгүйн тулд баруун тийш төвлөрүүлнэ */
+img.ph-r { object-position: 72% 50%; }
+@media (max-width: 420px) {
+  .fld select { font-size: 14.5px; padding-left: 12px; padding-right: 8px; }
+  .route__sub { transform: translateY(22px); }
 }
