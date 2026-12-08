@@ -542,3 +542,9 @@ body { position: relative; }
 .qpay-wait i { width: 10px; height: 10px; border-radius: 50%; background: var(--green); animation: ichPulse 1.2s ease-in-out infinite; }
 @media (max-width: 960px) { .qpay-qr { display: none; } }
 @media (min-width: 961px) { .banks { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+.qpay-head { background: var(--orange-l); border-radius: 16px; padding: 18px 22px; }
+.qpay-head small { display: block; font-size: 13px; color: var(--orange); font-weight: 500; }
+.qpay-head .qpay-amt { display: block; font-size: 32px; letter-spacing: -.02em; margin: 2px 0 6px; }
+.qpay-head span { font-size: 13px; color: var(--mute); }
+.qpay-head em { font-style: normal; font-weight: 600; color: var(--ink); }
+#s3:has(#qpayBox:not([hidden])) > .pay-amt { display: none; }

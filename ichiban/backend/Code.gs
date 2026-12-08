@@ -21,7 +21,7 @@ const CONFIG = {
     USERNAME: '',
     PASSWORD: '',
     INVOICE_CODE: '',
-    TEST_AMOUNT: 100,   // Туршилт: бүх нэхэмжлэх 100₮ байна. Жинхэнээр ажиллуулахдаа 0 болгоно.
+    TEST_AMOUNT: 0,     // Туршилт: 100 гэж тавибал бүх нэхэмжлэх 100₮ болно. 0 = жинхэнэ 50%: бүх нэхэмжлэх 100₮ байна. Жинхэнээр ажиллуулахдаа 0 болгоно.
   },
 
   // SMS — Android утас gateway (sms-gate.app апп). Төлбөр ороход үйлчлүүлэгч рүү SMS очно.
@@ -63,6 +63,12 @@ function createOrder(d) {
   for (const k of req) if (!d[k]) throw new Error('missing ' + k);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) throw new Error('bad email');
   if (+d.people < 15) throw new Error('min 15');
+  // Дүнг сервер талд дахин тооцно (сайтаас ирсэн дүнд итгэхгүй)
+  const PRICES = { 'SET 1': 39000, 'SET 2': 59000, 'SET 3': 79000 };
+  if (!PRICES[d.set]) throw new Error('bad set');
+  d.unit = PRICES[d.set];
+  d.total = d.unit * Math.round(+d.people);
+  d.deposit = d.total / 2;
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
