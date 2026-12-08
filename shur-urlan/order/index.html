@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=7">
+<link rel="stylesheet" href="../css/style.css?v=9">
 </head>
 <body class="opage">
 
@@ -28,7 +28,7 @@
     <ol class="steps" id="steps">
       <li class="on"><b>1</b><span data-i18n="o.s1">Сагс</span></li>
       <li><b>2</b><span data-i18n="o.s2">Мэдээлэл</span></li>
-      <li><b>3</b><span data-i18n="o.s3">Илгээх</span></li>
+      <li><b>3</b><span data-i18n="o.s3">Төлбөр</span></li>
     </ol>
   </div>
 
@@ -53,7 +53,11 @@
           <label class="fld"><span data-i18n="o.name">Нэр</span><input name="name" autocomplete="name" required><em data-err="name"></em></label>
           <label class="fld"><span data-i18n="o.phone">Утасны дугаар</span><div class="pfx"><i>+976</i><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9911 2233" required></div><em data-err="phone"></em></label>
         </div>
+        <div class="fields two">
+        <label class="fld"><span data-i18n="o.email">Имэйл (заавал биш)</span><input name="email" type="email" autocomplete="email" data-i18n-ph="o.emailph"><em data-err="email"></em></label>
         <label class="fld"><span data-i18n="o.phone2">Нэмэлт утас (заавал биш)</span><div class="pfx"><i>+976</i><input name="phone2" type="tel" inputmode="numeric"></div></label>
+        </div>
+        <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       </section>
 
       <section class="obox">
@@ -77,37 +81,71 @@
         <h3 data-i18n="o.sum">Захиалгын хураангуй</h3>
         <div class="stack" id="stack"></div>
         <dl>
-          <div><dt data-i18n="o.count">Нийт</dt><dd id="sumCount"></dd></div>
-          <div><dt data-i18n="o.price">Үнэ</dt><dd class="muted" data-i18n="o.pricev">Баталгаажуулна</dd></div>
+          <div><dt><span data-i18n="o.price">Барааны үнэ</span> · <span id="sumCount"></span></dt><dd id="sumSub"></dd></div>
+          <div><dt data-i18n="o.ship">Хүргэлт</dt><dd id="sumShip"></dd></div>
+          <div class="tot"><dt data-i18n="o.total">Нийт төлөх</dt><dd id="sumTotal"></dd></div>
         </dl>
         <p class="ferr" id="topErr" role="alert"></p>
-        <button class="btn primary wide" type="submit" data-i18n="o.submit">Захиалга баталгаажуулах</button>
+        <button class="btn primary wide" type="submit" id="submitBtn" data-i18n="o.submit">Төлбөр рүү үргэлжлүүлэх</button>
         <p class="terms" data-i18n="o.terms"></p>
       </div>
     </aside>
   </form>
 
   <div class="mbar" id="mbar" hidden>
-    <span><b id="mbarCount"></b></span>
-    <button class="btn primary" type="submit" form="form" data-i18n="o.submit">Захиалга баталгаажуулах</button>
+    <span><small id="mbarCount"></small><b id="mbarTotal"></b></span>
+    <button class="btn primary" type="submit" form="form" data-i18n="o.submit">Төлбөр рүү үргэлжлүүлэх</button>
   </div>
+
+  <section class="opay" id="pay" hidden>
+    <div class="pay-main">
+      <div class="paycard">
+        <div class="pay-top">
+          <span><small data-i18n="o.code">Захиалгын код</small><b class="pcode" id="pCode"></b></span>
+          <span class="pamt"><small><span data-i18n="p.amount">Төлөх дүн</span> · <span data-i18n="p.full">100% төлбөр</span></small><b id="pAmount"></b><em id="pShipNote" data-i18n="p.shipnote" hidden></em></span>
+        </div>
+
+        <div class="ptest" id="pTest" hidden>
+          <b data-i18n="p.test">ТЕСТ ГОРИМ</b><p data-i18n="p.testd"></p>
+          <button class="btn primary wide" id="testPay" data-i18n="p.testbtn">Тест: төлбөр амжилттай</button>
+        </div>
+
+        <div class="qpay" id="qpayBox" hidden>
+          <p class="qhint" id="qHint" data-i18n="p.qhead"></p>
+          <div class="banks" id="qpayBanks"></div>
+          <div class="qpay-qr"><img id="qpayQr" alt="QPay QR"><ol><li data-i18n="p.q1"></li><li data-i18n="p.q2"></li><li data-i18n="p.q3"></li></ol></div>
+          <p class="qwait"><i></i><span data-i18n="p.wait"></span></p>
+        </div>
+
+        <div class="manual" id="manualPay" hidden>
+          <h3 data-i18n="p.manual">Дансаар шилжүүлэх</h3>
+          <dl class="bankrows" id="bankRows"></dl>
+          <div class="memo"><small data-i18n="p.memo"></small><div><b id="pMemo"></b><button type="button" class="cp" id="memoCopy" data-i18n="p.copy">Хуулах</button></div></div>
+          <label class="chk"><input type="checkbox" id="paidChk"><span data-i18n="p.paid">Би төлбөрөө шилжүүлсэн</span></label>
+          <button class="btn primary wide" id="finishBtn" disabled data-i18n="p.finish">Төлбөр шилжүүлснээ мэдэгдэх</button>
+        </div>
+      </div>
+      <div class="dlinks"><button id="editBtn" data-i18n="p.edit">Захиалга засах</button><a id="helpLink" target="_blank" rel="noopener" data-i18n="p.help">Асуух зүйл байна уу? Messenger</a></div>
+    </div>
+    <aside class="osum"><div class="sumcard" id="paySum"></div></aside>
+  </section>
 
   <section class="odone" id="done" hidden>
     <span class="omedal ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-    <h2 class="h1" data-i18n="o.done">Захиалга бэлэн боллоо</h2>
+    <h2 class="h1" id="dTitle"></h2>
     <p class="code"><span data-i18n="o.code">Захиалгын код</span> <b id="code"></b></p>
-    <p class="doned" data-i18n="o.doned"></p>
+    <p class="doned" id="dText"></p>
     <div class="receipt" id="receipt"></div>
     <div class="dctas">
-      <button class="btn primary" id="sendBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v11H9l-5 4z"/></svg>&nbsp; <span data-i18n="o.send">Messenger-ээр илгээх</span></button>
-      <button class="btn ghost" id="copyBtn" data-i18n="o.copy">Мессеж хуулах</button>
+      <a class="btn primary" href="../" data-i18n="d.home">Нүүр хуудас руу</a>
+      <button class="btn ghost" id="sendBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v11H9l-5 4z"/></svg>&nbsp; <span data-i18n="d.msg">Messenger-ээр холбогдох</span></button>
     </div>
-    <div class="dlinks"><button id="editBtn" data-i18n="o.edit">Засах</button><button id="clearBtn" data-i18n="o.sent">Илгээсэн үү? Сагсыг хоослох</button></div>
   </section>
 </main>
 
 <div class="toast" id="toast"></div>
-<script src="../js/shared.js?v=7"></script>
-<script src="../js/order.js?v=7"></script>
+<script src="../js/config.js?v=9"></script>
+<script src="../js/shared.js?v=9"></script>
+<script src="../js/order.js?v=9"></script>
 </body>
 </html>

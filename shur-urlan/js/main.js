@@ -1,11 +1,11 @@
 (() => {
-const { FB, PRODUCTS, t, img, prod, sizesOf, esc, cart, toast, applyLang, initChrome, hooks, S, $, $$ } = SU;
+const { FB, priceOf, fromPrice, money, PRODUCTS, t, img, prod, sizesOf, esc, cart, toast, applyLang, initChrome, hooks, S, $, $$ } = SU;
 let cur = null, size = null;
 
 function render() {
   $('#grid').innerHTML = PRODUCTS.map(p => `<button class="card rv" data-id="${p.id}" data-cat="${p.cat}">
     <div class="ph">${p.imgs.slice(0, 2).map(i => `<img src="${img(i)}" alt="${esc(p[S.lang][0])}" loading="lazy">`).join('')}<span class="tag">${t('cats')[p.cat]}</span></div>
-    <div class="meta"><h3>${esc(p[S.lang][0])}</h3><span class="more">${t('more')} →</span></div></button>`).join('');
+    <div class="meta"><span><h3>${esc(p[S.lang][0])}</h3><em class="price">${money(fromPrice(p))}${p.prices ? t('from') : ''}</em></span><span class="more">${t('more')} →</span></div></button>`).join('');
   $$('.card').forEach(c => c.addEventListener('click', () => openP(c.dataset.id)));
   filter($('.chip.on').dataset.f, true);
 }
@@ -22,11 +22,12 @@ function openP(id, keep) {
   cur = prod(id); if (!keep) size = null;
   const [name, desc] = cur[S.lang];
   $('#mCat').textContent = t('cats')[cur.cat]; $('#mName').textContent = name; $('#mDesc').textContent = desc;
+  const mp = () => { $('#mPrice').textContent = cur.prices ? (size === null ? money(fromPrice(cur)) + t('from') : money(priceOf(cur, size))) : money(cur.price); }; mp();
   $('#mImg').src = img(cur.imgs[0]); $('#mImg').alt = name;
   $('#mThumbs').innerHTML = cur.imgs.length > 1 ? cur.imgs.map((i, k) => `<button class="${k ? '' : 'on'}" data-i="${i}"><img src="${img(i)}" alt=""></button>`).join('') : '';
   $$('#mThumbs button').forEach(b => b.addEventListener('click', () => { $('#mImg').src = img(b.dataset.i); $$('#mThumbs button').forEach(x => x.classList.toggle('on', x === b)); }));
   $('#mSizes').innerHTML = sizesOf(cur).map((s, k) => `<button data-k="${k}" class="${size === k ? 'on' : ''}">${s}</button>`).join('');
-  $$('#mSizes button').forEach(b => b.addEventListener('click', () => { size = +b.dataset.k; $$('#mSizes button').forEach(x => x.classList.toggle('on', x === b)); }));
+  $$('#mSizes button').forEach(b => b.addEventListener('click', () => { size = +b.dataset.k; $$('#mSizes button').forEach(x => x.classList.toggle('on', x === b)); mp(); }));
   $('#mAsk').href = `https://m.me/${FB}?text=${encodeURIComponent(t('ask') + ' ' + name)}`;
   $('#bag').classList.remove('on'); $('#bag').setAttribute('aria-hidden', 'true');
   show('#modal');
@@ -45,10 +46,11 @@ $('#mAdd').addEventListener('click', () => {
 function renderBag() {
   const it = cart.items;
   $('#bagList').innerHTML = it.length ? it.map((b, i) => { const p = prod(b.id); return `<div class="bitem"><img src="${img(p.imgs[0])}" alt="">
-    <div><b>${esc(p[S.lang][0])}</b><small>${t('size')}: ${sizesOf(p)[b.k]}</small>
+    <div><b>${esc(p[S.lang][0])}</b><small>${t('size')}: ${sizesOf(p)[b.k]} · ${money(priceOf(p, b.k) * b.q)}</small>
     <div class="qty"><button data-dq="${i}" aria-label="-">−</button><span>${b.q}</span><button data-iq="${i}" aria-label="+">+</button></div></div>
     <button class="rm" data-rm="${i}">${t('remove')}</button></div>`; }).join('') : `<p class="empty">${t('empty')}</p>`;
   $('#checkoutBtn').classList.toggle('off', !it.length);
+  $('#bagSub').textContent = money(cart.subtotal()); $('#bagSum').hidden = !it.length;
   $$('[data-rm]').forEach(b => b.addEventListener('click', () => { cart.setQ(+b.dataset.rm, 0); renderBag(); }));
   $$('[data-dq]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.dq; cart.setQ(i, cart.items[i].q - 1); renderBag(); }));
   $$('[data-iq]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.iq; cart.setQ(i, cart.items[i].q + 1); renderBag(); }));
