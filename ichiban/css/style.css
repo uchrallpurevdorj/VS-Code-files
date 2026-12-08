@@ -548,3 +548,12 @@ body { position: relative; }
 .qpay-head span { font-size: 13px; color: var(--mute); }
 .qpay-head em { font-style: normal; font-weight: 600; color: var(--ink); }
 #s3:has(#qpayBox:not([hidden])) > .pay-amt { display: none; }
+
+/* v9 — desktop: QR first, bank deeplinks only on phones */
+.qpay-qr .qr-txt b { display: block; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+.qpay-qr ol { margin: 0 0 8px; padding-left: 18px; line-height: 1.7; }
+.qpay-qr em { font-style: normal; font-weight: 600; color: var(--ink); }
+.qpay:not(.desk) .qpay-qr ol, .qpay:not(.desk) .qpay-qr small { display: none; }
+.qpay.desk .banks { display: none; }
+.qpay.desk .qpay-qr { gap: 28px; padding: 24px; background: #fff; border: 1px solid var(--line, #E8E4DC); }
+.qpay.desk .qpay-qr img { width: 240px; height: 240px; }

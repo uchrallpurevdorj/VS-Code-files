@@ -194,6 +194,10 @@
   function showQpay(q) {
     $('#manualPay').hidden = true;
     $('#qpayBox').hidden = false;
+    // Компьютер дээр банкны апп нээгдэхгүй → QR томоор, утсан дээр банкны товчнууд
+    const desk = matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth > 960 && !!q.qr_image;
+    $('#qpayBox').classList.toggle('desk', desk);
+    if (desk) $('.qpay-head span').innerHTML = 'Компьютер дээрээс банкны апп нээгдэхгүй тул доорх <em>QR кодыг утасныхаа банкны аппаар</em> уншуулж төлнө.';
     $('#qpayBanks').innerHTML = (q.urls || []).map(u =>
       `<a class="bank-app" href="${u.link}"><img src="${u.logo}" alt="" loading="lazy"><span>${u.description || u.name}</span></a>`).join('');
     if (q.qr_image) $('#qpayQr').src = 'data:image/png;base64,' + q.qr_image;
