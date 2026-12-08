@@ -595,3 +595,4 @@ img.ph-r { object-position: 72% 50%; }
   .lnav { grid-template-columns: 1fr; }
   .row3 { grid-template-columns: 1fr; }
 }
+.pc--les.is-locked .pc__ic { background: var(--surface) !important; color: var(--ts) !important; }
