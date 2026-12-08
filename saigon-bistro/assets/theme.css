@@ -1,0 +1,48 @@
+/* Saigon Bistro — "Saigon tile café" theme for order + checkout (loads after site.css). */
+:root{
+  --ink:#fbf6ec;--ink2:#f3ead8;--ink3:#eadfc9;--cream:#0e2f28;--chili:#d6452b;--herb:#0f5c4d;--gold:#0f5c4d;
+  --muted:rgba(14,47,40,.62);--line:rgba(14,47,40,.14);
+  --serif:"Syne",system-ui,sans-serif;--sans:"Be Vietnam Pro",system-ui,sans-serif;
+  --jade:#0f5c4d;--butter:#f2c14e;--terra:#d6452b;
+}
+html,body{background:var(--ink)}
+.pg em,.ft em{font-style:normal!important}
+.pg h1,.pg h2,.ft h2{font-family:var(--serif)!important;font-weight:800!important;letter-spacing:-.03em!important}
+.pg h1 em,.pg h2 em{color:var(--terra)!important}
+.bar{background:rgba(251,246,236,.9)!important}
+.bar .logo{font-family:var(--serif);font-weight:800;letter-spacing:-.02em}
+.bar .logo em{color:var(--terra)}
+.pill,.cartbtn{border-radius:14px!important}
+.pill.red,.cartbtn{background:var(--jade)!important;color:#fbf6ec!important}
+.pill.red:hover{background:#13715f!important}
+.cartbtn b{color:var(--jade)!important}
+.pill.ghost{border:1.5px solid var(--jade)!important;color:var(--jade)}
+.demo-note{background:var(--jade)!important;color:rgba(251,246,236,.8)!important}
+.demo-note b{color:var(--butter)!important}
+
+.pg .hero{background:
+  radial-gradient(circle at 0 0,transparent 22px,rgba(15,92,77,.06) 23px 24px,transparent 25px) 0 0/48px 48px,
+  radial-gradient(circle at 24px 24px,rgba(214,69,43,.08) 5px,transparent 6px) 0 0/48px 48px,var(--ink)!important}
+.pg .hero .ey{color:var(--terra)!important;font-weight:600;letter-spacing:.14em}
+.pg .mode{border-radius:14px!important}
+.pg .mode button{border-radius:10px!important}
+.pg .mode button.on{background:var(--jade)!important;color:#fbf6ec!important}
+.pg .tabs a.on,.pg .tabs button.on{background:var(--jade)!important;color:#fbf6ec!important;border-radius:12px!important}
+.pg .search{border-radius:12px!important}
+.pg .cat h2{font-size:clamp(30px,3.4vw,44px)!important}
+.pg .item{border-radius:18px!important;background:#fff!important;border:1px solid var(--line)!important;transition:transform .25s,box-shadow .25s}
+.pg .item:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(14,47,40,.35)}
+.pg .item .no{color:var(--terra)!important;font-family:var(--serif);font-weight:700}
+.pg .item .tag{background:var(--butter)!important;color:var(--cream)!important}
+.pg .side,.pg .sum,.pg .card,.pg .box{border-radius:20px!important;background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 24px 50px -30px rgba(14,47,40,.4)}
+.pg .opt.on{border-color:var(--jade)!important;background:rgba(15,92,77,.08)!important;color:var(--cream)!important}
+.pg .seg button.on,.pg .times button.on,.pg .tips button.on,.pg .pay button.on{border-color:var(--jade)!important;background:rgba(15,92,77,.08)!important;color:var(--cream)!important}
+.pg input,.pg textarea{background:#fff!important;color:var(--cream)!important}
+
+.ft{background:var(--jade)!important;color:#fbf6ec!important;--muted:rgba(251,246,236,.75);--line:rgba(251,246,236,.18);--cream:#fbf6ec}
+.ft h4{color:var(--butter)!important}
+.ft .cta h2 em,.ft .brand .mark em{color:var(--butter)!important}
+.ft .brand .mark{font-family:var(--serif);font-weight:800}
+.ft .word{font-family:var(--serif)!important;font-weight:800!important;-webkit-text-stroke:1.5px rgba(251,246,236,.3)!important}
+.ft .word em{color:var(--butter)!important;-webkit-text-stroke:0!important}
+.ft .pill.red{background:var(--butter)!important;color:var(--cream)!important}
