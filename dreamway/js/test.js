@@ -122,7 +122,8 @@ function finish(timeout) {
 }
 async function saveResult(score) {
   const m = $('#saveMsg'); m.textContent = '';
-  if (DW.user && DW.saveTest) {
+  if (DW.user && DW.user.verified === false) m.innerHTML = '<a href="../login/?verify=1"><b>Имэйлээ баталгаажуулж</b></a> оноогоо хадгалаарай.';
+  else if (DW.user && DW.saveTest) {
     try { await DW.saveTest(DW.user.uid, { score, total: Q.length, mode }); m.innerHTML = 'Оноо таны хуудсанд хадгалагдлаа ✓ <a href="../account/">Миний хуудас →</a>'; }
     catch (e) { m.textContent = 'Оноо хадгалж чадсангүй: ' + DW.friendly(e); }
   } else m.innerHTML = '<a href="../login/?next=' + encodeURIComponent(location.pathname) + '"><b>Нэвтэрч</b></a> оноогоо хадгалж, ахицаа хянаарай.';

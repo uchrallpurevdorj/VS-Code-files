@@ -5,7 +5,15 @@ await DW.ready;
 const params = new URLSearchParams(location.search);
 const next = (() => { const n = params.get('next') || ''; return n.startsWith('/') && !n.startsWith('//') ? n : ''; })();
 const go = () => location.replace(next || DW.base() + (DW.isAdmin ? 'admin/' : 'account/'));
-if (DW.user) go();
+
+// ---- Имэйл баталгаажуулалт ----
+const hideMain = h => ['.tabs', '#google', '.or', '#form', '.in-only'].forEach(q => { const e = $(q); if (e) e.classList.toggle('hidden', h); });
+function showVerify() {
+  hideMain(true); $('#vbox').classList.remove('hidden'); $('#vmail').textContent = DW.user.email;
+  $('#ttl').textContent = 'Имэйлээ баталгаажуулна уу'; $('#sub').textContent = 'Бүртгэл бараг бэлэн боллоо. Нэг алхам үлдлээ.';
+}
+const done = () => { if (DW.user && DW.user.verified) go(); else showVerify(); };
+
 
 let tab = params.get('tab') === 'up' ? 'up' : 'in';
 const form = $('#form');
@@ -22,6 +30,8 @@ function setTab(t) {
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 setTab(tab);
+if (DW.user) done();
+else if (params.get('verified')) msg('Имэйл баталгаажлаа ✓ Одоо нэвтэрнэ үү.', true);
 if (next.includes('enroll')) $('#sub').textContent = 'Сургалтад бүртгүүлэхийн тулд эхлээд нэвтэрнэ үү.';
 
 function msg(t, ok) { const m = $('#msg'); m.textContent = t; m.classList.toggle('hidden', !t); m.classList.toggle('alert--ok', !!ok); }
@@ -44,7 +54,7 @@ form.addEventListener('submit', async e => {
     else await DW.signIn(email, pw);
     // signIn/signUp-ийн дараа onAuth DW.user-ийг шинэчилнэ
     await new Promise(r => { if (DW.user) r(); else document.addEventListener('dw:auth', r, { once: true }); });
-    go();
+    done();
   } catch (err) {
     msg(DW.friendly(err)); busy(false, label);
     if (err.code === 'auth/email-already-in-use') setTimeout(() => { setTab('in'); msg(DW.friendly(err)); }, 50);
@@ -53,7 +63,7 @@ form.addEventListener('submit', async e => {
 
 $('#google').onclick = async () => {
   msg('');
-  try { await DW.signInGoogle(); await new Promise(r => { if (DW.user) r(); else document.addEventListener('dw:auth', r, { once: true }); }); go(); }
+  try { await DW.signInGoogle(); await new Promise(r => { if (DW.user) r(); else document.addEventListener('dw:auth', r, { once: true }); }); done(); }
   catch (err) { msg(DW.friendly(err)); }
 };
 
@@ -68,3 +78,27 @@ if (DW.mode === 'demo') {
   const n = $('#demoNote'); n.style.display = 'block';
   n.innerHTML = '<b>Demo горим:</b> бүртгэл зөвхөн энэ хөтөч дээр хадгалагдана. Админ туршилт: <b>admin@demo.mn</b> / <b>admin123</b>';
 }
+
+$('#vdone').onclick = async () => {
+  const b = $('#vdone'); b.disabled = true; msg('');
+  try {
+    if (await DW.checkVerified()) { DW.user.verified = true; msg('Баталгаажлаа ✓', true); setTimeout(go, 500); return; }
+    msg('Одоохондоо баталгаажаагүй байна. Имэйл дэх холбоос дээр дарсны дараа дахин оролдоно уу.');
+  } catch (err) { msg(DW.friendly(err)); }
+  b.disabled = false;
+};
+let wait = 0;
+$('#vresend').onclick = async () => {
+  if (wait) return;
+  try { await DW.sendVerify(); msg('Холбоосыг дахин илгээлээ ✓', true); }
+  catch (err) { msg(DW.friendly(err)); return; }
+  wait = 60; const b = $('#vresend');
+  const t = setInterval(() => { wait--; b.textContent = wait ? `Дахин илгээх (${wait})` : 'Дахин илгээх'; if (!wait) clearInterval(t); }, 1000);
+};
+$('#vout').onclick = async () => { await DW.signOut(); location.reload(); };
+// Өөр цонхонд баталгаажуулаад буцаж ирэхэд автоматаар шалгана
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && DW.user && !DW.user.verified && !$('#vbox').classList.contains('hidden')) {
+    try { if (await DW.checkVerified()) { DW.user.verified = true; go(); } } catch {}
+  }
+});
