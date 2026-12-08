@@ -36,7 +36,7 @@ function openPay(en) {
   $('#paySec').classList.remove('hidden');
   stopPay = renderPay($('#payBox'), en, async () => {
     $('#payBox').innerHTML = '<div class="alert alert--ok" style="margin:0">Төлбөр орлоо! ' + DW.esc(en.id) + ' бүртгэл баталгаажлаа ✓</div>';
-    await loadEnrollments();
+    await loadEnrollments(); await safe(loadAccess);
   });
   $('#paySec').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -68,7 +68,14 @@ $('#pform').addEventListener('submit', async e => {
 });
 $('#out').onclick = async () => { await DW.signOut(); location.replace(DW.base()); };
 
+// «Миний хичээл» картад эрхийн төлөв
+async function loadAccess() {
+  const c = await DW.myAccess(user.uid), card = $('.pc--les');
+  card.classList.toggle('is-locked', !c.length && !DW.isAdmin);
+  $('#lesInfo').innerHTML = c.length || DW.isAdmin ? '<b style="display:inline;font-size:inherit;color:var(--success)">Нээлттэй ✓</b> · ' + c.map(k => DW.esc((DW.courses[k] || {}).name || k)).join(', ')
+    : '🔒 Сургалтын төлбөр төлөгдсөний дараа нээгдэнэ.';
+}
 const safe = (f, el) => f().catch(e => { console.error(e); if (el) $(el).innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
-await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests')]);
+await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests'), safe(loadAccess)]);
 const pay = new URLSearchParams(location.search).get('pay');
 if (pay) { const l = await DW.myEnrollments(user.uid); const en = l.find(x => x.id === pay && x.status !== 'paid'); en && openPay(en); }
