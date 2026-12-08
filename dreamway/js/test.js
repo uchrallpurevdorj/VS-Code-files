@@ -1,6 +1,7 @@
 // Онлайн тест: «Дасгал» (10 асуулт) ба «EPS жишиг» (20 уншлага + 20 сонсгол, 50 мин, 200 оноо).
 // Асуултыг админ самбараас нэмнэ (Firestore «questions»). Сан хоосон бол js/seed-questions.js ашиглана.
 const DW = window.DW;
+const SEC = DW.SECTIONS || { reading: 'Уншлага', listening: 'Сонсгол' };
 const $ = s => document.querySelector(s);
 const HANGUL = /[가-힣ㄱ-ㆎ]/;
 const MODES = {
@@ -10,7 +11,7 @@ const MODES = {
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 let BANK = [];
-try { await DW.ready; BANK = await DW.listQuestions(false); } catch (e) { console.warn('questions', e); }
+try { await DW.ready; if (DW.listQuestions) BANK = await DW.listQuestions(false); } catch (e) { console.warn('questions', e); }
 if (!BANK.length) BANK = (window.DW_QSEED || []).map((q, i) => ({ ...q, id: 'seed' + i }));
 const R = BANK.filter(q => q.section === 'reading'), L = BANK.filter(q => q.section === 'listening');
 
@@ -59,7 +60,7 @@ function stopAudio() { if (audio) { audio.pause(); audio = null; } if ('speechSy
 
 function render() {
   const q = Q[cur], isL = q.section === 'listening', limit = mode === 'eps' ? 2 : 99;
-  $('#qCount').textContent = `Асуулт ${cur + 1} / ${Q.length}${mode === 'eps' ? ' · ' + DW.SECTIONS[q.section] : ''}`;
+  $('#qCount').textContent = `Асуулт ${cur + 1} / ${Q.length}${mode === 'eps' ? ' · ' + SEC[q.section] : ''}`;
   $('#prog').style.width = `${(ans.filter(a => a !== null).length / Q.length) * 100}%`;
   const kr = HANGUL.test(q.o.join(''));
   const box = isL
@@ -67,7 +68,7 @@ function render() {
        <span>${plays[cur] >= limit ? 'Сонсох эрх дууссан' : plays[cur] ? 'Дахин сонсох' : 'Сонсох'}${mode === 'eps' ? ` <small>(${Math.max(0, limit - plays[cur])} удаа үлдсэн)</small>` : ''}</span></div>`
     : q.box ? `<div class="tq__box${q.box.length > 12 ? ' sm' : ''}">${DW.esc(q.box)}</div>` : '';
   $('#qBody').innerHTML = `
-    <span class="tq__type">${isL ? '🎧 ' : ''}${DW.esc(q.topic || DW.SECTIONS[q.section])}</span>
+    <span class="tq__type">${isL ? '🎧 ' : ''}${DW.esc(q.topic || SEC[q.section])}</span>
     <p class="tq__q">${DW.esc(q.prompt)}</p>${box}
     <div class="opts">${q.o.map((o, i) => `<button class="opt${ans[cur] === i ? ' sel' : ''}" data-i="${i}"><i>${i + 1}</i><span class="${kr ? 'kr' : ''}">${DW.esc(o)}</span></button>`).join('')}</div>`;
   document.querySelectorAll('#qBody .opt').forEach(b => b.onclick = () => { ans[cur] = +b.dataset.i; render(); if (cur < Q.length - 1) setTimeout(() => go(cur + 1), 260); });
@@ -121,7 +122,7 @@ function finish(timeout) {
 }
 async function saveResult(score) {
   const m = $('#saveMsg'); m.textContent = '';
-  if (DW.user) {
+  if (DW.user && DW.saveTest) {
     try { await DW.saveTest(DW.user.uid, { score, total: Q.length, mode }); m.innerHTML = 'Оноо таны хуудсанд хадгалагдлаа ✓ <a href="../account/">Миний хуудас →</a>'; }
     catch (e) { m.textContent = 'Оноо хадгалж чадсангүй: ' + DW.friendly(e); }
   } else m.innerHTML = '<a href="../login/?next=' + encodeURIComponent(location.pathname) + '"><b>Нэвтэрч</b></a> оноогоо хадгалж, ахицаа хянаарай.';
