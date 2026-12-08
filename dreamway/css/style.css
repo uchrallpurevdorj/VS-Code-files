@@ -596,3 +596,13 @@ img.ph-r { object-position: 72% 50%; }
   .row3 { grid-template-columns: 1fr; }
 }
 .pc--les.is-locked .pc__ic { background: var(--surface) !important; color: var(--ts) !important; }
+
+/* v15 Бүртгэлтэй данснууд */
+a.stat { text-decoration: none; color: inherit; transition: border-color .2s; }
+a.stat:hover { border-color: var(--primary); }
+.ucnt { font: 800 13px var(--font); background: var(--surface); color: var(--primary); padding: 3px 10px; border-radius: 99px; }
+.ubadge { display: inline-block; font: 800 12px var(--font); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.b-paid { background: #e5f6ec; color: #1b7a43; }
+.b-unpaid { background: #fdecec; color: var(--accent); }
+.b-none { background: #eef1f6; color: var(--ts); }
+.b-adm { background: #e7edf8; color: var(--primary); }

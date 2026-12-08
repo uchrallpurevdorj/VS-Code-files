@@ -14,15 +14,44 @@ async function load() {
   // Төлбөр төлөгдсөн бүртгэлээр видео хичээлийн эрхийг шинэчилнэ
   DW.syncAccess(EN).catch(e => console.warn('access', e));
   const paid = EN.filter(e => e.status === 'paid');
-  $('#stU').textContent = US.filter(u => !DW.isAdminEmail(u.email)).length;
+  $('#stU').textContent = US.length;
   $('#stE').textContent = EN.length;
   $('#stR').textContent = DW.money(paid.reduce((s, e) => s + (+e.price || 0), 0));
   $('#stP').textContent = EN.length - paid.length;
   draw();
-  const cnt = {}; EN.forEach(e => { cnt[e.uid] = (cnt[e.uid] || 0) + 1; });
-  $('#users').innerHTML = US.filter(u => !DW.isAdminEmail(u.email)).map(u => `<tr><td><b>${DW.esc(u.name || '—')}</b></td><td>${DW.esc(u.email)}</td><td>${u.phone ? `<a href="tel:${DW.esc(u.phone)}">${DW.esc(u.phone)}</a>` : '—'}</td><td>${DW.date(u.createdAt)}</td><td>${cnt[u.uid] || 0}</td></tr>`).join('')
-    || '<tr><td colspan="5" class="muted">Сурагч бүртгүүлээгүй байна</td></tr>';
+  drawUsers();
 }
+
+// Бүртгүүлсэн данс бүрийн сургалт, төлбөрийн төлөв
+function uRows() {
+  const by = {}; EN.forEach(e => (by[e.uid] = by[e.uid] || []).push(e));
+  return US.map(u => {
+    const en = by[u.uid] || [], paid = en.filter(e => e.status === 'paid').length;
+    const adm = DW.isAdminEmail(u.email);
+    return { ...u, en, paid, adm, st: adm ? 'admin' : !en.length ? 'none' : paid ? 'paid' : 'unpaid' };
+  });
+}
+function uFiltered() {
+  const q = $('#uq').value.trim().toLowerCase(), f = $('#uf').value;
+  return uRows().filter(u => (!f || u.st === f) && (!q || [u.name, u.email, u.phone].some(v => String(v || '').toLowerCase().includes(q))));
+}
+const UST = { admin: ['Админ', 'b-adm'], none: ['Бүртгэлгүй', 'b-none'], paid: ['Төлсөн', 'b-paid'], unpaid: ['Хүлээгдэж буй', 'b-unpaid'] };
+function drawUsers() {
+  const l = uFiltered();
+  $('#uCnt').textContent = l.length === US.length ? US.length : `${l.length} / ${US.length}`;
+  $('#users').innerHTML = l.map((u, i) => `<tr><td class="muted">${i + 1}</td><td><b>${DW.esc(u.name || '—')}</b></td><td>${DW.esc(u.email || '—')}</td>
+    <td>${u.phone ? `<a href="tel:${DW.esc(u.phone)}">${DW.esc(u.phone)}</a>` : '—'}</td><td>${DW.date(u.createdAt)}</td>
+    <td>${u.en.length ? DW.esc([...new Set(u.en.map(e => e.courseName))].join(', ')) : '—'}</td>
+    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span></td></tr>`).join('')
+    || `<tr><td colspan="7" class="muted">${US.length ? 'Хайлтад тохирох данс алга' : 'Одоогоор бүртгүүлсэн данс алга'}</td></tr>`;
+}
+['#uq', '#uf'].forEach(s => $(s).addEventListener('input', drawUsers));
+$('#ucsv').onclick = () => {
+  const head = ['Нэр', 'Имэйл', 'Утас', 'Бүртгүүлсэн', 'Сургалт', 'Төлбөр'];
+  const rows = uFiltered().map(u => [u.name, u.email, u.phone, DW.date(u.createdAt), [...new Set(u.en.map(e => e.courseName))].join(', '), UST[u.st][0]]);
+  const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'dreamway-dansnuud.csv'; a.click();
+};
 
 function filtered() {
   const q = $('#q').value.trim().toLowerCase(), st = $('#fStatus').value, c = $('#fCourse').value;
