@@ -11,6 +11,8 @@ let EN = [], US = [];
 
 async function load() {
   [EN, US] = await Promise.all([DW.allEnrollments(), DW.allUsers()]);
+  // Төлбөр төлөгдсөн бүртгэлээр видео хичээлийн эрхийг шинэчилнэ
+  DW.syncAccess(EN).catch(e => console.warn('access', e));
   const paid = EN.filter(e => e.status === 'paid');
   $('#stU').textContent = US.filter(u => !DW.isAdminEmail(u.email)).length;
   $('#stE').textContent = EN.length;
@@ -53,6 +55,56 @@ $('#csv').onclick = () => {
   const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'dreamway-burtgel.csv'; a.click();
 };
+
+// ---- Видео хичээл ----
+Object.entries(DW.courses).forEach(([k, c]) => $('#lcourse').insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
+let LS = [];
+const lPrev = () => { const id = DW.ytId($('#lurl').value); $('#lprev').classList.toggle('hidden', !id); if (id) $('#lprev img').src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; return id; };
+$('#lurl').addEventListener('input', () => { $('#f-lurl').classList.remove('err'); lPrev(); });
+const lReset = () => { $('#lform').reset(); $('#lid').value = ''; $('#lpub').checked = true; $('#lsave').textContent = 'Хичээл нэмэх'; $('#lcancel').classList.add('hidden'); ['#f-lurl', '#f-ltitle', '#f-lpdf'].forEach(x => $(x).classList.remove('err')); lPrev(); };
+const cName = c => c === 'all' ? 'Бүх сургалт' : (DW.courses[c] ? DW.courses[c].name : c);
+async function loadLs() {
+  LS = DW.sortLessons(await DW.listLessons(true));
+  $('#lchaps').innerHTML = [...new Set(LS.map(l => l.chapter).filter(Boolean))].map(c => `<option value="${DW.esc(c)}">`).join('');
+  $('#llist').innerHTML = LS.map(l => `<div class="pli lpli"><img src="https://i.ytimg.com/vi/${DW.esc(l.videoId)}/default.jpg" alt="">
+    <b title="${DW.esc(l.title)}">${DW.esc(l.title)} <small class="muted">· ${DW.esc(l.chapter || '—')} · ${DW.esc(cName(l.course))}</small></b>
+    ${l.published ? '' : '<small class="muted">Ноорог</small>'}<button class="sbtn" data-ledit="${DW.esc(l.id)}">Засах</button><button class="sbtn" data-ldel="${DW.esc(l.id)}">Устгах</button></div>`).join('')
+    || '<p class="muted">Хичээл алга. Дээрх формоор эхний хичээлээ нэмнэ үү.</p>';
+}
+$('#llist').onclick = async e => {
+  const ed = e.target.closest('[data-ledit]'), del = e.target.closest('[data-ldel]');
+  if (ed) {
+    const l = LS.find(x => x.id === ed.dataset.ledit); if (!l) return;
+    $('#lid').value = l.id; $('#lurl').value = 'https://youtu.be/' + l.videoId; $('#ltitle').value = l.title || ''; $('#lcourse').value = l.course || 'all';
+    $('#lchap').value = l.chapter || ''; $('#lorder').value = l.order ?? ''; $('#lbody').value = l.body || ''; $('#lpdf').value = l.pdfUrl || ''; $('#lpub').checked = !!l.published;
+    lPrev(); $('#lsave').textContent = 'Хадгалах'; $('#lcancel').classList.remove('hidden'); $('#lform').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (del) {
+    const l = LS.find(x => x.id === del.dataset.ldel);
+    if (!l || !confirm(`«${l.title}» хичээлийг устгах уу?`)) return;
+    del.disabled = true;
+    try { await DW.deleteLesson(l.id); await loadLs(); } catch (err) { alert(DW.friendly(err)); del.disabled = false; }
+  }
+};
+$('#lcancel').onclick = lReset;
+$('#lform').onsubmit = async e => {
+  e.preventDefault();
+  const videoId = lPrev(), title = $('#ltitle').value.trim(), pdfUrl = $('#lpdf').value.trim();
+  const bad = { '#f-lurl': !videoId, '#f-ltitle': !title, '#f-lpdf': !!pdfUrl && !/^https:\/\//.test(pdfUrl) };
+  Object.entries(bad).forEach(([k, v]) => $(k).classList.toggle('err', v));
+  if (Object.values(bad).some(Boolean)) return;
+  const btn = $('#lsave'); btn.disabled = true;
+  try {
+    const o = $('#lorder').value;
+    const data = { course: $('#lcourse').value, chapter: $('#lchap').value.trim(), order: o === '' ? LS.length + 1 : +o, title, videoId, body: $('#lbody').value.trim(), pdfUrl, published: $('#lpub').checked, author: user.email };
+    if ($('#lid').value) data.id = $('#lid').value;
+    await DW.saveLesson(data);
+    $('#lmsg').innerHTML = '<div class="alert alert--ok">Хадгаллаа ✓</div>'; setTimeout(() => $('#lmsg').innerHTML = '', 2500);
+    const keep = { c: data.course, ch: data.chapter }; lReset(); $('#lcourse').value = keep.c; $('#lchap').value = keep.ch; await loadLs();
+  } catch (err) { $('#lmsg').innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; }
+  btn.disabled = false;
+};
+loadLs().catch(e => { $('#llist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
 // ---- Материал ----
 Object.entries(DW.CATS).forEach(([k, v]) => $('#pcat').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));

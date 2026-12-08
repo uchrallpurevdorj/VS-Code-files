@@ -24,6 +24,13 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
         && okStr(request.resource.data.name, 80) && okStr(request.resource.data.phone, 8);
 
+      // Видео хичээлийн явц: үзсэн хичээл бүрт нэг баримт
+      match /progress/{lid} {
+        allow read: if me(uid) || isAdmin();
+        allow create: if me(uid) && verified() && request.resource.data.keys().hasOnly(['at']);
+        allow delete: if me(uid);
+      }
+
       match /tests/{tid} {
         allow read: if me(uid) || isAdmin();
         allow create: if me(uid) && verified()
@@ -69,6 +76,30 @@ service cloud.firestore {
         && request.resource.data.options is list && request.resource.data.options.size() == 4
         && request.resource.data.answer is int && request.resource.data.answer >= 0 && request.resource.data.answer <= 3
         && okStr(request.resource.data.prompt, 200) && okStr(request.resource.data.box, 600);
+      allow delete: if isAdmin();
+    }
+
+    // Сурагчийн эрх: төлбөр төлөгдсөн сургалтууд (админ самбар шинэчилнэ)
+    match /access/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['courses', 'updatedAt'])
+        && request.resource.data.courses is list;
+      allow delete: if isAdmin();
+    }
+    function myCourses() { return get(/databases/$(database)/documents/access/$(request.auth.uid)).data.courses; }
+
+    // Видео хичээл: зөвхөн тухайн сургалтын төлбөрийг төлсөн, имэйлээ баталгаажуулсан сурагч үзнэ
+    match /lessons/{id} {
+      allow read: if isAdmin() || (verified() && resource.data.published == true
+        && exists(/databases/$(database)/documents/access/$(request.auth.uid))
+        && (resource.data.course in myCourses() || (resource.data.course == 'all' && myCourses().size() > 0)));
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['course', 'chapter', 'order', 'title', 'videoId', 'body', 'pdfUrl', 'published', 'author', 'createdAt', 'updatedAt'])
+        && request.resource.data.course in ['all', 'basic', 'intensive', 'online']
+        && okStr(request.resource.data.title, 140) && okStr(request.resource.data.chapter, 80)
+        && okStr(request.resource.data.videoId, 20) && okStr(request.resource.data.body, 20000)
+        && request.resource.data.published is bool;
       allow delete: if isAdmin();
     }
   }

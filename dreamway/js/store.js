@@ -77,6 +77,14 @@ function demoBackend() {
     async getPost(id) { const ps = ls.get('posts', null) || seedDemo(); return ps[id] || null; },
     async savePost(p) { const ps = ls.get('posts', null) || seedDemo(); const id = p.id || 'p' + Date.now().toString(36); ps[id] = { ...ps[id], ...p, id, createdAt: (ps[id] && ps[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('posts', ps); return id; },
     async deletePost(id) { const ps = ls.get('posts', null) || seedDemo(); delete ps[id]; ls.set('posts', ps); },
+    // Видео хичээл: төлбөр төлөгдсөн бүртгэлээс эрх тооцно
+    async myAccess(uid) { return [...new Set(Object.values(ls.get('enroll', {})).filter(e => e.uid === uid && e.status === 'paid').map(e => e.course))]; },
+    async syncAccess() {},
+    async listLessons(all, courses = []) { return Object.values(ls.get('lessons', {})).filter(l => all || (l.published && (courses.includes(l.course) || (l.course === 'all' && courses.length)))); },
+    async saveLesson(p) { const ls_ = ls.get('lessons', {}); const id = p.id || 'l' + Date.now().toString(36); ls_[id] = { ...ls_[id], ...p, id, createdAt: (ls_[id] && ls_[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('lessons', ls_); return id; },
+    async deleteLesson(id) { const l = ls.get('lessons', {}); delete l[id]; ls.set('lessons', l); },
+    async myProgress(uid) { return ls.get('prog_' + uid, []); },
+    async setProgress(uid, id, done) { const p = new Set(ls.get('prog_' + uid, [])); done ? p.add(id) : p.delete(id); ls.set('prog_' + uid, [...p]); },
     async listQuestions(all) { const qs = ls.get('questions', null) || seedQ(); return Object.values(qs).filter(q => all || q.published).sort((a, b) => a.createdAt - b.createdAt); },
     async saveQuestion(q) { const qs = ls.get('questions', null) || seedQ(); const id = q.id || 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); qs[id] = { ...qs[id], ...q, id, createdAt: (qs[id] && qs[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('questions', qs); return id; },
     async deleteQuestion(id) { const qs = ls.get('questions', null) || seedQ(); delete qs[id]; ls.set('questions', qs); },
@@ -154,6 +162,34 @@ async function firebaseBackend(cfg) {
       data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'posts'), data); return r.id;
     },
     async deletePost(id) { await F.deleteDoc(F.doc(db, 'posts', id)); },
+    async myAccess(uid) { const s = await F.getDoc(F.doc(db, 'access', uid)); return s.exists() ? s.data().courses || [] : []; },
+    // Админ: төлбөр төлөгдсөн бүртгэлээс access/{uid}.courses-ийг шинэчилнэ
+    async syncAccess(enrollments) {
+      const want = {};
+      enrollments.filter(e => e.status === 'paid' && e.uid).forEach(e => { (want[e.uid] = want[e.uid] || new Set()).add(e.course); });
+      const have = {}; (await F.getDocs(F.collection(db, 'access'))).docs.forEach(d => { have[d.id] = (d.data().courses || []).slice().sort().join(','); });
+      const uids = new Set([...Object.keys(want), ...Object.keys(have)]);
+      for (const uid of uids) {
+        const c = [...(want[uid] || [])].sort();
+        if (c.join(',') !== (have[uid] ?? null)) await F.setDoc(F.doc(db, 'access', uid), { courses: c, updatedAt: F.serverTimestamp() });
+      }
+    },
+    async listLessons(all, courses = []) {
+      const col = F.collection(db, 'lessons');
+      const map = d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt), updatedAt: ms(d.data().updatedAt) });
+      if (all) return (await F.getDocs(col)).docs.map(map);
+      if (!courses.length) return [];
+      const res = await Promise.all([...courses, 'all'].map(c => F.getDocs(F.query(col, F.where('course', '==', c), F.where('published', '==', true)))));
+      return res.flatMap(q => q.docs.map(map));
+    },
+    async saveLesson(p) {
+      const { id, ...data } = p; data.updatedAt = F.serverTimestamp();
+      if (id) { await F.updateDoc(F.doc(db, 'lessons', id), data); return id; }
+      data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'lessons'), data); return r.id;
+    },
+    async deleteLesson(id) { await F.deleteDoc(F.doc(db, 'lessons', id)); },
+    async myProgress(uid) { return (await F.getDocs(F.collection(db, 'users', uid, 'progress'))).docs.map(d => d.id); },
+    async setProgress(uid, id, done) { const r = F.doc(db, 'users', uid, 'progress', id); done ? await F.setDoc(r, { at: F.serverTimestamp() }) : await F.deleteDoc(r); },
     async listQuestions(all) {
       const col = F.collection(db, 'questions');
       const q = await F.getDocs(all ? col : F.query(col, F.where('published', '==', true)));
@@ -169,7 +205,10 @@ async function firebaseBackend(cfg) {
 }
 
 // ---------------- Public API ----------------
-const DW = { courses: COURSES, isAdminEmail, friendly, user: undefined, mode: 'demo' };
+// YouTube холбоосоос видеоны ID-г гаргана (watch, youtu.be, shorts, embed, live)
+const ytId = u => { const m = String(u || '').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/) || String(u || '').trim().match(/^([\w-]{11})$/); return m ? m[1] : ''; };
+const sortLessons = l => l.slice().sort((a, b) => (+a.order || 0) - (+b.order || 0) || a.createdAt - b.createdAt);
+const DW = { courses: COURSES, ytId, sortLessons, isAdminEmail, friendly, user: undefined, mode: 'demo' };
 let backend;
 DW.ready = (async () => {
   try { backend = C.FIREBASE ? await firebaseBackend(C.FIREBASE) : demoBackend(); }
