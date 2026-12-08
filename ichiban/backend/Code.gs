@@ -36,12 +36,18 @@ const CONFIG = {
 const HEADERS = ['Код', 'Огноо (илгээсэн)', 'Төлөв', 'Нэр', 'Утас', 'Gmail', 'Сет', 'Хүний тоо', 'Нийт', 'Урьдчилгаа',
   'Арга хэмжээний огноо', 'Цаг', 'Байршил', 'Төрөл', 'Ширээ сандал', 'Нэмэлт хүсэлт'];
 
+// Давхар захиалгаас сэргийлэх: нэг өдөр хоёр захиалгын эхлэх цагийн хооронд дор хаяж GAP_HOURS цаг.
+// Төлөгдөөгүй захиалга кодоо авснаас хойш HOLD_MIN минут цагаа түр барина.
+// Захиалгыг цуцалбал Sheet дээр "Төлөв"-ийг "Цуцалсан" болгоход тэр цаг дахин нээгдэнэ.
+const BOOKING = { GAP_HOURS: 4, HOLD_MIN: 30 };
+
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.action === 'create') return json(createOrder(d));
     if (d.action === 'paid') return json(markPaid(d.code));
     if (d.action === 'check') return json(checkPaid(d.code));
+    if (d.action === 'busy') return json({ ok: true, gap: BOOKING.GAP_HOURS, busy: upcomingBusy() });
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
@@ -63,6 +69,7 @@ function createOrder(d) {
   for (const k of req) if (!d[k]) throw new Error('missing ' + k);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) throw new Error('bad email');
   if (+d.people < 15) throw new Error('min 15');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date) || mins(d.time) === null) throw new Error('bad date/time');
   // Дүнг сервер талд дахин тооцно (сайтаас ирсэн дүнд итгэхгүй)
   const PRICES = { 'SET 1': 39000, 'SET 2': 59000, 'SET 3': 79000 };
   if (!PRICES[d.set]) throw new Error('bad set');
@@ -74,9 +81,13 @@ function createOrder(d) {
   lock.waitLock(10000);
   try {
     const sh = sheet();
+    // Тэр өдөр ойрхон цагт өөр захиалга байвал авахгүй (lock дотор — хоёр хүн зэрэг илгээсэн ч давхардахгүй)
+    let clash = [];
+    try { clash = conflicts(activeBookings(sh), d.date, d.time); } catch (e) { console.error('CLASH', e); }
+    if (clash.length) return { ok: false, error: 'busy', gap: BOOKING.GAP_HOURS, busy: clash };
     const code = uniqueCode(sh);
     sh.appendRow([code, new Date(), CONFIG.QPAY.ENABLED ? 'Төлөгдөөгүй' : 'Төлбөр хүлээгдэж байна', d.name, "'" + d.phone, d.email, d.set, +d.people,
-      +d.total, +d.deposit, d.date, d.time, d.location, d.type, d.tables || '', d.note || '']);
+      +d.total, +d.deposit, "'" + d.date, "'" + d.time, d.location, d.type, d.tables || '', d.note || '']);
     const memo = code + ' ' + d.name + ' ' + d.phone;
 
     // QPay асаалттай бол имэйл ЗӨВХӨН төлбөр орсны дараа очно (checkPaid).
@@ -224,11 +235,14 @@ function checkPaid(code) {
       SpreadsheetApp.flush();
     } finally { lock.releaseLock(); }
     const o = rowToOrder(row);
+    // Ховор тохиолдол: хугацаа (HOLD_MIN) өнгөрсний дараа төлсөн, хооронд нь өөр хүн тэр цагийг авсан бол эзэмшигчид анхааруулна
+    let clash = false;
+    try { clash = conflicts(activeBookings(sh), o.date, o.time).length > 1; } catch (e) { console.error('CLASH', e); }
     try {
       MailApp.sendEmail({ to: o.email, subject: 'Ichiban Catering — захиалга баталгаажлаа ' + code,
         htmlBody: paidMail(o, code), name: 'Ichiban Catering', replyTo: CONFIG.OWNER_EMAIL });
     } catch (e) { console.error(e); }
-    sendOwnerMail(o, code, code + ' ' + o.name + ' ' + o.phone, '✅ ТӨЛӨГДСӨН захиалга ');
+    sendOwnerMail(o, code, code + ' ' + o.name + ' ' + o.phone, (clash ? '⚠️ ЦАГ ДАВХАРДСАН — шалгаарай · ' : '') + '✅ ТӨЛӨГДСӨН захиалга ');
     sms(String(row[4]), 'Ichiban Catering: ' + code + ' захиалгын урьдчилгаа ' + money(row[9]) + ' төлөгдлөө. ' +
       fmtDate(row[10]) + ' ' + fmtTime(row[11]) + ', ' + row[7] + ' хүн. Бид тантай удахгүй холбогдоно. ' + CONFIG.PHONE);
   }
@@ -256,6 +270,50 @@ function sms(phone, text) {
 function testSms() {
   const ok = sms(CONFIG.PHONE, 'Ichiban Catering: SMS туршилт амжилттай ✓');
   console.log(ok ? 'SMS илгээгдлээ' : 'SMS илгээгдсэнгүй — CONFIG.SMS шалга');
+}
+
+// ---------- Захиалгын цаг (давхардал) ----------
+function mins(t) {
+  const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+  return m ? +m[1] * 60 + +m[2] : null;
+}
+function normDate(v) {
+  if (v instanceof Date) return fmtDate(v);
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);   // m/d/yyyy
+  if (m) return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+  return s;
+}
+function isActive(status, created, now) {
+  const s = String(status || '');
+  if (/Цуцал|Буцаа|cancel/i.test(s)) return false;
+  if (s.indexOf('Төлөгдсөн') === 0 || /Баталгаажсан|Төлсөн гэж/.test(s)) return true;
+  return created instanceof Date && now - created.getTime() < BOOKING.HOLD_MIN * 60000;
+}
+// Идэвхтэй захиалгуудын огноо, цаг (нэр, утас зэрэг хувийн мэдээлэлгүй)
+function activeBookings(sh) {
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  const raw = sh.getRange(2, 1, n, 3).getValues();
+  const shown = sh.getRange(2, 11, n, 2).getDisplayValues();
+  const now = Date.now(), out = [];
+  raw.forEach((r, i) => {
+    if (!r[0] || !isActive(r[2], r[1], now)) return;
+    const date = normDate(shown[i][0]), t = mins(shown[i][1]);
+    if (t !== null) out.push({ date: date, time: ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + t % 60).slice(-2) });
+  });
+  return out;
+}
+function conflicts(list, date, time) {
+  const t = mins(time);
+  return list.filter(b => b.date === date && Math.abs(mins(b.time) - t) < BOOKING.GAP_HOURS * 60);
+}
+function upcomingBusy() {
+  const today = Utilities.formatDate(new Date(), 'Asia/Ulaanbaatar', 'yyyy-MM-dd');
+  return activeBookings(sheet()).filter(b => b.date >= today)
+    .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
 }
 
 function fmtDate(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Ulaanbaatar', 'yyyy-MM-dd') : String(v); }
