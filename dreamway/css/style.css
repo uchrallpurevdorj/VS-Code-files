@@ -148,7 +148,8 @@ h3 { font-weight: 800; font-size: 22px; }
 
 /* test teaser */
 .quiz { background: var(--primary); color: #fff; border-radius: var(--r-xl); padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; position: relative; overflow: hidden; }
-.quiz::before { content: ''; position: absolute; width: 520px; height: 520px; left: -160px; bottom: -280px; border-radius: 50%; border: 70px solid rgba(255, 255, 255, .05); }
+.quiz::before { content: ''; position: absolute; width: 520px; height: 520px; left: -160px; bottom: -280px; border-radius: 50%; border: 70px solid rgba(255, 255, 255, .05); pointer-events: none; }
+.quiz > * { position: relative; z-index: 1; }
 .quiz .eyebrow { color: #FF9C9E; }
 .quiz h2 { color: #fff; }
 .quiz .lead { color: rgba(255, 255, 255, .78); margin: 18px 0 28px; }
