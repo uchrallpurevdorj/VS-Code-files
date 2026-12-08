@@ -67,7 +67,20 @@
       return `<div><span class="tick" style="background:${ok ? 'var(--success)' : 'var(--accent)'}">${ok ? '✓' : '✕'}</span><span><b class="kr">${q.mn ? q.box : q.box}</b> — зөв хариулт: <b class="${q.kr ? 'kr' : ''}">${q.o[q.a]}</b>${!ok && ans[i] !== null ? `<br><span class="muted">Таны хариулт: ${q.o[ans[i]]}</span>` : ''}${ans[i] === null ? '<br><span class="muted">Хариулаагүй</span>' : ''}</span></div>`; }).join('');
     [...grid.children].forEach((b, i) => { b.className = ans[i] === Q[i].a ? 'r-ok' : 'r-no'; });
     $('#finish').classList.add('hidden');
+    saveResult(score);
     scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  async function saveResult(score) {
+    const m = $('#saveMsg'); if (!m) return;
+    m.textContent = '';
+    if (!window.DW) return;
+    await DW.ready;
+    if (DW.user) {
+      try { await DW.saveTest(DW.user.uid, { score, total: Q.length }); m.innerHTML = 'Оноо таны хуудсанд хадгалагдлаа ✓ <a href="../account/">Миний хуудас →</a>'; }
+      catch (e) { m.textContent = 'Оноо хадгалж чадсангүй: ' + DW.friendly(e); }
+    } else {
+      m.innerHTML = '<a href="../login/?next=' + encodeURIComponent(location.pathname) + '"><b>Нэвтэрч</b></a> оноогоо хадгалж, ахицаа хянаарай.';
+    }
   }
   function confirmFinish(n) {
     const btn = $('#finish');

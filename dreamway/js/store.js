@@ -1,0 +1,171 @@
+// Мөрөөдлийн жим — account + өгөгдлийн давхарга.
+// FIREBASE тохиргоотой бол Firebase Auth + Firestore, үгүй бол DEMO (localStorage).
+// Бүх хуудас window.DW-ээр л ажиллана: backend солигдоход хуудсын код өөрчлөгдөхгүй.
+const C = window.DREAMWAY || {};
+const COURSES = C.COURSES || {};
+const ADMINS = (C.ADMINS || []).map(e => e.toLowerCase());
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => 'DW' + Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+const isAdminEmail = e => !!e && ADMINS.includes(String(e).toLowerCase());
+
+const ERR = {
+  'auth/email-already-in-use': 'Энэ имэйлээр бүртгэл аль хэдийн үүссэн байна. Нэвтэрнэ үү.',
+  'auth/invalid-email': 'Имэйл хаяг буруу байна.',
+  'auth/weak-password': 'Нууц үг хамгийн багадаа 6 тэмдэгт байна.',
+  'auth/invalid-credential': 'Имэйл эсвэл нууц үг буруу байна.',
+  'auth/wrong-password': 'Имэйл эсвэл нууц үг буруу байна.',
+  'auth/user-not-found': 'Имэйл эсвэл нууц үг буруу байна.',
+  'auth/too-many-requests': 'Олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.',
+  'auth/popup-closed-by-user': 'Google цонх хаагдлаа.',
+  'auth/network-request-failed': 'Интернэт холболтоо шалгана уу.',
+  'demo/google': 'Google-ээр нэвтрэх нь Firebase холбогдсоны дараа ажиллана.',
+};
+const friendly = e => ERR[e && e.code] || (e && e.message) || 'Алдаа гарлаа. Дахин оролдоно уу.';
+
+// ---------------- DEMO backend (localStorage) ----------------
+function demoBackend() {
+  const ls = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem('dw_' + k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('dw_' + k, JSON.stringify(v)); } catch {} },
+  };
+  const fail = code => { const e = new Error(code); e.code = code; throw e; };
+  const sha = async s => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dw|' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  let listeners = [];
+  const current = () => { const uid = ls.get('session', null); const u = uid && ls.get('users', {})[uid]; return u ? { uid, email: u.email, name: u.name } : null; };
+  const emit = () => listeners.forEach(f => f(current()));
+
+  // demo админ (зөвхөн demo горимд)
+  (async () => { const us = ls.get('users', {}); if (!Object.values(us).some(u => u.email === 'admin@demo.mn')) { us.admin = { email: 'admin@demo.mn', pw: await sha('admin123'), name: 'Админ', phone: '', createdAt: Date.now() }; ls.set('users', us); } })();
+
+  return {
+    mode: 'demo',
+    onAuth(f) { listeners.push(f); setTimeout(() => f(current()), 0); },
+    async signUp({ email, password, name, phone }) {
+      email = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fail('auth/invalid-email');
+      if (password.length < 6) fail('auth/weak-password');
+      const us = ls.get('users', {});
+      if (Object.values(us).some(u => u.email === email)) fail('auth/email-already-in-use');
+      const uid = 'u' + Date.now().toString(36);
+      us[uid] = { email, pw: await sha(password), name, phone, createdAt: Date.now() };
+      ls.set('users', us); ls.set('session', uid); emit();
+    },
+    async signIn(email, password) {
+      email = email.trim().toLowerCase();
+      const us = ls.get('users', {}); const h = await sha(password);
+      const uid = Object.keys(us).find(k => us[k].email === email && us[k].pw === h);
+      if (!uid) fail('auth/invalid-credential');
+      ls.set('session', uid); emit();
+    },
+    async signInGoogle() { fail('demo/google'); },
+    async resetPassword() { return true; },
+    async signOut() { ls.set('session', null); emit(); },
+    async getProfile(uid) { const u = ls.get('users', {})[uid]; return u ? { uid, email: u.email, name: u.name, phone: u.phone, createdAt: u.createdAt } : null; },
+    async saveProfile(uid, p) { const us = ls.get('users', {}); Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); },
+    async createEnrollment(e) { const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { ...e, id, status: 'unpaid', createdAt: Date.now() }; ls.set('enroll', all); return all[id]; },
+    async myEnrollments(uid) { return Object.values(ls.get('enroll', {})).filter(e => e.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
+    async getEnrollment(id) { return ls.get('enroll', {})[id] || null; },
+    async saveTest(uid, r) { const t = ls.get('tests', []); t.push({ uid, ...r, createdAt: Date.now() }); ls.set('tests', t); },
+    async myTests(uid) { return ls.get('tests', []).filter(t => t.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
+    async allEnrollments() { return Object.values(ls.get('enroll', {})).sort((a, b) => b.createdAt - a.createdAt); },
+    async allUsers() { const us = ls.get('users', {}); return Object.keys(us).map(uid => ({ uid, email: us[uid].email, name: us[uid].name, phone: us[uid].phone, createdAt: us[uid].createdAt })).sort((a, b) => b.createdAt - a.createdAt); },
+    async setPaid(id, paid) { const all = ls.get('enroll', {}); if (!all[id]) return; all[id].status = paid ? 'paid' : 'unpaid'; all[id].paidAt = paid ? Date.now() : null; all[id].paidBy = paid ? 'admin' : null; ls.set('enroll', all); },
+    async idToken() { return null; },
+  };
+}
+
+// ---------------- Firebase backend ----------------
+async function firebaseBackend(cfg) {
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
+  const app = initializeApp(cfg);
+  const auth = A.getAuth(app); const db = F.getFirestore(app);
+  const ms = v => (v && v.toMillis ? v.toMillis() : v || 0);
+  const norm = d => { const x = d.data(); return { ...x, id: d.id, createdAt: ms(x.createdAt), paidAt: ms(x.paidAt) }; };
+  const ensureProfile = async (u, extra = {}) => {
+    const ref = F.doc(db, 'users', u.uid); const s = await F.getDoc(ref);
+    if (!s.exists()) await F.setDoc(ref, { email: u.email, name: extra.name || u.displayName || '', phone: extra.phone || '', createdAt: F.serverTimestamp() });
+  };
+  return {
+    mode: 'firebase',
+    onAuth(f) { A.onAuthStateChanged(auth, u => f(u ? { uid: u.uid, email: u.email, name: u.displayName } : null)); },
+    async signUp({ email, password, name, phone }) {
+      const r = await A.createUserWithEmailAndPassword(auth, email.trim(), password);
+      await A.updateProfile(r.user, { displayName: name });
+      await ensureProfile(r.user, { name, phone });
+    },
+    async signIn(email, password) { await A.signInWithEmailAndPassword(auth, email.trim(), password); },
+    async signInGoogle() { const r = await A.signInWithPopup(auth, new A.GoogleAuthProvider()); await ensureProfile(r.user); },
+    async resetPassword(email) { await A.sendPasswordResetEmail(auth, email.trim()); return true; },
+    async signOut() { await A.signOut(auth); },
+    async getProfile(uid) { const s = await F.getDoc(F.doc(db, 'users', uid)); return s.exists() ? { uid, ...s.data(), createdAt: ms(s.data().createdAt) } : null; },
+    async saveProfile(uid, p) { await F.updateDoc(F.doc(db, 'users', uid), { name: p.name, phone: p.phone }); },
+    async createEnrollment(e) {
+      for (let i = 0; i < 5; i++) {
+        const id = newCode();
+        try {
+          // rules: хэрэглэгч зөвхөн ШИНЭ баримт үүсгэнэ (update хориотой) → код давхцвал
+          // setDoc нь update болж татгалзагдана → өөр код
+          await F.setDoc(F.doc(db, 'enrollments', id), { ...e, status: 'unpaid', createdAt: F.serverTimestamp() });
+          return { ...e, id, status: 'unpaid', createdAt: Date.now() };
+        } catch (err) { if (err.code !== 'permission-denied' || i === 4) throw err; }
+      }
+      throw new Error('Код үүсгэж чадсангүй. Дахин оролдоно уу.');
+    },
+    async myEnrollments(uid) { const q = await F.getDocs(F.query(F.collection(db, 'enrollments'), F.where('uid', '==', uid))); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
+    async getEnrollment(id) { const s = await F.getDoc(F.doc(db, 'enrollments', id)); return s.exists() ? norm(s) : null; },
+    async saveTest(uid, r) { await F.addDoc(F.collection(db, 'users', uid, 'tests'), { ...r, createdAt: F.serverTimestamp() }); },
+    async myTests(uid) { const q = await F.getDocs(F.collection(db, 'users', uid, 'tests')); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
+    async allEnrollments() { const q = await F.getDocs(F.collection(db, 'enrollments')); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
+    async allUsers() { const q = await F.getDocs(F.collection(db, 'users')); return q.docs.map(d => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt); },
+    async setPaid(id, paid) { await F.updateDoc(F.doc(db, 'enrollments', id), { status: paid ? 'paid' : 'unpaid', paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null }); },
+    async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
+  };
+}
+
+// ---------------- Public API ----------------
+const DW = { courses: COURSES, isAdminEmail, friendly, user: undefined, mode: 'demo' };
+let backend;
+DW.ready = (async () => {
+  try { backend = C.FIREBASE ? await firebaseBackend(C.FIREBASE) : demoBackend(); }
+  catch (e) { console.error('Firebase load failed, using demo', e); backend = demoBackend(); }
+  DW.mode = backend.mode;
+  Object.keys(backend).forEach(k => { if (typeof backend[k] === 'function' && k !== 'onAuth') DW[k] = (...a) => backend[k](...a); });
+  await new Promise(res => { let first = true; backend.onAuth(u => { DW.user = u; DW.isAdmin = !!u && isAdminEmail(u.email); paintNav(); document.dispatchEvent(new CustomEvent('dw:auth', { detail: u })); if (first) { first = false; res(); } }); });
+  return DW;
+})();
+
+// Нэвтрээгүй бол login руу (буцаж ирэх хаягтай)
+DW.requireUser = async () => {
+  await DW.ready;
+  if (!DW.user) { location.replace(base() + 'login/?next=' + encodeURIComponent(location.pathname + location.search)); return new Promise(() => {}); }
+  return DW.user;
+};
+
+// ---------------- QPay (Apps Script) ----------------
+DW.payEnabled = !!C.API_URL;
+DW.api = async body => {
+  const r = await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, idToken: await DW.idToken() }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'API error'); return j;
+};
+
+// ---------------- helpers ----------------
+function base() { const m = location.pathname.match(/^(.*?\/dreamway\/)/); return m ? m[1] : '/dreamway/'; }
+DW.base = base;
+DW.money = n => '₮' + Math.round(+n || 0).toLocaleString('en-US');
+DW.date = t => { if (!t) return '—'; const d = new Date(t); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
+DW.esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+DW.initials = u => (u && (u.name || u.email || '?')).trim().charAt(0).toUpperCase();
+
+// Nav: [data-auth] холбоосыг нэвтэрсэн эсэхээр солино
+function paintNav() {
+  document.querySelectorAll('[data-auth]').forEach(a => {
+    const u = DW.user;
+    if (u) { a.href = base() + (DW.isAdmin && a.dataset.auth === 'menu' ? 'admin/' : 'account/'); a.innerHTML = a.dataset.auth === 'menu' ? (DW.isAdmin ? 'Админ' : 'Миний хуудас') : `<span class="av">${DW.esc(DW.initials(u))}</span><span>${DW.isAdmin ? 'Админ' : 'Миний хуудас'}</span>`; a.classList.add('is-in'); }
+    else { a.href = base() + 'login/'; a.innerHTML = a.dataset.auth === 'menu' ? 'Нэвтрэх' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Нэвтрэх</span>'; a.classList.remove('is-in'); }
+  });
+}
+
+window.DW = DW;
+export default DW;

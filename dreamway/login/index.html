@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="mn" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нэвтрэх — Мөрөөдлийн жим</title>
+<meta name="description" content="Мөрөөдлийн жим — сурагчийн хэсэгт нэвтрэх, бүртгүүлэх.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123C8C">
+<link rel="icon" href="../assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=2">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="../" aria-label="Мөрөөдлийн жим — нүүр"><img src="../assets/logo-mark.svg" alt=""><span><b>Мөрөөдлийн жим</b><small>DREAM WAY · EPS MONGOLIA</small></span></a>
+    <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../#info">Мэдээлэл</a></nav>
+    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a>
+      <a class="nav__tel" href="tel:+97688043323">8804-3323</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </div>
+  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../#info">Мэдээлэл</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
+</header>
+
+<main class="auth">
+  <div class="auth__card">
+    <img class="auth__logo" src="../assets/logo-mark.svg" alt="">
+    <h2 id="ttl">Тавтай морил</h2>
+    <p class="muted" style="margin:6px 0 0" id="sub">Курс, төлбөр, тестийн оноогоо нэг дороос харна.</p>
+    <div class="tabs" role="tablist"><button type="button" class="on" data-tab="in" role="tab">Нэвтрэх</button><button type="button" data-tab="up" role="tab">Бүртгүүлэх</button></div>
+    <button class="gbtn" type="button" id="google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google-ээр үргэлжлүүлэх</button>
+    <div class="or">эсвэл имэйлээр</div>
+    <div class="alert hidden" id="msg"></div>
+    <form id="form" novalidate>
+      <div class="up-only hidden">
+        <div class="fld" id="f-name"><label for="name">Овог нэр</label><input id="name" autocomplete="name" placeholder="Бат-Эрдэнэ Болд"><span class="em">Нэрээ оруулна уу</span></div>
+        <div class="fld" id="f-phone"><label for="phone">Утас</label><input id="phone" type="tel" inputmode="numeric" maxlength="8" autocomplete="tel" placeholder="8 оронтой дугаар"><span class="em">8 оронтой дугаар оруулна уу</span></div>
+      </div>
+      <div class="fld" id="f-email"><label for="email">Имэйл</label><input id="email" type="email" autocomplete="email" placeholder="tanii@gmail.com"><span class="em">Имэйлээ зөв оруулна уу</span></div>
+      <div class="fld" id="f-pw"><label for="pw">Нууц үг</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" placeholder="Хамгийн багадаа 6 тэмдэгт"><button type="button" id="eye">Харах</button></div><span class="em">Нууц үг хамгийн багадаа 6 тэмдэгт</span></div>
+      <button class="btn btn--accent btn--block" type="submit" id="go">Нэвтрэх</button>
+    </form>
+    <p style="text-align:center;margin:16px 0 0" class="in-only"><button class="link" type="button" id="forgot">Нууц үгээ мартсан уу?</button></p>
+    <p class="note" id="demoNote" style="display:none"></p>
+  </div>
+</main>
+<script src="../js/config.js?v=2"></script>
+<script type="module" src="../js/store.js?v=2"></script>
+<script src="../js/main.js?v=2"></script>
+<script type="module" src="../js/login.js?v=2"></script>
+</body>
+</html>

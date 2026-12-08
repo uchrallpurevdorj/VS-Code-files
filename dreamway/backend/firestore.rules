@@ -1,0 +1,50 @@
+rules_version = '2';
+// Мөрөөдлийн жим — Firestore хамгаалалт.
+// ADMIN: доорх жагсаалтад өөрийн Gmail-ээ бичнэ (js/config.js ADMINS-тай ижил).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ADMIN_GMAIL@gmail.com'];
+    }
+    // Курсийн үнэ — сайтаас ирсэн үнэ үүнтэй таарахгүй бол бүртгэл үүсэхгүй
+    function priceOf(c) { return {'basic': 450000, 'intensive': 550000, 'online': 390000}[c]; }
+    function okStr(v, n) { return v is string && v.size() <= n; }
+
+    match /users/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'phone', 'createdAt'])
+        && okStr(request.resource.data.name, 80) && okStr(request.resource.data.phone, 8);
+      allow update: if me(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+        && okStr(request.resource.data.name, 80) && okStr(request.resource.data.phone, 8);
+
+      match /tests/{tid} {
+        allow read: if me(uid) || isAdmin();
+        allow create: if me(uid)
+          && request.resource.data.keys().hasOnly(['score', 'total', 'createdAt'])
+          && request.resource.data.total == 10
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0 && request.resource.data.score <= 10;
+      }
+    }
+
+    match /enrollments/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      // Сурагч зөвхөн "unpaid" бүртгэл ШИНЭЭР үүсгэнэ. Төлөвийг зөвхөн админ эсвэл
+      // сервер (Apps Script, QPay) өөрчилнө.
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'unpaid'
+        && request.resource.data.price == priceOf(request.resource.data.course)
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'price', 'time', 'level', 'note', 'status', 'createdAt'])
+        && okStr(request.resource.data.note, 500) && okStr(request.resource.data.name, 80);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy']);
+      allow delete: if isAdmin();
+    }
+  }
+}

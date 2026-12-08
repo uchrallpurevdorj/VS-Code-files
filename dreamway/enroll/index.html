@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=1">
+<link rel="stylesheet" href="../css/style.css?v=2">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -18,9 +18,10 @@
   <div class="nav__in">
     <a class="brand" href="../" aria-label="Мөрөөдлийн жим — нүүр"><img src="../assets/logo-mark.svg" alt=""><span><b>Мөрөөдлийн жим</b><small>DREAM WAY · EPS MONGOLIA</small></span></a>
     <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../#info">Мэдээлэл</a></nav>
-    <div class="nav__cta"><a class="nav__tel" href="tel:+97688043323">8804-3323</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
+    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a>
+      <a class="nav__tel" href="tel:+97688043323">8804-3323</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </div>
-  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../#info">Мэдээлэл</a></div>
+  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../#info">Мэдээлэл</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
 </header>
 
 <section class="page-hero">
@@ -28,26 +29,23 @@
     <a class="crumb" href="../">← Нүүр хуудас</a>
     <span class="eyebrow" style="display:block">Бүртгэл</span>
     <h2>Курст бүртгүүлэх</h2>
-    <p class="lead">Маягтаа бөглөөд бүртгэлийн кодоо аваарай. Бид тантай 24 цагийн дотор холбогдоно.</p>
+    <p class="lead">Курсээ сонгоод төлбөрөө төлөхөд таны суудал баталгаажна. Бүх мэдээлэл «Миний хуудас»-т хадгалагдана.</p>
   </div>
 </section>
 
 <main class="wrap enr">
   <div class="panel">
     <div class="steps"><span class="on" id="s1"></span><span id="s2"></span><span id="s3"></span></div>
+    <div class="loading" id="loading"><span class="spin"></span></div>
 
-    <form id="form" novalidate>
+    <form id="form" class="hidden" novalidate>
+      <p class="muted" style="margin:0 0 18px;font-size:14.5px">Нэвтэрсэн: <b id="who" style="color:var(--tp)"></b></p>
       <div class="row2">
         <div class="fld" id="f-name"><label for="name">Овог нэр</label><input id="name" name="name" autocomplete="name" placeholder="Жишээ: Бат-Эрдэнэ Болд"><span class="em">Нэрээ оруулна уу</span></div>
         <div class="fld" id="f-phone"><label for="phone">Утасны дугаар</label><input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="8" autocomplete="tel" placeholder="8 оронтой дугаар"><span class="em">8 оронтой дугаар оруулна уу</span></div>
       </div>
       <div class="fld" id="f-course"><label for="course">Курс</label>
-        <select id="course" name="course">
-          <option value="">— Курс сонгох —</option>
-          <option value="basic" data-price="450000">EPS-TOPIK анхан шат · ₮450,000</option>
-          <option value="intensive" data-price="550000">Шалгалтын эрчимжүүлсэн · ₮550,000</option>
-          <option value="online" data-price="390000">Онлайн + танхим · ₮390,000</option>
-        </select><span class="em">Курсээ сонгоно уу</span></div>
+        <select id="course" name="course"><option value="">— Курс сонгох —</option></select><span class="em">Курсээ сонгоно уу</span></div>
       <div class="fld"><span class="lbl">Хичээлийн цаг</span>
         <div class="chips">
           <label class="chip"><input type="radio" name="time" value="Өглөө 08:00" checked><span>Өглөө 08:00</span></label>
@@ -60,29 +58,25 @@
           <label class="chip"><input type="radio" name="level" value="Үсэг мэднэ"><span>Үсэг мэднэ</span></label>
           <label class="chip"><input type="radio" name="level" value="Дунд"><span>Дунд</span></label>
         </div></div>
-      <div class="fld"><label for="msg">Нэмэлт тэмдэглэл <span class="muted" style="font-weight:600">(заавал биш)</span></label><textarea id="msg" name="msg" placeholder="Асуух зүйл байвал бичээрэй"></textarea></div>
-      <button class="btn btn--accent btn--block" type="submit">Бүртгүүлэх <span class="arr">→</span></button>
-      <p class="note">Demo хувилбар: мэдээлэл хаашаа ч илгээгдэхгүй, зөвхөн таны хөтөч дээр харагдана.</p>
+      <div class="fld"><label for="msg">Нэмэлт тэмдэглэл <span class="muted" style="font-weight:600">(заавал биш)</span></label><textarea id="msg" name="msg" maxlength="500" placeholder="Асуух зүйл байвал бичээрэй"></textarea></div>
+      <div class="alert hidden" id="err"></div>
+      <button class="btn btn--accent btn--block" type="submit" id="submit">Үргэлжлүүлэх · төлбөр <span class="arr">→</span></button>
     </form>
+
+    <div id="payStep" class="hidden">
+      <h3 style="margin-bottom:6px">Төлбөр төлөх</h3>
+      <p class="muted" style="margin:0 0 18px;font-size:14.5px">Бүртгэл үүслээ. Төлбөр орсноор таны суудал баталгаажна. Дараа нь «Миний хуудас»-аас ч төлж болно.</p>
+      <div id="payBox"></div>
+    </div>
 
     <div id="done" class="hidden">
       <div class="done-ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
-      <h2>Бүртгэл амжилттай!</h2>
+      <h2>Төлбөр орлоо!</h2>
       <p class="lead" id="doneText" style="margin-top:8px"></p>
       <div class="code" id="code">DW-0000</div>
-      <h4 style="font-weight:800">Урьдчилгаа төлбөр (суудал баталгаажуулах)</h4>
-      <div class="paybox">
-        <svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges" id="qr" aria-label="Жишээ QR код"></svg>
-        <div>
-          <p style="margin:0 0 6px;font-weight:800">Урьдчилгаа: <span style="color:var(--primary)" id="dep">₮100,000</span></p>
-          <p class="muted" style="margin:0 0 12px;font-size:14px">Гүйлгээний утга дээр бүртгэлийн кодоо бичнэ үү.</p>
-          <button class="btn btn--line" type="button" id="copy">Код хуулах</button>
-        </div>
-      </div>
-      <p class="note">Demo: QR нь жишээ бөгөөд бодит төлбөр хүлээж авахгүй. Бодит хувилбарт QPay холбогдоно.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
-        <a class="btn" href="tel:+97688043323">Залгах · 8804-3323</a>
-        <a class="btn btn--line" href="../">Нүүр хуудас</a>
+        <a class="btn" href="../account/">Миний хуудас <span class="arr">→</span></a>
+        <a class="btn btn--line" href="../test/">Тест өгөх</a>
       </div>
     </div>
   </div>
@@ -93,10 +87,9 @@
       <div><dt>Курс</dt><dd id="sCourse">—</dd></div>
       <div><dt>Цаг</dt><dd id="sTime">Өглөө 08:00</dd></div>
       <div><dt>Түвшин</dt><dd id="sLevel">Огт мэдэхгүй</dd></div>
-      <div><dt>Курсийн төлбөр</dt><dd id="sPrice">—</dd></div>
-      <div class="tot"><dt>Урьдчилгаа</dt><dd id="sDep">₮100,000</dd></div>
+      <div class="tot"><dt>Төлөх дүн</dt><dd id="sPrice">—</dd></div>
     </dl>
-    <p class="note">Үлдэгдлийг хичээл эхлэхээс өмнө төлнө. Үнэ нь жишээ.</p>
+    <p class="note">Бүтэн төлбөрийг QPay-ээр төлнө. Үнэ нь жишээ.</p>
   </aside>
 </main>
 
@@ -105,7 +98,9 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/main.js?v=1"></script>
-<script src="../js/enroll.js?v=1"></script>
+<script src="../js/config.js?v=2"></script>
+<script type="module" src="../js/store.js?v=2"></script>
+<script src="../js/main.js?v=2"></script>
+<script type="module" src="../js/enroll.js?v=2"></script>
 </body>
 </html>
