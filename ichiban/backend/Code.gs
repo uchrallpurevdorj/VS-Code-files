@@ -36,10 +36,12 @@ const CONFIG = {
 const HEADERS = ['Код', 'Огноо (илгээсэн)', 'Төлөв', 'Нэр', 'Утас', 'Gmail', 'Сет', 'Хүний тоо', 'Нийт', 'Урьдчилгаа',
   'Арга хэмжээний огноо', 'Цаг', 'Байршил', 'Төрөл', 'Ширээ сандал', 'Нэмэлт хүсэлт'];
 
-// Давхар захиалгаас сэргийлэх: нэг өдөр хоёр захиалгын эхлэх цагийн хооронд дор хаяж GAP_HOURS цаг.
-// Төлөгдөөгүй захиалга кодоо авснаас хойш HOLD_MIN минут цагаа түр барина.
-// Захиалгыг цуцалбал Sheet дээр "Төлөв"-ийг "Цуцалсан" болгоход тэр цаг дахин нээгдэнэ.
-const BOOKING = { GAP_HOURS: 4, HOLD_MIN: 30 };
+// Давхар захиалгаас сэргийлэх:
+//  · нэг өдөр дээд тал нь MAX_PER_DAY захиалга, хоорондоо дор хаяж GAP_MIN минутын зайтай
+//  · түүнээс илүүг сайт авахгүй — хэрэглэгч ажилтантай залгаж тохирно
+//  · төлөгдөөгүй захиалга кодоо авснаас хойш HOLD_MIN минут цагаа түр барина
+//  · захиалгыг цуцалбал Sheet дээр "Төлөв"-ийг "Цуцалсан" болгоход тэр цаг дахин нээгдэнэ
+const BOOKING = { MAX_PER_DAY: 2, GAP_MIN: 30, HOLD_MIN: 30 };
 
 function doPost(e) {
   try {
@@ -47,7 +49,7 @@ function doPost(e) {
     if (d.action === 'create') return json(createOrder(d));
     if (d.action === 'paid') return json(markPaid(d.code));
     if (d.action === 'check') return json(checkPaid(d.code));
-    if (d.action === 'busy') return json({ ok: true, gap: BOOKING.GAP_HOURS, busy: upcomingBusy() });
+    if (d.action === 'busy') return json({ ok: true, max: BOOKING.MAX_PER_DAY, gapMin: BOOKING.GAP_MIN, busy: upcomingBusy() });
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
@@ -84,7 +86,7 @@ function createOrder(d) {
     // Тэр өдөр ойрхон цагт өөр захиалга байвал авахгүй (lock дотор — хоёр хүн зэрэг илгээсэн ч давхардахгүй)
     let clash = [];
     try { clash = conflicts(activeBookings(sh), d.date, d.time); } catch (e) { console.error('CLASH', e); }
-    if (clash.length) return { ok: false, error: 'busy', gap: BOOKING.GAP_HOURS, busy: clash };
+    if (clash.length) return { ok: false, error: 'busy', full: sameDay(activeBookingsSafe(sh), d.date).length >= BOOKING.MAX_PER_DAY, busy: clash };
     const code = uniqueCode(sh);
     sh.appendRow([code, new Date(), CONFIG.QPAY.ENABLED ? 'Төлөгдөөгүй' : 'Төлбөр хүлээгдэж байна', d.name, "'" + d.phone, d.email, d.set, +d.people,
       +d.total, +d.deposit, "'" + d.date, "'" + d.time, d.location, d.type, d.tables || '', d.note || '']);
@@ -237,7 +239,7 @@ function checkPaid(code) {
     const o = rowToOrder(row);
     // Ховор тохиолдол: хугацаа (HOLD_MIN) өнгөрсний дараа төлсөн, хооронд нь өөр хүн тэр цагийг авсан бол эзэмшигчид анхааруулна
     let clash = false;
-    try { clash = conflicts(activeBookings(sh), o.date, o.time).length > 1; } catch (e) { console.error('CLASH', e); }
+    try { clash = overbooked(activeBookings(sh), o.date, o.time); } catch (e) { console.error('CLASH', e); }
     try {
       MailApp.sendEmail({ to: o.email, subject: 'Ichiban Catering — захиалга баталгаажлаа ' + code,
         htmlBody: paidMail(o, code), name: 'Ichiban Catering', replyTo: CONFIG.OWNER_EMAIL });
@@ -306,9 +308,18 @@ function activeBookings(sh) {
   });
   return out;
 }
+function sameDay(list, date) { return list.filter(b => b.date === date); }
+function activeBookingsSafe(sh) { try { return activeBookings(sh); } catch (e) { return []; } }
+// Шинэ захиалга авч болохгүй шалтгаан: өдөр дүүрсэн бол тэр өдрийн бүх захиалга, эс бөгөөс 30 минутаас ойр байгаа захиалгууд
 function conflicts(list, date, time) {
-  const t = mins(time);
-  return list.filter(b => b.date === date && Math.abs(mins(b.time) - t) < BOOKING.GAP_HOURS * 60);
+  const t = mins(time), day = sameDay(list, date);
+  if (day.length >= BOOKING.MAX_PER_DAY) return day;
+  return day.filter(b => Math.abs(mins(b.time) - t) < BOOKING.GAP_MIN);
+}
+// Төлөгдсөн захиалга өөрөө орсны дараа дүрэм зөрчигдсөн эсэх
+function overbooked(list, date, time) {
+  const t = mins(time), day = sameDay(list, date);
+  return day.length > BOOKING.MAX_PER_DAY || day.filter(b => Math.abs(mins(b.time) - t) < BOOKING.GAP_MIN).length > 1;
 }
 function upcomingBusy() {
   const today = Utilities.formatDate(new Date(), 'Asia/Ulaanbaatar', 'yyyy-MM-dd');
