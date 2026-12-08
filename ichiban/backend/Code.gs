@@ -51,6 +51,7 @@ function doPost(e) {
     if (d.action === 'paid') return json(markPaid(d.code));
     if (d.action === 'check') return json(checkPaid(d.code));
     if (d.action === 'busy') return json({ ok: true, slotHours: BOOKING.SLOT_HOURS, max: BOOKING.MAX_AT_ONCE, busy: upcomingBusy() });
+    if (/^staff/.test(d.action)) return json(staffApi(d));
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
@@ -61,6 +62,11 @@ function doGet(e) {
   // QPay төлбөр орох үед энэ URL-ыг дуудна (callback)
   if (e && e.parameter && e.parameter.qpay) {
     try { checkPaid(e.parameter.qpay); } catch (err) { console.error(err); }
+    return ContentService.createTextOutput('SUCCESS');
+  }
+  // Үлдэгдлийн QPay callback
+  if (e && e.parameter && e.parameter.qpayb) {
+    try { balanceCheck(e.parameter.qpayb); } catch (err) { console.error(err); }
     return ContentService.createTextOutput('SUCCESS');
   }
   return json({ ok: true, service: 'ichiban-orders' });
@@ -223,7 +229,7 @@ function checkPaid(code) {
   const i = rows.findIndex(r => r[0] === code);
   if (i < 0) throw new Error('not found');
   const row = rows[i];
-  if (String(row[2]).indexOf('Төлөгдсөн') === 0) return { ok: true, paid: true };
+  if (depositDone(row[2])) return { ok: true, paid: true };
   if (!CONFIG.QPAY.ENABLED || !row[16]) return { ok: true, paid: false };
 
   const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: row[16], offset: { page_number: 1, page_limit: 100 } });
@@ -233,7 +239,7 @@ function checkPaid(code) {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      if (String(sh.getRange(i + 2, 3).getValue()).indexOf('Төлөгдсөн') === 0) return { ok: true, paid: true };
+      if (depositDone(sh.getRange(i + 2, 3).getValue())) return { ok: true, paid: true };
       sh.getRange(i + 2, 3).setValue('Төлөгдсөн ✓ (QPay)');
       SpreadsheetApp.flush();
     } finally { lock.releaseLock(); }
@@ -250,6 +256,170 @@ function checkPaid(code) {
       fmtDate(row[10]) + ' ' + fmtTime(row[11]) + ', ' + row[7] + ' хүн. Бид тантай удахгүй холбогдоно. ' + CONFIG.PHONE);
   }
   return { ok: true, paid: paid };
+}
+
+// ---------- Үлдэгдэл 50% (ажилтны хуудас: ichibancatering.com/staff/) ----------
+// Ажилтан газар дээр нь захиалгын кодоо оруулна → үлдэгдлийг QPay QR, бэлэн эсвэл дансаар авна.
+// PIN: Apps Script → Project Settings → Script Properties → STAFF_PIN (жишээ 4821). Кодонд бичихгүй.
+const BAL = { INV: 18, STATUS: 19, TIME: 20 };   // Sheet-ийн баганууд (1-ээс)
+const BAL_HEADERS = ['Үлдэгдэл invoice', 'Үлдэгдэл', 'Үлдэгдэл төлсөн цаг'];
+const BAL_METHODS = { qpay: 'QPay', cash: 'Бэлэн', transfer: 'Данс' };
+
+function depositDone(status) {
+  const s = String(status || '');
+  return s.indexOf('Төлөгдсөн') === 0 || s.indexOf('Бүрэн төлөгдсөн') === 0;
+}
+function fullDone(status) { return String(status || '').indexOf('Бүрэн төлөгдсөн') === 0; }
+// Урьдчилгаа орсон уу (QPay, эсвэл эзэмшигч гараар баталгаажуулсан)
+function depositOk(status) { return depositDone(status) || /Баталгаажсан/.test(String(status || '')); }
+
+function staffAuth(pin) {
+  const want = PropertiesService.getScriptProperties().getProperty('STAFF_PIN');
+  if (!want) return 'pin_not_set';
+  const c = CacheService.getScriptCache();
+  const bad = +(c.get('staff_bad') || 0);
+  if (bad >= 10) return 'pin_locked';                 // 15 минутад 10 буруу оролдлого → түр хаана
+  if (String(pin || '') !== String(want)) { c.put('staff_bad', String(bad + 1), 900); return 'bad_pin'; }
+  return '';
+}
+
+function staffApi(d) {
+  const err = staffAuth(d.pin);
+  if (err) return { ok: false, error: err };
+  if (d.action === 'staffLogin') return { ok: true };
+  const code = String(d.code || '').trim().toUpperCase();
+  if (!code) return { ok: false, error: 'missing_code' };
+  if (d.action === 'staffOrder') return staffOrder(code);
+  if (d.action === 'staffQr') return balanceQr(code);
+  if (d.action === 'staffCheck') return balanceCheck(code);
+  if (d.action === 'staffManual') return balanceManual(code, d.method);
+  return { ok: false, error: 'unknown action' };
+}
+
+function findRow(code) {
+  const sh = sheet();
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  const rows = sh.getRange(2, 1, n, BAL.TIME).getValues();
+  const i = rows.findIndex(r => String(r[0]).toUpperCase() === code);
+  return i < 0 ? null : { sh: sh, r: i + 2, row: rows[i] };
+}
+function balanceAmount(row) {
+  return CONFIG.QPAY.TEST_AMOUNT > 0 ? CONFIG.QPAY.TEST_AMOUNT : Math.round(+row[8] - +row[9]);
+}
+function staffView(code, row) {
+  const o = rowToOrder(row);
+  return { ok: true, order: {
+    code: code, name: o.name, phone: o.phone, set: o.set, people: o.people, date: o.date, time: o.time,
+    location: o.location, type: o.type, tables: o.tables, note: o.note,
+    total: +row[8], deposit: +row[9], balance: Math.round(+row[8] - +row[9]), charge: balanceAmount(row),
+    status: String(row[2]), depositOk: depositOk(row[2]), full: fullDone(row[2]),
+    paidWith: String(row[BAL.STATUS - 1] || ''), paidAt: fmtStamp(row[BAL.TIME - 1]),
+  } };
+}
+function fmtStamp(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Ulaanbaatar', 'yyyy-MM-dd HH:mm') : String(v || ''); }
+
+function staffOrder(code) {
+  const f = findRow(code);
+  if (!f) return { ok: false, error: 'not_found' };
+  return staffView(code, f.row);
+}
+
+function balanceQr(code) {
+  const f = findRow(code);
+  if (!f) return { ok: false, error: 'not_found' };
+  if (fullDone(f.row[2])) return { ok: true, paid: true };
+  if (/Цуцал|Буцаа/i.test(String(f.row[2]))) return { ok: false, error: 'cancelled' };
+  if (!depositOk(f.row[2])) return { ok: false, error: 'deposit_unpaid' };
+  if (!CONFIG.QPAY.ENABLED) return { ok: false, error: 'qpay_off' };
+  const prev = String(f.row[BAL.INV - 1] || '').split(',').filter(Boolean);
+  const amount = balanceAmount(f.row);
+  const inv = qpayFetch('/v2/invoice', {
+    invoice_code: CONFIG.QPAY.INVOICE_CODE,
+    sender_invoice_no: code + '-B' + (prev.length + 1),
+    invoice_receiver_code: String(f.row[4]),
+    invoice_description: code + ' үлдэгдэл ' + f.row[3],
+    amount: amount,
+    callback_url: ScriptApp.getService().getUrl() + '?qpayb=' + code,
+  });
+  // Өмнөх QR-ууд ч хүчинтэй хэвээр — бүгдийг нь шалгана
+  prev.push(inv.invoice_id);
+  balHeaders(f.sh);
+  f.sh.getRange(f.r, BAL.INV).setValue(prev.join(','));
+  return { ok: true, paid: false, amount: amount, qr_image: inv.qr_image, urls: inv.urls };
+}
+
+function balanceCheck(code) {
+  const f = findRow(code);
+  if (!f) return { ok: false, error: 'not_found' };
+  if (fullDone(f.row[2])) return { ok: true, paid: true, method: String(f.row[BAL.STATUS - 1] || '') };
+  const ids = String(f.row[BAL.INV - 1] || '').split(',').filter(Boolean);
+  if (!CONFIG.QPAY.ENABLED || !ids.length) return { ok: true, paid: false };
+  const paid = ids.some(id => {
+    const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: id, offset: { page_number: 1, page_limit: 100 } });
+    return (j.rows || []).some(p => p.payment_status === 'PAID');
+  });
+  if (paid) markBalance(code, 'qpay');
+  return { ok: true, paid: paid, method: paid ? 'QPay' : '' };
+}
+
+function balanceManual(code, method) {
+  if (method !== 'cash' && method !== 'transfer') return { ok: false, error: 'bad_method' };
+  const f = findRow(code);
+  if (!f) return { ok: false, error: 'not_found' };
+  if (/Цуцал|Буцаа/i.test(String(f.row[2]))) return { ok: false, error: 'cancelled' };
+  markBalance(code, method);
+  return { ok: true, paid: true, method: BAL_METHODS[method] };
+}
+
+// Нэг л удаа тэмдэглэж, нэг л удаа мэйл явуулна (QPay callback + хуудасны шалгалт зэрэг ирж болно)
+function markBalance(code, method) {
+  const label = BAL_METHODS[method];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let f;
+  try {
+    f = findRow(code);
+    if (!f || fullDone(f.row[2])) return false;
+    balHeaders(f.sh);
+    f.sh.getRange(f.r, 3).setValue('Бүрэн төлөгдсөн ✓ (' + label + ')');
+    f.sh.getRange(f.r, BAL.STATUS).setValue(label + ' ✓');
+    f.sh.getRange(f.r, BAL.TIME).setValue(new Date());
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  const o = rowToOrder(f.row), amount = Math.round(+f.row[8] - +f.row[9]);
+  try {
+    MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, name: 'Ichiban сайт',
+      subject: '✅ БҮРЭН ТӨЛӨГДСӨН · ' + code + ' · ' + money(amount) + ' (' + label + ') · ' + o.name,
+      htmlBody: '<div style="font-family:Inter,Arial,sans-serif;max-width:520px;color:#1A1816"><h2>Үлдэгдэл төлөгдлөө · ' + code + '</h2>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:14px">' + rowsHtml([
+          ['Нэр', o.name], ['Утас', o.phone], ['Огноо', o.date + ' ' + o.time], ['Байршил', o.location],
+          ['Нийт', money(o.total)], ['Урьдчилгаа', money(o.deposit)], ['Үлдэгдэл', money(amount)], ['Төлсөн арга', label],
+          ['Анхаарах', method === 'qpay' ? 'QPay автоматаар баталгаажсан' : 'Ажилтан гараар тэмдэглэсэн — ' + (method === 'transfer' ? 'дансаа шалгаарай' : 'бэлэн мөнгөө тулгаарай')]]) +
+        '</table></div>' });
+  } catch (e) { console.error(e); }
+  try {
+    MailApp.sendEmail({ to: o.email, subject: 'Ichiban Catering — төлбөр бүрэн төлөгдлөө ' + code,
+      name: 'Ichiban Catering', replyTo: CONFIG.OWNER_EMAIL,
+      htmlBody: '<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;color:#1A1816">' +
+        '<h2 style="margin:0 0 6px">Төлбөр бүрэн төлөгдлөө ✅</h2>' +
+        '<p style="color:#5E5D59;margin:0 0 20px">Сайн байна уу, ' + esc(o.name) + '. Ichiban Catering-ийг сонгосонд баярлалаа!</p>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:14px">' + rowsHtml([
+          ['Захиалгын код', code], ['Огноо', o.date + ' ' + o.time], ['Нийт дүн', money(o.total)],
+          ['Урьдчилгаа', money(o.deposit)], ['Үлдэгдэл (' + label + ')', money(amount)], ['Үлдэгдэл', '₮0']]) + '</table>' +
+        '<p style="color:#5E5D59;font-size:13px;margin-top:24px">Арга хэмжээ дууссаны дараа бид тантай холбогдож хэрэгслээ авна. Асуух зүйл байвал ' + CONFIG.PHONE + ' руу залгаарай.</p></div>' });
+  } catch (e) { console.error(e); }
+  return true;
+}
+
+function balHeaders(sh) {
+  try {
+    if (!sh.getRange(1, BAL.INV).getValue()) {
+      if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('QPay invoice');
+      sh.getRange(1, BAL.INV, 1, 3).setValues([BAL_HEADERS]);
+      sh.getRange(1, 17, 1, 4).setFontWeight('bold').setBackground('#FBE6D2');
+    }
+  } catch (e) { console.error('HEAD', e); }
 }
 
 // ---------- SMS ----------
@@ -292,7 +462,7 @@ function normDate(v) {
 function isActive(status, created, now) {
   const s = String(status || '');
   if (/Цуцал|Буцаа|cancel/i.test(s)) return false;
-  if (s.indexOf('Төлөгдсөн') === 0 || /Баталгаажсан|Төлсөн гэж/.test(s)) return true;
+  if (s.indexOf('Төлөгдсөн') === 0 || /Бүрэн төлөгдсөн|Баталгаажсан|Төлсөн гэж/.test(s)) return true;
   return created instanceof Date && now - created.getTime() < BOOKING.HOLD_MIN * 60000;
 }
 // Идэвхтэй захиалгуудын огноо, цаг (нэр, утас зэрэг хувийн мэдээлэлгүй)
