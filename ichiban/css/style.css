@@ -527,3 +527,18 @@ body { position: relative; }
 #finishBtn { margin-top: 18px; }
 #finishBtn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
 @media (max-width: 960px) { .code-box b { font-size: 32px; } .memo b { font-size: 18px; } }
+
+/* ===== v8 QPay bank apps ===== */
+.qpay { margin-top: 18px; }
+.qpay-head b { display: block; font-size: 17px; }
+.qpay-head span { font-size: 13px; color: var(--mute); }
+.banks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-top: 14px; }
+.bank-app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: center; font-size: 12px; font-weight: 500; color: var(--ink); text-decoration: none; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.bank-app:hover { transform: translateY(-3px); border-color: var(--orange); box-shadow: 0 12px 28px -14px rgba(232,134,42,.55); }
+.bank-app img { width: 44px; height: 44px; border-radius: 12px; object-fit: contain; }
+.qpay-qr { display: flex; align-items: center; gap: 18px; margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--washi); font-size: 13px; color: var(--mute); }
+.qpay-qr img { width: 150px; height: 150px; border-radius: 12px; background: #fff; }
+.qpay-wait { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--mute); }
+.qpay-wait i { width: 10px; height: 10px; border-radius: 50%; background: var(--green); animation: ichPulse 1.2s ease-in-out infinite; }
+@media (max-width: 960px) { .qpay-qr { display: none; } }
+@media (min-width: 961px) { .banks { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }

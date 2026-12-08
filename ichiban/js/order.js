@@ -164,9 +164,37 @@
     sendBtn.classList.remove('loading'); sendBtn.classList.add('sent'); sendBtn.querySelector('span').textContent = 'Код илгээгдлээ ✓';
     form.querySelectorAll('input,select,textarea,.toggle button').forEach(el => el.disabled = true);
     $('#s1').classList.add('locked');
+    if (res && res.qpay) showQpay(res.qpay);
     goStep(3);
   });
   form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f) f.classList.remove('bad'); fErr.textContent = ''; });
+
+  // QPay: bank app deeplinks + QR + auto-confirm
+  function showDone() {
+    $('#doneCode').textContent = order.code;
+    $('#doneSum').textContent = `${order.set} · ${order.people} хүн · ${order.date} ${order.time} · Нийт ${fmt(order.total)}`;
+    ['#s1', '#s2', '#s3'].forEach(id => $(id).hidden = true);
+    $('#done').hidden = false;
+    nextBtn.hidden = true;
+    stepper.forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
+    go($('#done'), 'start');
+  }
+  function showQpay(q) {
+    $('#manualPay').hidden = true;
+    $('#qpayBox').hidden = false;
+    $('#qpayBanks').innerHTML = (q.urls || []).map(u =>
+      `<a class="bank-app" href="${u.link}"><img src="${u.logo}" alt="" loading="lazy"><span>${u.description || u.name}</span></a>`).join('');
+    if (q.qr_image) $('#qpayQr').src = 'data:image/png;base64,' + q.qr_image;
+    else $('.qpay-qr').hidden = true;
+    let tries = 0;
+    const poll = setInterval(async () => {
+      if (++tries > 240) { clearInterval(poll); return; } // ~20 мин
+      try {
+        const r = await api({ action: 'check', code: order.code });
+        if (r && r.paid) { clearInterval(poll); showDone(); }
+      } catch (_) {}
+    }, 5000);
+  }
 
   // Step 3: confirm deposit
   const paid = $('#paid'), finish = $('#finishBtn'), payErr = $('#payErr');
@@ -176,13 +204,7 @@
     finish.disabled = true; finish.textContent = 'Илгээж байна…'; payErr.textContent = '';
     try { await api({ action: 'paid', code: order.code }); }
     catch (_) { /* order already saved; owner sees it in the Sheet */ }
-    $('#doneCode').textContent = order.code;
-    $('#doneSum').textContent = `${order.set} · ${order.people} хүн · ${order.date} ${order.time} · Нийт ${fmt(order.total)}`;
-    ['#s1', '#s2', '#s3'].forEach(id => $(id).hidden = true);
-    $('#done').hidden = false;
-    nextBtn.hidden = true;
-    stepper.forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
-    go($('#done'), 'start');
+    showDone();
   });
 
   render();

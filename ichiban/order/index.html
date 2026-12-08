@@ -132,6 +132,13 @@
           <p id="mailNote">Код таны Gmail рүү илгээгдэнэ.</p>
         </div>
         <div class="pay-amt"><small>Шилжүүлэх дүн · 50% урьдчилгаа</small><b data-out="deposit">₮975,000</b></div>
+        <div class="qpay" id="qpayBox" hidden>
+          <div class="qpay-head"><b>Банкны апп-аараа төлөх</b><span>Банкаа сонгоход дүн, утга нь бөглөгдөөд нээгдэнэ.</span></div>
+          <div class="banks" id="qpayBanks"></div>
+          <div class="qpay-qr"><img id="qpayQr" alt="QPay QR код"><span>Эсвэл банкны апп-аараа QR уншуулна</span></div>
+          <p class="qpay-wait" id="qpayWait"><i></i>Төлбөр хүлээж байна… Төлсний дараа энэ хуудас автоматаар шинэчлэгдэнэ.</p>
+        </div>
+        <div class="manual" id="manualPay">
         <div class="memo">
           <small>Гүйлгээний утга <em>яг ингэж бичнэ</em></small>
           <div><b id="oMemo">КОД Нэр Утас</b><button type="button" class="copy" id="memoCopy" data-copy="">Хуулах</button></div>
@@ -144,6 +151,7 @@
         <label class="chk"><input type="checkbox" id="paid"> Урьдчилгаагаа дээрх утгаар шилжүүлсэн</label>
         <p class="err" id="payErr"></p>
         <button class="btn btn-red" type="button" id="finishBtn" disabled>Захиалга дуусгах</button>
+        </div>
       </section>
 
       <!-- Done -->
@@ -230,7 +238,7 @@
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../js/main.js" defer></script>
-<script src="../js/config.js?v=2" defer></script>
-<script src="../js/order.js?v=2" defer></script>
+<script src="../js/config.js?v=3" defer></script>
+<script src="../js/order.js?v=3" defer></script>
 </body>
 </html>

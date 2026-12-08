@@ -12,6 +12,23 @@ const CONFIG = {
   BANK_HOLDER: '[Данс эзэмшигчийн нэр]',
   PHONE: '8802-9415',
   SHEET_NAME: 'Захиалга',
+
+  // QPay — гэрээ хийсний дараа QPay-ээс ирсэн мэдээллээ бичээд ENABLED: true болгоно.
+  // Туршихдаа BASE-ийг 'https://merchant-sandbox.qpay.mn' болгоно.
+  QPAY: {
+    ENABLED: false,
+    BASE: 'https://merchant.qpay.mn',
+    USERNAME: '',
+    PASSWORD: '',
+    INVOICE_CODE: '',
+  },
+
+  // SMS — үйлчилгээ үзүүлэгчийн илгээх URL. {phone}, {text} автоматаар солигдоно.
+  // Жишээ: 'https://SMS-PROVIDER/send?token=XXXX&to={phone}&text={text}'
+  SMS: {
+    ENABLED: false,
+    URL: '',
+  },
 };
 
 const HEADERS = ['Код', 'Огноо (илгээсэн)', 'Төлөв', 'Нэр', 'Утас', 'Gmail', 'Сет', 'Хүний тоо', 'Нийт', 'Урьдчилгаа',
@@ -22,13 +39,21 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.action === 'create') return json(createOrder(d));
     if (d.action === 'paid') return json(markPaid(d.code));
+    if (d.action === 'check') return json(checkPaid(d.code));
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }
 }
 
-function doGet() { return json({ ok: true, service: 'ichiban-orders' }); }
+function doGet(e) {
+  // QPay төлбөр орох үед энэ URL-ыг дуудна (callback)
+  if (e && e.parameter && e.parameter.qpay) {
+    try { checkPaid(e.parameter.qpay); } catch (err) { console.error(err); }
+    return ContentService.createTextOutput('SUCCESS');
+  }
+  return json({ ok: true, service: 'ichiban-orders' });
+}
 
 function createOrder(d) {
   // Validate
@@ -67,7 +92,22 @@ function createOrder(d) {
       });
     } catch (mailErr) { console.error(mailErr); }
 
-    return { ok: true, code: code, emailed: emailed };
+    let qpay = null;
+    if (CONFIG.QPAY.ENABLED) {
+      try {
+        qpay = qpayInvoice(code, d, memo);
+        sh.getRange(sh.getLastRow(), 17).setValue(qpay.invoice_id);
+        if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('QPay invoice').setFontWeight('bold').setBackground('#FBE6D2');
+      } catch (qErr) { console.error('QPAY', qErr); }
+    }
+
+    sms(d.phone, 'Ichiban Catering: Tany zahialgyn kod ' + code + '. Uridchilgaa ' + money(d.deposit) +
+      '. Guilgeenii utga: ' + code + ' ' + latin(d.name) + ' ' + d.phone + '. Lavlah: ' + CONFIG.PHONE);
+
+    return {
+      ok: true, code: code, emailed: emailed,
+      qpay: qpay && { invoice_id: qpay.invoice_id, qr_image: qpay.qr_image, short: qpay.qPay_shortUrl, urls: qpay.urls },
+    };
   } finally {
     lock.releaseLock();
   }
@@ -85,6 +125,88 @@ function markPaid(code) {
       'Захиалга ' + code + '-ийн урьдчилгаа орсон эсэхийг дансаа шалгаад Sheet дээр төлвийг "Баталгаажсан" болгоорой.');
   } catch (e) { console.error(e); }
   return { ok: true };
+}
+
+// ---------- QPay ----------
+function qpayToken() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('qpay_token');
+  if (hit) return hit;
+  const r = UrlFetchApp.fetch(CONFIG.QPAY.BASE + '/v2/auth/token', {
+    method: 'post',
+    headers: { Authorization: 'Basic ' + Utilities.base64Encode(CONFIG.QPAY.USERNAME + ':' + CONFIG.QPAY.PASSWORD) },
+    muteHttpExceptions: true,
+  });
+  const j = JSON.parse(r.getContentText());
+  if (!j.access_token) throw new Error('QPay auth: ' + r.getContentText());
+  cache.put('qpay_token', j.access_token, 3000);
+  return j.access_token;
+}
+
+function qpayFetch(path, body) {
+  const r = UrlFetchApp.fetch(CONFIG.QPAY.BASE + path, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(body),
+    headers: { Authorization: 'Bearer ' + qpayToken() }, muteHttpExceptions: true,
+  });
+  const j = JSON.parse(r.getContentText() || '{}');
+  if (r.getResponseCode() >= 300) throw new Error('QPay ' + path + ': ' + r.getContentText());
+  return j;
+}
+
+function qpayInvoice(code, d, memo) {
+  return qpayFetch('/v2/invoice', {
+    invoice_code: CONFIG.QPAY.INVOICE_CODE,
+    sender_invoice_no: code,
+    invoice_receiver_code: d.phone,
+    invoice_description: memo,
+    amount: Math.round(+d.deposit),
+    callback_url: ScriptApp.getService().getUrl() + '?qpay=' + code,
+  });
+}
+
+// Төлбөр орсон эсэхийг шалгана (сайт 5 сек тутам, QPay callback хоёулаа дууддаг)
+function checkPaid(code) {
+  if (!code) throw new Error('missing code');
+  const sh = sheet();
+  const rows = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 17).getValues();
+  const i = rows.findIndex(r => r[0] === code);
+  if (i < 0) throw new Error('not found');
+  const row = rows[i];
+  if (String(row[2]).indexOf('Төлөгдсөн') === 0) return { ok: true, paid: true };
+  if (!CONFIG.QPAY.ENABLED || !row[16]) return { ok: true, paid: false };
+
+  const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: row[16], offset: { page_number: 1, page_limit: 100 } });
+  const paid = (j.rows || []).some(p => p.payment_status === 'PAID');
+  if (paid) {
+    sh.getRange(i + 2, 3).setValue('Төлөгдсөн ✓ (QPay)');
+    try {
+      MailApp.sendEmail(CONFIG.OWNER_EMAIL, '✅ ' + code + ' урьдчилгаа QPay-ээр орлоо · ' + row[3],
+        code + ' захиалгын урьдчилгаа ' + money(row[9]) + ' QPay-ээр төлөгдлөө. Утас: ' + row[4]);
+    } catch (e) { console.error(e); }
+    sms(String(row[4]).replace(/\D/g, ''), 'Ichiban Catering: ' + code + ' zahialgyn uridchilgaa tulugdluu. Bid tantai holbogdono. ' + CONFIG.PHONE);
+  }
+  return { ok: true, paid: paid };
+}
+
+// ---------- SMS ----------
+function sms(phone, text) {
+  if (!CONFIG.SMS.ENABLED || !CONFIG.SMS.URL || !phone) return false;
+  try {
+    const url = CONFIG.SMS.URL.replace('{phone}', encodeURIComponent(phone)).replace('{text}', encodeURIComponent(text));
+    const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    console.log('SMS', r.getResponseCode(), r.getContentText().slice(0, 200));
+    return r.getResponseCode() < 300;
+  } catch (e) { console.error('SMS', e); return false; }
+}
+
+// Кирилл → латин (SMS-д)
+function latin(s) {
+  const m = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',ө:'u',п:'p',р:'r',с:'s',т:'t',у:'u',ү:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'i',э:'e',ю:'yu',я:'ya' };
+  return String(s || '').split('').map(c => {
+    const l = c.toLowerCase(), t = m[l];
+    if (t === undefined) return c;
+    return c === l ? t : t.charAt(0).toUpperCase() + t.slice(1);
+  }).join('');
 }
 
 // ---------- helpers ----------
