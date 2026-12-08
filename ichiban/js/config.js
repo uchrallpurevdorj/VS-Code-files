@@ -6,9 +6,9 @@ window.ICHIBAN = {
 
   // Урьдчилгаа хүлээн авах данс
   BANK: {
-    name: '[Банкны нэр]',
-    account: '[0000 0000 00]',
-    holder: '[Данс эзэмшигчийн нэр]',
+    name: 'Golomt Bank',
+    account: 'MN430015002015213308',
+    holder: 'УЧРАЛ ПҮРЭВДОРЖ',
   },
 
   // QR зургийн зам (жишээ: '../assets/qr.png'). Хоосон бол placeholder.
