@@ -21,6 +21,7 @@ const CONFIG = {
     USERNAME: '',
     PASSWORD: '',
     INVOICE_CODE: '',
+    TEST_AMOUNT: 100,   // Туршилт: бүх нэхэмжлэх 100₮ байна. Жинхэнээр ажиллуулахдаа 0 болгоно.
   },
 
   // SMS — үйлчилгээ үзүүлэгчийн илгээх URL. {phone}, {text} автоматаар солигдоно.
@@ -139,7 +140,9 @@ function qpayToken() {
   });
   const j = JSON.parse(r.getContentText());
   if (!j.access_token) throw new Error('QPay auth: ' + r.getContentText());
-  cache.put('qpay_token', j.access_token, 3000);
+  // Token-ийг хугацаа дуустал нэг л удаа авна (QPay-ийн шаардлага)
+  const ttl = Math.max(60, Math.min(21600, (j.expires_in ? (j.expires_in > 1e9 ? j.expires_in - Date.now() / 1000 : j.expires_in) : 3600) - 60));
+  cache.put('qpay_token', j.access_token, Math.floor(ttl));
   return j.access_token;
 }
 
@@ -159,7 +162,7 @@ function qpayInvoice(code, d, memo) {
     sender_invoice_no: code,
     invoice_receiver_code: d.phone,
     invoice_description: memo,
-    amount: Math.round(+d.deposit),
+    amount: CONFIG.QPAY.TEST_AMOUNT > 0 ? CONFIG.QPAY.TEST_AMOUNT : Math.round(+d.deposit),
     callback_url: ScriptApp.getService().getUrl() + '?qpay=' + code,
   });
 }
