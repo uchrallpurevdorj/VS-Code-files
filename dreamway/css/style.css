@@ -533,3 +533,9 @@ img.ph-r { object-position: 72% 50%; }
 .plist > *, .tst > * { min-width: 0; }
 .tq__box { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .pli b { flex-basis: 100%; order: -1; } }
+.vbox { margin-top: 22px; display: grid; gap: 14px; }
+.vbox__ic { width: 64px; height: 64px; border-radius: 50%; background: var(--subtle); color: var(--primary); display: grid; place-items: center; margin: 0 auto; }
+.vbox p { margin: 0; line-height: 1.55; }
+.vbox b#vmail { color: var(--primary); overflow-wrap: anywhere; }
+.vbox ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+.vbox__row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

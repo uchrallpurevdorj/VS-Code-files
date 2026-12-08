@@ -5,6 +5,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function me(uid) { return signedIn() && request.auth.uid == uid; }
+    // Имэйлээ баталгаажуулсан хэрэглэгч
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
         && request.auth.token.email in ['uchrall.purevdorj@gmail.com'];
@@ -24,7 +26,7 @@ service cloud.firestore {
 
       match /tests/{tid} {
         allow read: if me(uid) || isAdmin();
-        allow create: if me(uid)
+        allow create: if me(uid) && verified()
           && request.resource.data.keys().hasOnly(['score', 'total', 'mode', 'createdAt'])
           && request.resource.data.total is int
           && request.resource.data.total >= 1 && request.resource.data.total <= 40
@@ -37,7 +39,7 @@ service cloud.firestore {
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
       // Сурагч зөвхөн "unpaid" бүртгэл ШИНЭЭР үүсгэнэ. Төлөвийг зөвхөн админ эсвэл
       // сервер (Apps Script, QPay) өөрчилнө.
-      allow create: if signedIn()
+      allow create: if verified()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'unpaid'
         && request.resource.data.price == priceOf(request.resource.data.course)
@@ -50,7 +52,7 @@ service cloud.firestore {
 
     // Материал / блог: нэвтэрсэн хүн бүр нийтлэгдсэнийг уншина, зөвхөн админ бичнэ
     match /posts/{id} {
-      allow read: if (signedIn() && resource.data.published == true) || isAdmin();
+      allow read: if (verified() && resource.data.published == true) || isAdmin();
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['title', 'category', 'summary', 'body', 'pdfUrl', 'published', 'author', 'createdAt', 'updatedAt'])
         && okStr(request.resource.data.title, 140) && okStr(request.resource.data.body, 20000)

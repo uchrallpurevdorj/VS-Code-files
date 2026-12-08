@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=10">
+<link rel="stylesheet" href="../css/style.css?v=11">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -43,12 +43,20 @@
       <button class="btn btn--accent btn--block" type="submit" id="go">Нэвтрэх</button>
     </form>
     <p style="text-align:center;margin:16px 0 0" class="in-only"><button class="link" type="button" id="forgot">Нууц үгээ мартсан уу?</button></p>
+    <div class="vbox hidden" id="vbox">
+      <div class="vbox__ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <p><b id="vmail"></b> хаяг руу баталгаажуулах холбоос явууллаа.</p>
+      <ol><li>Имэйлээ нээгээд <b>«Verify / Баталгаажуулах»</b> холбоос дээр дарна.</li><li>Энд буцаж ирээд доорх товчийг дарна.</li></ol>
+      <p class="muted" style="font-size:14px">Имэйл ирэхгүй бол <b>Spam</b> хавтсаа шалгаарай.</p>
+      <button class="btn btn--accent btn--block" type="button" id="vdone">Баталгаажуулсан ✓</button>
+      <div class="vbox__row"><button class="link" type="button" id="vresend">Дахин илгээх</button><button class="link" type="button" id="vout">Өөр имэйлээр нэвтрэх</button></div>
+    </div>
     <p class="note" id="demoNote" style="display:none"></p>
   </div>
 </main>
-<script src="../js/config.js?v=10"></script>
-<script type="module" src="../js/store.js?v=10"></script>
-<script src="../js/main.js?v=10"></script>
-<script type="module" src="../js/login.js?v=10"></script>
+<script src="../js/config.js?v=11"></script>
+<script type="module" src="../js/store.js?v=11"></script>
+<script src="../js/main.js?v=11"></script>
+<script type="module" src="../js/login.js?v=11"></script>
 </body>
 </html>

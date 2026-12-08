@@ -19,6 +19,7 @@ const ERR = {
   'auth/too-many-requests': 'Олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.',
   'auth/popup-closed-by-user': 'Google цонх хаагдлаа.',
   'auth/network-request-failed': 'Интернэт холболтоо шалгана уу.',
+  'auth/unauthorized-continue-uri': 'Баталгаажуулах холбоосын хаяг зөвшөөрөгдөөгүй байна.',
   'demo/google': 'Google-ээр нэвтрэх нь Firebase холбогдсоны дараа ажиллана.',
 };
 const friendly = e => ERR[e && e.code] || (e && e.message) || 'Алдаа гарлаа. Дахин оролдоно уу.';
@@ -90,6 +91,9 @@ async function firebaseBackend(cfg) {
     import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
   const app = initializeApp(cfg);
   const auth = A.getAuth(app); const db = F.getFirestore(app);
+  auth.languageCode = 'mn';
+  // Баталгаажуулсны дараа сайт руу буцах холбоос
+  const verifyLink = () => ({ url: location.origin + base() + 'login/?verified=1' });
   const ms = v => (v && v.toMillis ? v.toMillis() : v || 0);
   const norm = d => { const x = d.data(); return { ...x, id: d.id, createdAt: ms(x.createdAt), paidAt: ms(x.paidAt) }; };
   const ensureProfile = async (u, extra = {}) => {
@@ -98,11 +102,19 @@ async function firebaseBackend(cfg) {
   };
   return {
     mode: 'firebase',
-    onAuth(f) { A.onAuthStateChanged(auth, u => f(u ? { uid: u.uid, email: u.email, name: u.displayName } : null)); },
+    onAuth(f) { A.onAuthStateChanged(auth, u => f(u ? { uid: u.uid, email: u.email, name: u.displayName, verified: u.emailVerified } : null)); },
     async signUp({ email, password, name, phone }) {
       const r = await A.createUserWithEmailAndPassword(auth, email.trim(), password);
       await A.updateProfile(r.user, { displayName: name });
       await ensureProfile(r.user, { name, phone });
+      try { await A.sendEmailVerification(r.user, verifyLink()); } catch (e) { console.warn('verify mail', e); }
+    },
+    async sendVerify() { await A.sendEmailVerification(auth.currentUser, verifyLink()); },
+    // Хэрэглэгч имэйлээ баталгаажуулсан эсэхийг серверээс дахин шалгана
+    async checkVerified() {
+      const u = auth.currentUser; if (!u) return false;
+      await u.reload(); if (u.emailVerified) await u.getIdToken(true);
+      return u.emailVerified;
     },
     async signIn(email, password) { await A.signInWithEmailAndPassword(auth, email.trim(), password); },
     async signInGoogle() { const r = await A.signInWithPopup(auth, new A.GoogleAuthProvider()); await ensureProfile(r.user); },
@@ -164,14 +176,16 @@ DW.ready = (async () => {
   catch (e) { console.error('Firebase load failed, using demo', e); backend = demoBackend(); }
   DW.mode = backend.mode;
   Object.keys(backend).forEach(k => { if (typeof backend[k] === 'function' && k !== 'onAuth') DW[k] = (...a) => backend[k](...a); });
-  await new Promise(res => { let first = true; backend.onAuth(u => { DW.user = u; DW.isAdmin = !!u && isAdminEmail(u.email); paintNav(); document.dispatchEvent(new CustomEvent('dw:auth', { detail: u })); if (first) { first = false; res(); } }); });
+  await new Promise(res => { let first = true; backend.onAuth(u => { DW.user = u && { ...u, verified: u.verified !== false }; DW.isAdmin = !!u && isAdminEmail(u.email); paintNav(); document.dispatchEvent(new CustomEvent('dw:auth', { detail: u })); if (first) { first = false; res(); } }); });
   return DW;
 })();
 
 // Нэвтрээгүй бол login руу (буцаж ирэх хаягтай)
 DW.requireUser = async () => {
   await DW.ready;
-  if (!DW.user) { location.replace(base() + 'login/?next=' + encodeURIComponent(location.pathname + location.search)); return new Promise(() => {}); }
+  const next = encodeURIComponent(location.pathname + location.search);
+  if (!DW.user) { location.replace(base() + 'login/?next=' + next); return new Promise(() => {}); }
+  if (!DW.user.verified) { location.replace(base() + 'login/?verify=1&next=' + next); return new Promise(() => {}); }
   return DW.user;
 };
 
