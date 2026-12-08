@@ -46,5 +46,15 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy']);
       allow delete: if isAdmin();
     }
+
+    // Материал / блог: нэвтэрсэн хүн бүр нийтлэгдсэнийг уншина, зөвхөн админ бичнэ
+    match /posts/{id} {
+      allow read: if (signedIn() && resource.data.published == true) || isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'category', 'summary', 'body', 'pdfUrl', 'published', 'author', 'createdAt', 'updatedAt'])
+        && okStr(request.resource.data.title, 140) && okStr(request.resource.data.body, 20000)
+        && request.resource.data.published is bool;
+      allow delete: if isAdmin();
+    }
   }
 }

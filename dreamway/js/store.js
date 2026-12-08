@@ -72,7 +72,12 @@ function demoBackend() {
     async allUsers() { const us = ls.get('users', {}); return Object.keys(us).map(uid => ({ uid, email: us[uid].email, name: us[uid].name, phone: us[uid].phone, createdAt: us[uid].createdAt })).sort((a, b) => b.createdAt - a.createdAt); },
     async setPaid(id, paid) { const all = ls.get('enroll', {}); if (!all[id]) return; all[id].status = paid ? 'paid' : 'unpaid'; all[id].paidAt = paid ? Date.now() : null; all[id].paidBy = paid ? 'admin' : null; ls.set('enroll', all); },
     async idToken() { return null; },
+    async listPosts(all) { const ps = Object.values(ls.get('posts', null) || seedDemo()); return ps.filter(p => all || p.published).sort((a, b) => b.createdAt - a.createdAt); },
+    async getPost(id) { const ps = ls.get('posts', null) || seedDemo(); return ps[id] || null; },
+    async savePost(p) { const ps = ls.get('posts', null) || seedDemo(); const id = p.id || 'p' + Date.now().toString(36); ps[id] = { ...ps[id], ...p, id, createdAt: (ps[id] && ps[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('posts', ps); return id; },
+    async deletePost(id) { const ps = ls.get('posts', null) || seedDemo(); delete ps[id]; ls.set('posts', ps); },
   };
+  function seedDemo() { const ps = {}; (window.DW_SEED || []).forEach((p, i) => { const id = 'seed' + i; ps[id] = { ...p, id, published: true, createdAt: Date.now() - i * 864e5, updatedAt: Date.now() }; }); ls.set('posts', ps); return ps; }
 }
 
 // ---------------- Firebase backend ----------------
@@ -121,6 +126,18 @@ async function firebaseBackend(cfg) {
     async allUsers() { const q = await F.getDocs(F.collection(db, 'users')); return q.docs.map(d => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt); },
     async setPaid(id, paid) { await F.updateDoc(F.doc(db, 'enrollments', id), { status: paid ? 'paid' : 'unpaid', paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null }); },
     async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
+    async listPosts(all) {
+      const col = F.collection(db, 'posts');
+      const q = await F.getDocs(all ? col : F.query(col, F.where('published', '==', true)));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt), updatedAt: ms(d.data().updatedAt) })).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async getPost(id) { const s = await F.getDoc(F.doc(db, 'posts', id)); return s.exists() ? { ...s.data(), id, createdAt: ms(s.data().createdAt), updatedAt: ms(s.data().updatedAt) } : null; },
+    async savePost(p) {
+      const { id, ...data } = p; data.updatedAt = F.serverTimestamp();
+      if (id) { await F.updateDoc(F.doc(db, 'posts', id), data); return id; }
+      data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'posts'), data); return r.id;
+    },
+    async deletePost(id) { await F.deleteDoc(F.doc(db, 'posts', id)); },
   };
 }
 
@@ -157,6 +174,25 @@ DW.money = n => '₮' + Math.round(+n || 0).toLocaleString('en-US');
 DW.date = t => { if (!t) return '—'; const d = new Date(t); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
 DW.esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 DW.initials = u => (u && (u.name || u.email || '?')).trim().charAt(0).toUpperCase();
+
+DW.CATS = { lesson: 'Хичээл', exam: 'Шалгалтын жишээ', pdf: 'PDF материал', news: 'Мэдээ' };
+// Google Drive холбоосыг embed хэлбэрт
+DW.embedUrl = u => { if (!u) return ''; const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; };
+// Энгийн markup: ## гарчиг, - жагсаалт, | хүснэгт |, **тод**
+DW.render = txt => {
+  const inl = t => DW.esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null, table = null, para = [];
+  const flush = () => { if (para.length) out.push('<p>' + para.map(inl).join('<br>') + '</p>'); para = []; if (list) out.push('<ul>' + list.join('') + '</ul>'); list = null; if (table) out.push('<div class="tblw"><table>' + table.map((r, i) => '<tr>' + r.map(c => i ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join('') + '</tr>').join('') + '</table></div>'); table = null; };
+  String(txt || '').split('\n').forEach(raw => {
+    const l = raw.trimEnd();
+    if (!l.trim()) return flush();
+    if (/^##\s/.test(l)) { flush(); out.push('<h3>' + inl(l.replace(/^##\s+/, '')) + '</h3>'); return; }
+    if (/^[-•]\s/.test(l)) { if (para.length || table) flush(); (list = list || []).push('<li>' + inl(l.replace(/^[-•]\s+/, '')) + '</li>'); return; }
+    if (/^\|.*\|$/.test(l)) { if (para.length || list) flush(); if (/^\|[\s:-]+\|/.test(l) && /^[|\s:-]+$/.test(l)) return; (table = table || []).push(l.slice(1, -1).split('|').map(c => c.trim())); return; }
+    if (list || table) flush(); para.push(l);
+  });
+  flush(); return out.join('');
+};
 
 // Nav: [data-auth] холбоосыг нэвтэрсэн эсэхээр солино
 function paintNav() {

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="mn" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Материал — Мөрөөдлийн жим</title>
+<meta name="description" content="Хичээлийн материал, PDF, шалгалтын жишээ.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123C8C">
+<link rel="icon" href="../assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=4">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="../" aria-label="Мөрөөдлийн жим — нүүр"><img src="../assets/logo-mark.svg" alt=""><span><b>Мөрөөдлийн жим</b><small>DREAM WAY · EPS MONGOLIA</small></span></a>
+    <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../materials/">Материал</a><a href="../#info">Мэдээлэл</a></nav>
+    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a>
+      <a class="nav__tel" href="tel:+97688043323">8804-3323</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </div>
+  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../materials/">Материал</a><a href="../#info">Мэдээлэл</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow" style="display:block">Сурагчийн булан</span>
+    <h2>Материал ба шалгалтын жишээ</h2>
+    <p class="lead">Хичээлийн материал, PDF дасгал, EPS-TOPIK шалгалтын жишээ. Шинэ материалыг багш тогтмол нэмнэ.</p>
+  </div>
+</section>
+<main class="wrap mat" id="mat">
+  <div class="loading" id="loading"><span class="spin"></span></div>
+  <div class="hidden" id="list">
+    <div class="mat__bar">
+      <div class="seg" id="cats" role="tablist"></div>
+      <input class="mat__q" id="q" type="search" placeholder="Хайх…" aria-label="Материал хайх">
+    </div>
+    <div class="posts" id="posts"></div>
+  </div>
+  <article class="hidden post" id="post"></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
+  </div>
+</footer>
+<script src="../js/seed-posts.js?v=4"></script>
+<script src="../js/config.js?v=4"></script>
+<script type="module" src="../js/store.js?v=4"></script>
+<script src="../js/main.js?v=4"></script>
+<script type="module" src="../js/materials.js?v=4"></script>
+</body>
+</html>
