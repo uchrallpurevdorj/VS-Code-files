@@ -267,7 +267,7 @@ DW.render = txt => {
 function paintNav() {
   document.querySelectorAll('[data-auth]').forEach(a => {
     const u = DW.user;
-    if (u) { a.href = base() + (DW.isAdmin && a.dataset.auth === 'menu' ? 'admin/' : 'account/'); a.innerHTML = a.dataset.auth === 'menu' ? (DW.isAdmin ? 'Админ' : 'Миний хуудас') : `<span class="av">${DW.esc(DW.initials(u))}</span><span>${DW.isAdmin ? 'Админ' : 'Миний хуудас'}</span>`; a.classList.add('is-in'); }
+    if (u) { a.href = base() + (DW.isAdmin ? 'admin/' : 'account/'); a.innerHTML = a.dataset.auth === 'menu' ? (DW.isAdmin ? 'Админ' : 'Миний хуудас') : `<span class="av">${DW.esc(DW.initials(u))}</span><span>${DW.isAdmin ? 'Админ' : 'Миний хуудас'}</span>`; a.classList.add('is-in'); }
     else { a.href = base() + 'login/'; a.innerHTML = a.dataset.auth === 'menu' ? 'Нэвтрэх' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Нэвтрэх</span>'; a.classList.remove('is-in'); }
   });
 }

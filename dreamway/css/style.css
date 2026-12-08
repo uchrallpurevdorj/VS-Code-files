@@ -606,3 +606,5 @@ a.stat:hover { border-color: var(--primary); }
 .b-unpaid { background: #fdecec; color: var(--accent); }
 .b-none { background: #eef1f6; color: var(--ts); }
 .b-adm { background: #e7edf8; color: var(--primary); }
+.c-adm { background: var(--primary) !important; color: #fff !important; }
+.pc--adm { border-color: var(--primary); background: #f3f6fc; }

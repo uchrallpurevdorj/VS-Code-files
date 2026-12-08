@@ -70,6 +70,7 @@ $('#out').onclick = async () => { await DW.signOut(); location.replace(DW.base()
 
 // «Миний хичээл» картад эрхийн төлөв
 async function loadAccess() {
+  $('#admCard').classList.toggle('hidden', !DW.isAdmin);
   const c = await DW.myAccess(user.uid), card = $('.pc--les');
   card.classList.toggle('is-locked', !c.length && !DW.isAdmin);
   $('#lesInfo').innerHTML = c.length || DW.isAdmin ? '<b style="display:inline;font-size:inherit;color:var(--success)">Нээлттэй ✓</b> · ' + c.map(k => DW.esc((DW.courses[k] || {}).name || k)).join(', ')
