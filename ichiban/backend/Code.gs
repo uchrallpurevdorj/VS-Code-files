@@ -24,11 +24,12 @@ const CONFIG = {
     TEST_AMOUNT: 100,   // Туршилт: бүх нэхэмжлэх 100₮ байна. Жинхэнээр ажиллуулахдаа 0 болгоно.
   },
 
-  // SMS — үйлчилгээ үзүүлэгчийн илгээх URL. {phone}, {text} автоматаар солигдоно.
-  // Жишээ: 'https://SMS-PROVIDER/send?token=XXXX&to={phone}&text={text}'
+  // SMS — Android утас gateway (sms-gate.app апп). Төлбөр ороход үйлчлүүлэгч рүү SMS очно.
+  // Апп → Cloud Server асаах → Start Service → гарч ирсэн Username/Password-ыг энд бичнэ.
   SMS: {
     ENABLED: false,
-    URL: '',
+    USERNAME: '',
+    PASSWORD: '',
   },
 };
 
@@ -101,9 +102,6 @@ function createOrder(d) {
         if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('QPay invoice').setFontWeight('bold').setBackground('#FBE6D2');
       } catch (qErr) { console.error('QPAY', qErr); }
     }
-
-    sms(d.phone, 'Ichiban Catering: Tany zahialgyn kod ' + code + '. Uridchilgaa ' + money(d.deposit) +
-      '. Guilgeenii utga: ' + code + ' ' + latin(d.name) + ' ' + d.phone + '. Lavlah: ' + CONFIG.PHONE);
 
     return {
       ok: true, code: code, emailed: emailed,
@@ -186,21 +184,37 @@ function checkPaid(code) {
       MailApp.sendEmail(CONFIG.OWNER_EMAIL, '✅ ' + code + ' урьдчилгаа QPay-ээр орлоо · ' + row[3],
         code + ' захиалгын урьдчилгаа ' + money(row[9]) + ' QPay-ээр төлөгдлөө. Утас: ' + row[4]);
     } catch (e) { console.error(e); }
-    sms(String(row[4]).replace(/\D/g, ''), 'Ichiban Catering: ' + code + ' zahialgyn uridchilgaa tulugdluu. Bid tantai holbogdono. ' + CONFIG.PHONE);
+    sms(String(row[4]), 'Ichiban Catering: ' + code + ' захиалгын урьдчилгаа ' + money(row[9]) + ' төлөгдлөө. ' +
+      fmtDate(row[10]) + ' ' + fmtTime(row[11]) + ', ' + row[7] + ' хүн. Бид тантай удахгүй холбогдоно. ' + CONFIG.PHONE);
   }
   return { ok: true, paid: paid };
 }
 
 // ---------- SMS ----------
 function sms(phone, text) {
-  if (!CONFIG.SMS.ENABLED || !CONFIG.SMS.URL || !phone) return false;
+  const c = CONFIG.SMS;
+  if (!c.ENABLED || !c.USERNAME || !phone) return false;
+  let num = String(phone).replace(/\D/g, '');
+  if (num.length === 8) num = '976' + num;
   try {
-    const url = CONFIG.SMS.URL.replace('{phone}', encodeURIComponent(phone)).replace('{text}', encodeURIComponent(text));
-    const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    const r = UrlFetchApp.fetch('https://api.sms-gate.app/3rdparty/v1/messages', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Basic ' + Utilities.base64Encode(c.USERNAME + ':' + c.PASSWORD) },
+      payload: JSON.stringify({ textMessage: { text: text }, phoneNumbers: ['+' + num] }),
+    });
     console.log('SMS', r.getResponseCode(), r.getContentText().slice(0, 200));
     return r.getResponseCode() < 300;
   } catch (e) { console.error('SMS', e); return false; }
 }
+
+// SMS-ийг гараар турших: editor дээр testSms-ийг сонгоод Run
+function testSms() {
+  const ok = sms(CONFIG.PHONE, 'Ichiban Catering: SMS туршилт амжилттай ✓');
+  console.log(ok ? 'SMS илгээгдлээ' : 'SMS илгээгдсэнгүй — CONFIG.SMS шалга');
+}
+
+function fmtDate(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Ulaanbaatar', 'yyyy-MM-dd') : String(v); }
+function fmtTime(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Ulaanbaatar', 'HH:mm') : String(v); }
 
 // Кирилл → латин (SMS-д)
 function latin(s) {
