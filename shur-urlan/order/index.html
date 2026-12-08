@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="mn" data-theme="light" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Захиалга — Шүр урлан</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=7">
+</head>
+<body class="opage">
+
+<header class="hdr solid" id="hdr">
+  <a href="../" class="brand" aria-label="Шүр урлан"><span class="mark" aria-hidden="true"></span><span class="word">SHUR URLAN</span></a>
+  <a href="../#collection" class="back"><span aria-hidden="true">←</span> <span data-i18n="o.back">Дэлгүүр рүү буцах</span></a>
+  <div class="tools">
+    <button class="tbtn" id="langBtn" aria-label="Language">EN</button>
+    <button class="tbtn" id="themeBtn" aria-label="Theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
+
+<main class="owrap">
+  <div class="otop">
+    <h1 class="h1" data-i18n="o.title">Захиалга</h1>
+    <ol class="steps" id="steps">
+      <li class="on"><b>1</b><span data-i18n="o.s1">Сагс</span></li>
+      <li><b>2</b><span data-i18n="o.s2">Мэдээлэл</span></li>
+      <li><b>3</b><span data-i18n="o.s3">Илгээх</span></li>
+    </ol>
+  </div>
+
+  <section class="oempty" id="empty" hidden>
+    <span class="omedal" aria-hidden="true"></span>
+    <h2 class="h1" data-i18n="o.empty">Таны сагс хоосон байна</h2>
+    <p data-i18n="o.emptyd">Цуглуулгаас таалагдсан дээлээ сонгоод эргэж ирээрэй.</p>
+    <a href="../#collection" class="btn primary" data-i18n="o.shop">Цуглуулга үзэх</a>
+  </section>
+
+  <form class="ogrid" id="form" novalidate hidden>
+    <div class="ocol">
+      <section class="obox">
+        <div class="obox-h"><span class="num">1</span><h2 data-i18n="o.items">Сонгосон хувцас</h2><span class="ocount" id="itemCount"></span></div>
+        <div id="items"></div>
+        <a href="../#collection" class="addmore">+ <span data-i18n="bag.cont">Үргэлжлүүлэн үзэх</span></a>
+      </section>
+
+      <section class="obox">
+        <div class="obox-h"><span class="num">2</span><h2 data-i18n="o.info">Хүлээн авагч</h2></div>
+        <div class="fields two">
+          <label class="fld"><span data-i18n="o.name">Нэр</span><input name="name" autocomplete="name" required><em data-err="name"></em></label>
+          <label class="fld"><span data-i18n="o.phone">Утасны дугаар</span><div class="pfx"><i>+976</i><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9911 2233" required></div><em data-err="phone"></em></label>
+        </div>
+        <label class="fld"><span data-i18n="o.phone2">Нэмэлт утас (заавал биш)</span><div class="pfx"><i>+976</i><input name="phone2" type="tel" inputmode="numeric"></div></label>
+      </section>
+
+      <section class="obox">
+        <div class="obox-h"><span class="num">3</span><h2 data-i18n="o.method">Хүлээн авах арга</h2></div>
+        <div class="radios">
+          <label class="rcard"><input type="radio" name="method" value="deliv" checked><span class="rdot"></span><span><b data-i18n="o.deliv">Хүргүүлэх</b><small data-i18n="o.delivd">Хаягаар хүргэнэ</small></span>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg></label>
+          <label class="rcard"><input type="radio" name="method" value="pick"><span class="rdot"></span><span><b data-i18n="o.pick">Очиж авах</b><small data-i18n="o.pickd">Үйлдвэр дээрээс</small></span>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 10 12 4l8 6v10H4z"/><path d="M9.5 20v-6h5v6"/></svg></label>
+        </div>
+        <div class="addr" id="addr">
+          <label class="fld"><span data-i18n="o.district">Дүүрэг / аймаг</span><select name="district" id="district"></select><em data-err="district"></em></label>
+          <label class="fld"><span data-i18n="o.addr">Дэлгэрэнгүй хаяг</span><textarea name="address" rows="2" data-i18n-ph="o.addrph"></textarea><em data-err="address"></em></label>
+        </div>
+        <label class="fld"><span data-i18n="o.note">Нэмэлт хүсэлт (заавал биш)</span><textarea name="note" rows="2" data-i18n-ph="o.noteph"></textarea></label>
+      </section>
+    </div>
+
+    <aside class="osum">
+      <div class="sumcard">
+        <h3 data-i18n="o.sum">Захиалгын хураангуй</h3>
+        <div class="stack" id="stack"></div>
+        <dl>
+          <div><dt data-i18n="o.count">Нийт</dt><dd id="sumCount"></dd></div>
+          <div><dt data-i18n="o.price">Үнэ</dt><dd class="muted" data-i18n="o.pricev">Баталгаажуулна</dd></div>
+        </dl>
+        <p class="ferr" id="topErr" role="alert"></p>
+        <button class="btn primary wide" type="submit" data-i18n="o.submit">Захиалга баталгаажуулах</button>
+        <p class="terms" data-i18n="o.terms"></p>
+      </div>
+    </aside>
+  </form>
+
+  <div class="mbar" id="mbar" hidden>
+    <span><b id="mbarCount"></b></span>
+    <button class="btn primary" type="submit" form="form" data-i18n="o.submit">Захиалга баталгаажуулах</button>
+  </div>
+
+  <section class="odone" id="done" hidden>
+    <span class="omedal ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+    <h2 class="h1" data-i18n="o.done">Захиалга бэлэн боллоо</h2>
+    <p class="code"><span data-i18n="o.code">Захиалгын код</span> <b id="code"></b></p>
+    <p class="doned" data-i18n="o.doned"></p>
+    <div class="receipt" id="receipt"></div>
+    <div class="dctas">
+      <button class="btn primary" id="sendBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v11H9l-5 4z"/></svg>&nbsp; <span data-i18n="o.send">Messenger-ээр илгээх</span></button>
+      <button class="btn ghost" id="copyBtn" data-i18n="o.copy">Мессеж хуулах</button>
+    </div>
+    <div class="dlinks"><button id="editBtn" data-i18n="o.edit">Засах</button><button id="clearBtn" data-i18n="o.sent">Илгээсэн үү? Сагсыг хоослох</button></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="../js/shared.js?v=7"></script>
+<script src="../js/order.js?v=7"></script>
+</body>
+</html>

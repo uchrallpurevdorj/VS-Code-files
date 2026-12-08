@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
   <div class="tools">
     <button class="tbtn" id="langBtn" aria-label="Language">EN</button>
     <button class="tbtn" id="themeBtn" aria-label="Theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-    <button class="bagbtn" id="bagBtn"><span data-i18n="bag.btn">Сонгосон</span> <b id="bagCount">0</b></button>
+    <button class="bagbtn" id="bagBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-i18n="bag.btn">Сагс</span> <b class="bagcount">0</b></button>
     <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
   </div>
 </header>
@@ -37,6 +37,11 @@
 <main id="top">
 
 <section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hb"><img src="assets/black-gold-front.jpg" alt="" data-py></div>
+    <div class="hb"><img src="assets/white-tunic-1.jpg" alt="" data-py></div>
+    <div class="hb"><img src="assets/peach-floral.jpg" alt="" data-py></div>
+  </div>
   <div class="hero-copy">
     <p class="label" data-i18n="hero.label">Монголын үндэсний үйлдвэрлэгч</p>
     <h1 class="display" data-i18n-html="hero.title">Үндэсний хээ,<br><em>өнөөгийн</em> хэлбэр</h1>
@@ -45,11 +50,6 @@
       <a href="#collection" class="btn primary" data-i18n="hero.cta">Цуглуулга үзэх</a>
       <a href="#family" class="btn ghost" data-i18n="hero.cta2">Гэр бүлийн сет</a>
     </div>
-  </div>
-  <div class="hero-media">
-    <figure class="hm-main px"><img src="assets/black-gold-front.jpg" alt="Алтан хээтэй хар торгон дээл" data-py></figure>
-    <figure class="hm-side"><img src="assets/peach-floral.jpg" alt="Цэцэгт хээтэй дээл"></figure>
-    <span class="medal" aria-hidden="true"></span>
   </div>
 </section>
 
@@ -106,15 +106,15 @@
   <div class="care-grid">
     <article class="ccard rv">
       <img src="assets/white-tunic-1.jpg" alt="" loading="lazy">
-      <div><h3 data-i18n="care.c1">Загвараа сонго</h3><p data-i18n="care.c1d">Таалагдсан дээлээ размертай нь «Сонгосон» руу нэм.</p></div>
+      <div><h3 data-i18n="care.c1">Загвараа сонго</h3><p data-i18n="care.c1d">Таалагдсан дээлээ размертай нь сагсандаа нэм.</p></div>
     </article>
     <article class="ccard rv">
       <img src="assets/mist-butterfly.jpg" alt="" loading="lazy">
-      <div><h3 data-i18n="care.c2">Messenger-ээр илгээ</h3><p data-i18n="care.c2d">Сонгосон жагсаалтаа нэг товчоор Шүр урлан руу илгээнэ.</p></div>
+      <div><h3 data-i18n="care.c2">Мэдээллээ бөглө</h3><p data-i18n="care.c2d">Нэр, утас, хүргэлтийн хаягаа захиалгын хуудсанд оруулна.</p></div>
     </article>
     <article class="ccard rv">
       <img src="assets/lavender-floral.jpg" alt="" loading="lazy">
-      <div><h3 data-i18n="care.c3">Размер, үнэ баталгаажуул</h3><p data-i18n="care.c3d">Манай ажилтан хэмжээ, үнэ, хүргэлтийг тантай тохирно.</p></div>
+      <div><h3 data-i18n="care.c3">Баталгаажуул</h3><p data-i18n="care.c3d">Захиалгаа Messenger-ээр илгээхэд манай ажилтан үнэ, размер, хүргэлтийг тохирно.</p></div>
     </article>
   </div>
 </section>
@@ -146,18 +146,18 @@
     <div class="sizes" id="mSizes"></div>
     <p class="note" data-i18n="m.note">Үнэ, хэмжээг Messenger-ээр баталгаажуулна.</p>
     <div class="m-ctas">
-      <button class="btn primary" id="mAdd" data-i18n="m.add">Сонгосон руу нэмэх</button>
+      <button class="btn primary" id="mAdd" data-i18n="m.add">Сагсанд нэмэх</button>
       <a class="btn ghost" id="mAsk" target="_blank" rel="noopener" data-i18n="m.ask">Messenger-ээр асуух</a>
     </div>
   </div>
 </aside>
 
 <aside class="bag" id="bag" aria-hidden="true">
-  <div class="bag-h"><h3 data-i18n="bag.title">Сонгосон загварууд</h3><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="bag-h"><h3 data-i18n="bag.title">Таны сагс</h3><button class="x" data-close aria-label="Close">×</button></div>
   <div class="bag-list" id="bagList"></div>
   <div class="bag-f">
-    <p class="note" data-i18n="bag.note">Жагсаалт хуулагдаж Messenger нээгдэнэ. Чатанд буулгаад илгээнэ үү.</p>
-    <button class="btn primary wide" id="sendBtn" data-i18n="bag.send">Messenger-ээр илгээх</button>
+    <a class="btn primary wide" id="checkoutBtn" href="order/" data-i18n="bag.checkout">Захиалга хийх</a>
+    <button class="btn ghost wide" id="contBtn" data-i18n="bag.cont">Үргэлжлүүлэн үзэх</button>
   </div>
 </aside>
 
@@ -166,6 +166,7 @@
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/shared.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
 </body>
 </html>
