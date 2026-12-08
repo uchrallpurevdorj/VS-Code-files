@@ -496,3 +496,11 @@ img.ph-r { object-position: 72% 50%; }
   .fld select { font-size: 14.5px; padding-left: 12px; padding-right: 8px; }
   .route__sub { transform: translateY(22px); }
 }
+/* v6: сургалтын доорх тест */
+.ctest { margin-top: 28px; display: flex; align-items: center; gap: 20px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 22px 26px; }
+.ctest__ic { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: #E7F6EE; color: var(--success); font: 900 22px var(--font); }
+.ctest > div { flex: 1; }
+.ctest b { font: 800 18px var(--font); }
+.ctest p { margin: 4px 0 0; color: var(--ts); font-size: 15.5px; }
+.ctest .btn { flex: none; }
+@media (max-width: 760px) { .ctest { flex-wrap: wrap; padding: 20px; } .ctest > div { flex: 1 1 calc(100% - 72px); } .ctest .btn { width: 100%; justify-content: center; } }

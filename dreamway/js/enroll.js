@@ -53,7 +53,7 @@ form.addEventListener('submit', async e => {
     renderPay($('#payBox'), en, () => {
       $('#payStep').classList.add('hidden'); $('#done').classList.remove('hidden'); $('#s3').classList.add('on');
       $('#code').textContent = en.id;
-      $('#doneText').textContent = `${name}, таны «${c.name}» курсийн суудал баталгаажлаа. Бид ${phone.value} дугаарт холбогдож хичээлийн мэдээллийг өгнө.`;
+      $('#doneText').textContent = `${name}, таны «${c.name}» сургалтын суудал баталгаажлаа. Бид ${phone.value} дугаарт холбогдож хичээлийн мэдээллийг өгнө.`;
       scrollTo({ top: 0, behavior: 'smooth' });
     });
   } catch (err) {

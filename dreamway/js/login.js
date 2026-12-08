@@ -22,7 +22,7 @@ function setTab(t) {
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 setTab(tab);
-if (next.includes('enroll')) $('#sub').textContent = 'Курст бүртгүүлэхийн тулд эхлээд нэвтэрнэ үү.';
+if (next.includes('enroll')) $('#sub').textContent = 'Сургалтад бүртгүүлэхийн тулд эхлээд нэвтэрнэ үү.';
 
 function msg(t, ok) { const m = $('#msg'); m.textContent = t; m.classList.toggle('hidden', !t); m.classList.toggle('alert--ok', !!ok); }
 const check = (id, ok) => { $('#f-' + id).classList.toggle('err', !ok); return ok; };

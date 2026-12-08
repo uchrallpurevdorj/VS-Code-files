@@ -17,7 +17,7 @@ async function loadProfile() {
 async function loadEnrollments() {
   const list = await DW.myEnrollments(user.uid);
   const box = $('#enl');
-  if (!list.length) { box.innerHTML = '<div class="empty">Одоогоор курст бүртгүүлээгүй байна.<br><a class="btn btn--accent" href="../enroll/">Курс сонгох →</a></div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty">Одоогоор сургалтад бүртгүүлээгүй байна.<br><a class="btn btn--accent" href="../enroll/">Сургалт сонгох →</a></div>'; return; }
   box.innerHTML = list.map(e => `
     <div class="en">
       <span class="en__ic c-${DW.esc(e.course)} kr">${KR[e.course] || '한'}</span>

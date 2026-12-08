@@ -11,25 +11,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=5">
+<link rel="stylesheet" href="../css/style.css?v=6">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
 <header class="nav" id="nav">
   <div class="nav__in">
     <a class="brand" href="../" aria-label="Мөрөөдлийн жим — нүүр"><img src="../assets/logo-mark.svg" alt=""><span><b>Мөрөөдлийн жим</b><small>DREAM WAY · EPS MONGOLIA</small></span></a>
-    <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../materials/">Материал</a><a href="../#info">Мэдээлэл</a></nav>
-    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a>
-      <a class="nav__tel" href="tel:+97688043323">8804-3323</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
+    <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Сургалтууд</a><a href="../materials/">Материал</a></nav>
+    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </div>
-  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Курсууд</a><a href="../test/">Онлайн тест</a><a href="../materials/">Материал</a><a href="../#info">Мэдээлэл</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
+  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Сургалтууд</a><a href="../materials/">Материал</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
 </header>
 
 <section class="page-hero">
   <div class="wrap">
     <span class="eyebrow" style="display:block">Админ</span>
     <h2>Удирдлагын самбар</h2>
-    <p class="lead">Бүх сурагч, курсийн бүртгэл, төлбөрийн төлөв.</p>
+    <p class="lead">Бүх сурагч, сургалтын бүртгэл, төлбөрийн төлөв.</p>
   </div>
 </section>
 <main class="wrap adm" id="adm">
@@ -43,13 +42,13 @@
       <div class="stat stat--red"><small>Төлөгдөөгүй</small><b id="stP">0</b></div>
     </div>
     <section class="panel">
-      <h3 class="t" style="display:flex;justify-content:space-between;margin-bottom:16px">Курсийн бүртгэл <button class="sbtn" id="csv">CSV татах</button></h3>
+      <h3 class="t" style="display:flex;justify-content:space-between;margin-bottom:16px">Сургалтын бүртгэл <button class="sbtn" id="csv">CSV татах</button></h3>
       <div class="tools">
         <input id="q" placeholder="Код, нэр, утас, имэйлээр хайх…">
         <select id="fStatus"><option value="">Бүх төлөв</option><option value="paid">Төлөгдсөн</option><option value="unpaid">Төлөгдөөгүй</option></select>
-        <select id="fCourse"><option value="">Бүх курс</option></select>
+        <select id="fCourse"><option value="">Бүх сургалт</option></select>
       </div>
-      <div class="tbl"><table><thead><tr><th>Код</th><th>Сурагч</th><th>Курс / цаг</th><th>Дүн</th><th>Огноо</th><th>Төлөв</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="tbl"><table><thead><tr><th>Код</th><th>Сурагч</th><th>Сургалт / цаг</th><th>Дүн</th><th>Огноо</th><th>Төлөв</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     </section>
     <section class="panel" id="matSec">
       <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px">Материал / блог <a class="sbtn" href="../materials/" target="_blank">Хуудсыг харах ↗</a></h3>
@@ -73,7 +72,7 @@
     </section>
     <section class="panel">
       <h3 class="t" style="margin-bottom:16px">Сурагчид</h3>
-      <div class="tbl"><table><thead><tr><th>Нэр</th><th>Имэйл</th><th>Утас</th><th>Бүртгүүлсэн</th><th>Курс</th></tr></thead><tbody id="users"></tbody></table></div>
+      <div class="tbl"><table><thead><tr><th>Нэр</th><th>Имэйл</th><th>Утас</th><th>Бүртгүүлсэн</th><th>Сургалт</th></tr></thead><tbody id="users"></tbody></table></div>
     </section>
   </div>
 </main>
@@ -82,10 +81,10 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/seed-posts.js?v=5"></script>
-<script src="../js/config.js?v=5"></script>
-<script type="module" src="../js/store.js?v=5"></script>
-<script src="../js/main.js?v=5"></script>
-<script type="module" src="../js/admin.js?v=5"></script>
+<script src="../js/seed-posts.js?v=6"></script>
+<script src="../js/config.js?v=6"></script>
+<script type="module" src="../js/store.js?v=6"></script>
+<script src="../js/main.js?v=6"></script>
+<script type="module" src="../js/admin.js?v=6"></script>
 </body>
 </html>

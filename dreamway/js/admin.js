@@ -48,7 +48,7 @@ function draw() {
 ['#q', '#fStatus', '#fCourse'].forEach(s => $(s).addEventListener('input', draw));
 
 $('#csv').onclick = () => {
-  const head = ['Код', 'Нэр', 'Утас', 'Имэйл', 'Курс', 'Цаг', 'Түвшин', 'Дүн', 'Огноо', 'Төлөв', 'Тэмдэглэл'];
+  const head = ['Код', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Түвшин', 'Дүн', 'Огноо', 'Төлөв', 'Тэмдэглэл'];
   const rows = filtered().map(e => [e.id, e.name, e.phone, e.email, e.courseName, e.time, e.level, e.price, DW.date(e.createdAt), e.status === 'paid' ? 'Төлөгдсөн' : 'Төлөгдөөгүй', e.note || '']);
   const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'dreamway-burtgel.csv'; a.click();

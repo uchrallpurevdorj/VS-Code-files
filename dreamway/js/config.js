@@ -19,7 +19,7 @@ window.DREAMWAY = {
   // Админ хуудсанд нэвтрэх имэйлүүд (firestore.rules доторх жагсаалттай ижил байх ёстой).
   ADMINS: ['uchrall.purevdorj@gmail.com'],
 
-  // Курсийн үнэ (сайтад харуулах). Жинхэнэ төлөх дүнг сервер (Code.gs PRICES) өөрөө тооцно.
+  // Сургалтын үнэ (сайтад харуулах). Жинхэнэ төлөх дүнг сервер (Code.gs PRICES) өөрөө тооцно.
   COURSES: {
     basic:     { name: 'EPS-TOPIK анхан шат',     price: 450000 },
     intensive: { name: 'Шалгалтын эрчимжүүлсэн', price: 550000 },

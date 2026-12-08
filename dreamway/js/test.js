@@ -59,9 +59,9 @@
     $('#qPanel').classList.add('hidden'); $('#rPanel').classList.remove('hidden');
     $('#score').textContent = `${score}/${Q.length}`;
     requestAnimationFrame(() => requestAnimationFrame(() => { $('#ringFg').style.strokeDashoffset = 465 - 465 * score / Q.length; }));
-    const [title, text] = score >= 9 ? ['Гайхалтай!', 'Та суурь мэдлэг сайтай байна. Шалгалтын эрчимжүүлсэн курсээр бүрэн бэлтгээрэй.']
-      : score >= 6 ? ['Сайн байна!', 'Суурь бий. Эрчимжүүлсэн эсвэл онлайн хосолсон курс танд тохирно.']
-      : ['Эхлэл сайн байна!', 'Анхан шатны курсээр цагаан толгойноос эхлээд алхам алхмаар ахиулъя.'];
+    const [title, text] = score >= 9 ? ['Гайхалтай!', 'Та суурь мэдлэг сайтай байна. Шалгалтын эрчимжүүлсэн сургалтаар бүрэн бэлтгээрэй.']
+      : score >= 6 ? ['Сайн байна!', 'Суурь бий. Эрчимжүүлсэн эсвэл онлайн хосолсон сургалт танд тохирно.']
+      : ['Эхлэл сайн байна!', 'Анхан шатны сургалтаар цагаан толгойноос эхлээд алхам алхмаар ахиулъя.'];
     $('#rTitle').textContent = (timeout ? 'Хугацаа дууслаа. ' : '') + title; $('#rText').textContent = text;
     $('#review').innerHTML = Q.map((q, i) => { const ok = ans[i] === q.a;
       return `<div><span class="tick" style="background:${ok ? 'var(--success)' : 'var(--accent)'}">${ok ? '✓' : '✕'}</span><span><b class="kr">${q.mn ? q.box : q.box}</b> — зөв хариулт: <b class="${q.kr ? 'kr' : ''}">${q.o[q.a]}</b>${!ok && ans[i] !== null ? `<br><span class="muted">Таны хариулт: ${q.o[ans[i]]}</span>` : ''}${ans[i] === null ? '<br><span class="muted">Хариулаагүй</span>' : ''}</span></div>`; }).join('');
