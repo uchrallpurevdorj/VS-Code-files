@@ -25,10 +25,11 @@ service cloud.firestore {
       match /tests/{tid} {
         allow read: if me(uid) || isAdmin();
         allow create: if me(uid)
-          && request.resource.data.keys().hasOnly(['score', 'total', 'createdAt'])
-          && request.resource.data.total == 10
+          && request.resource.data.keys().hasOnly(['score', 'total', 'mode', 'createdAt'])
+          && request.resource.data.total is int
+          && request.resource.data.total >= 1 && request.resource.data.total <= 40
           && request.resource.data.score is int
-          && request.resource.data.score >= 0 && request.resource.data.score <= 10;
+          && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total;
       }
     }
 
@@ -54,6 +55,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['title', 'category', 'summary', 'body', 'pdfUrl', 'published', 'author', 'createdAt', 'updatedAt'])
         && okStr(request.resource.data.title, 140) && okStr(request.resource.data.body, 20000)
         && request.resource.data.published is bool;
+      allow delete: if isAdmin();
+    }
+
+    // Тестийн асуулт: нийтэлсэн асуултыг хэн ч уншина (нэвтрээгүй хүн ч тест өгнө), зөвхөн админ бичнэ
+    match /questions/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['section', 'topic', 'prompt', 'box', 'audioUrl', 'options', 'answer', 'explain', 'published', 'author', 'createdAt', 'updatedAt'])
+        && request.resource.data.section in ['reading', 'listening']
+        && request.resource.data.options is list && request.resource.data.options.size() == 4
+        && request.resource.data.answer is int && request.resource.data.answer >= 0 && request.resource.data.answer <= 3
+        && okStr(request.resource.data.prompt, 200) && okStr(request.resource.data.box, 600);
       allow delete: if isAdmin();
     }
   }

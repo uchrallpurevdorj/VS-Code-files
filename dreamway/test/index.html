@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Онлайн kEPS дасгал тест — Мөрөөдлийн жим</title>
-<meta name="description" content="EPS-TOPIK шалгалтын жишгээр бэлтгэсэн 10 асуулттай үнэгүй дасгал тест.">
+<meta name="description" content="EPS-TOPIK шалгалтын жишгээр бэлтгэсэн үнэгүй онлайн тест: 10 асуулттай дасгал болон 40 асуулттай EPS жишиг шалгалт.">
 <meta name="theme-color" content="#123C8C">
 <link rel="icon" href="../assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=7">
+<link rel="stylesheet" href="../css/style.css?v=8">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -27,13 +27,30 @@
   <div class="wrap">
     <a class="crumb" href="../">← Нүүр хуудас</a>
     <span class="eyebrow" style="display:block">Онлайн kEPS тест</span>
-    <h2>Дасгал тест · 10 асуулт</h2>
-    <p class="lead">Үгийн сан, өгүүлбэр, тэмдэглэгээ, цаг хугацааны асуултууд. 10 минутын хугацаатай. Дуусаад оноо, зөв хариултаа харна.</p>
+    <h2 id="tTitle">Онлайн тест</h2>
+    <p class="lead" id="tLead">Уншлага, сонсголын асуултууд. Дуусаад оноо, зөв хариултаа шууд харна.</p>
   </div>
 </section>
 
 <main class="wrap tst" id="tst">
-  <div class="panel" id="qPanel">
+  <div class="modes" id="start">
+    <div class="loading" id="tLoading"><span class="spin"></span></div>
+    <button class="mode hidden" data-mode="practice">
+      <span class="mode__tag">Дасгал</span>
+      <b>Дасгал тест</b>
+      <span class="mode__meta">10 асуулт · 10 минут · уншлага + сонсгол</span>
+      <span class="muted">Богино хугацаанд түвшингээ шалгах. Асуултууд удаа бүр өөр гарна.</span>
+      <span class="btn btn--line">Эхлэх →</span>
+    </button>
+    <button class="mode mode--eps hidden" data-mode="eps">
+      <span class="mode__tag">EPS жишиг</span>
+      <b>EPS-TOPIK жишиг шалгалт</b>
+      <span class="mode__meta">40 асуулт · 50 минут · 200 оноо</span>
+      <span class="muted">Жинхэнэ шалгалтын бүтэц: эхлээд 20 уншлага, дараа нь 20 сонсгол.</span>
+      <span class="btn btn--accent">Эхлэх →</span>
+    </button>
+  </div>
+  <div class="panel hidden" id="qPanel">
     <div class="tst__bar"><b id="qCount">Асуулт 1 / 10</b><span class="timer" id="timer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="tLeft">10:00</span></span></div>
     <div class="prog"><i id="prog"></i></div>
     <div id="qBody" aria-live="polite"></div>
@@ -44,7 +61,7 @@
   </div>
 
   <div class="panel result hidden" id="rPanel">
-    <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="74" fill="none" stroke="#EEF3FB" stroke-width="14"/><circle id="ringFg" cx="85" cy="85" r="74" fill="none" stroke="#123C8C" stroke-width="14" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465" style="transition:stroke-dashoffset 1.2s cubic-bezier(.3,0,.2,1)"/></svg><b id="score">0/10</b></div>
+    <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="74" fill="none" stroke="#EEF3FB" stroke-width="14"/><circle id="ringFg" cx="85" cy="85" r="74" fill="none" stroke="#123C8C" stroke-width="14" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465" style="transition:stroke-dashoffset 1.2s cubic-bezier(.3,0,.2,1)"/></svg><b id="score">0/10</b></div><p id="pts"></p>
     <h2 id="rTitle">Сайн байна!</h2>
     <p class="lead" id="rText" style="margin:10px auto 0;max-width:520px"></p>
     <p class="note" id="saveMsg" style="max-width:520px;margin:16px auto 0"></p>
@@ -55,8 +72,8 @@
     </div>
   </div>
 
-  <aside class="panel" id="aside">
-    <b>Асуултууд</b>
+  <aside class="panel hidden" id="aside">
+    <b>Асуултууд</b><div class="secs" id="secs"></div>
     <div class="grid10" id="grid"></div>
     <p class="note">Хариулсан асуулт хөх өнгөөр тэмдэглэгдэнэ. Аль ч асуулт руу буцаж болно.</p>
     <button class="btn btn--accent btn--block" id="finish" style="margin-top:14px">Тест дуусгах</button>
@@ -68,9 +85,10 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/config.js?v=7"></script>
-<script type="module" src="../js/store.js?v=7"></script>
-<script src="../js/main.js?v=7"></script>
-<script src="../js/test.js?v=7"></script>
+<script src="../js/config.js?v=8"></script>
+<script type="module" src="../js/store.js?v=8"></script>
+<script src="../js/main.js?v=8"></script>
+<script src="../js/seed-questions.js?v=8"></script>
+<script type="module" src="../js/test.js?v=8"></script>
 </body>
 </html>

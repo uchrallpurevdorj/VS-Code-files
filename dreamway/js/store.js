@@ -76,7 +76,11 @@ function demoBackend() {
     async getPost(id) { const ps = ls.get('posts', null) || seedDemo(); return ps[id] || null; },
     async savePost(p) { const ps = ls.get('posts', null) || seedDemo(); const id = p.id || 'p' + Date.now().toString(36); ps[id] = { ...ps[id], ...p, id, createdAt: (ps[id] && ps[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('posts', ps); return id; },
     async deletePost(id) { const ps = ls.get('posts', null) || seedDemo(); delete ps[id]; ls.set('posts', ps); },
+    async listQuestions(all) { const qs = ls.get('questions', null) || seedQ(); return Object.values(qs).filter(q => all || q.published).sort((a, b) => a.createdAt - b.createdAt); },
+    async saveQuestion(q) { const qs = ls.get('questions', null) || seedQ(); const id = q.id || 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); qs[id] = { ...qs[id], ...q, id, createdAt: (qs[id] && qs[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('questions', qs); return id; },
+    async deleteQuestion(id) { const qs = ls.get('questions', null) || seedQ(); delete qs[id]; ls.set('questions', qs); },
   };
+  function seedQ() { const qs = {}; (window.DW_QSEED || []).forEach((q, i) => { const id = 'qs' + i; qs[id] = { ...q, id, published: true, createdAt: Date.now() + i, updatedAt: Date.now() }; }); if (Object.keys(qs).length) ls.set('questions', qs); return qs; }
   function seedDemo() { const ps = {}; (window.DW_SEED || []).forEach((p, i) => { const id = 'seed' + i; ps[id] = { ...p, id, published: true, createdAt: Date.now() - i * 864e5, updatedAt: Date.now() }; }); ls.set('posts', ps); return ps; }
 }
 
@@ -138,6 +142,17 @@ async function firebaseBackend(cfg) {
       data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'posts'), data); return r.id;
     },
     async deletePost(id) { await F.deleteDoc(F.doc(db, 'posts', id)); },
+    async listQuestions(all) {
+      const col = F.collection(db, 'questions');
+      const q = await F.getDocs(all ? col : F.query(col, F.where('published', '==', true)));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt), updatedAt: ms(d.data().updatedAt) })).sort((a, b) => a.createdAt - b.createdAt);
+    },
+    async saveQuestion(p) {
+      const { id, ...data } = p; data.updatedAt = F.serverTimestamp();
+      if (id) { await F.updateDoc(F.doc(db, 'questions', id), data); return id; }
+      data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'questions'), data); return r.id;
+    },
+    async deleteQuestion(id) { await F.deleteDoc(F.doc(db, 'questions', id)); },
   };
 }
 
@@ -175,6 +190,7 @@ DW.date = t => { if (!t) return '—'; const d = new Date(t); return d.getFullYe
 DW.esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 DW.initials = u => (u && (u.name || u.email || '?')).trim().charAt(0).toUpperCase();
 
+DW.SECTIONS = { reading: 'Уншлага', listening: 'Сонсгол' };
 DW.CATS = { lesson: 'Хичээл', exam: 'Шалгалтын жишээ', pdf: 'PDF материал', news: 'Мэдээ' };
 // Google Drive холбоосыг embed хэлбэрт
 DW.embedUrl = u => { if (!u) return ''; const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; };

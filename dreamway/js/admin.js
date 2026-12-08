@@ -106,5 +106,83 @@ $('#seed').onclick = async () => {
 };
 loadPosts().catch(e => { $('#plist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
+// ---- Тестийн асуулт ----
+let QS = [], qf = '';
+const HG = /[가-힣]/;
+const qSecUI = () => {
+  const L = $('#qsec').value === 'listening';
+  $('#qboxL').textContent = L ? 'Сонсох солонгос текст (хөтөч уншина)' : 'Солонгос текст (дэлгэц дээр харагдана, заавал биш)';
+  $('#qboxH').innerHTML = L ? 'Нэг хүн ярих бол: <b class="kr">작업 중에는 안전모를 쓰세요.</b> · Яриа бол: <b class="kr">가: 어디에 가요? 나: 마트에 가요.</b>' : 'Жишээ: <b class="kr">사과</b> · <b class="kr">금연</b> · <b class="kr">저는 몽골 ( ) 입니다.</b>';
+  $('#f-qaudio').classList.toggle('hidden', !L); $('#qplay').classList.toggle('hidden', !L);
+};
+$('#qsec').onchange = qSecUI; qSecUI();
+$('#qplay').onclick = () => {
+  const url = $('#qaudio').value.trim(), t = $('#qbox').value.trim();
+  if (url) { new Audio(url).play().catch(() => alert('Аудио тоглуулж чадсангүй.')); return; }
+  if (!t || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[가나]\s*:/g, ' ')); u.lang = 'ko-KR'; u.rate = .85;
+  const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u);
+};
+const qReset = () => { $('#qform').reset(); $('#qid').value = ''; $('#qpub').checked = true; $('#qsave').textContent = 'Асуулт нэмэх'; $('#qcancel').classList.add('hidden'); ['#f-qprompt', '#f-qbox', '#f-qopts', '#f-qaudio'].forEach(x => $(x).classList.remove('err')); qSecUI(); };
+function qDraw() {
+  const l = QS.filter(q => !qf || q.section === qf);
+  $('#qlist').innerHTML = l.map((q, n) => `<div class="pli"><span class="badge ${q.section === 'listening' ? 'badge--accent' : ''}">${q.section === 'listening' ? '🎧 Сонсгол' : 'Уншлага'}</span>
+    <b title="${DW.esc(q.prompt)}"><span class="${HG.test(q.box) ? 'kr' : ''}">${DW.esc(q.box || q.prompt)}</span> <small class="muted">→ ${DW.esc((q.options || [])[q.answer] || '')}</small></b>
+    ${q.published ? '' : '<small class="muted">Ноорог</small>'}<button class="sbtn" data-qedit="${DW.esc(q.id)}">Засах</button><button class="sbtn" data-qdel="${DW.esc(q.id)}">Устгах</button></div>`).join('')
+    || '<p class="muted">Асуулт алга. Дээрх формоор нэмнэ үү.</p>';
+  $('#qfilter').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === qf));
+}
+async function loadQs() {
+  QS = await DW.listQuestions(true);
+  const pub = QS.filter(q => q.published), r = pub.filter(q => q.section === 'reading').length, l = pub.filter(q => q.section === 'listening').length;
+  const okEps = r >= 20 && l >= 20;
+  $('#qStat').innerHTML = `Нийтэлсэн: <b>Уншлага ${r}</b> · <b>Сонсгол ${l}</b> · ${okEps ? '<span style="color:var(--success);font-weight:800">EPS жишиг шалгалт бүтэн (20+20) ✓</span>' : `<span style="color:var(--accent);font-weight:800">EPS жишиг шалгалтад тус бүр 20 хэрэгтэй</span>`}. Асуулт олон байх тусам тест удаа бүр өөр гарна.`;
+  $('#qseed').classList.toggle('hidden', QS.length > 0 || !(window.DW_QSEED || []).length);
+  qDraw();
+}
+$('#qfilter').onclick = e => { const b = e.target.closest('button'); if (b) { qf = b.dataset.f; qDraw(); } };
+$('#qlist').onclick = async e => {
+  const ed = e.target.closest('[data-qedit]'), del = e.target.closest('[data-qdel]');
+  if (ed) {
+    const q = QS.find(x => x.id === ed.dataset.qedit); if (!q) return;
+    $('#qid').value = q.id; $('#qsec').value = q.section; $('#qtopic').value = q.topic || ''; $('#qprompt').value = q.prompt || ''; $('#qbox').value = q.box || '';
+    $('#qaudio').value = q.audioUrl || ''; $('#qexp').value = q.explain || ''; $('#qpub').checked = !!q.published;
+    document.querySelectorAll('.qo').forEach((x, i) => { x.value = (q.options || [])[i] || ''; });
+    document.querySelectorAll('[name=qans]').forEach(x => { x.checked = +x.value === +q.answer; });
+    qSecUI(); $('#qsave').textContent = 'Хадгалах'; $('#qcancel').classList.remove('hidden'); $('#qform').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (del) {
+    const q = QS.find(x => x.id === del.dataset.qdel);
+    if (!q || !confirm('Энэ асуултыг устгах уу?')) return;
+    del.disabled = true;
+    try { await DW.deleteQuestion(q.id); await loadQs(); } catch (err) { alert(DW.friendly(err)); del.disabled = false; }
+  }
+};
+$('#qcancel').onclick = qReset;
+$('#qform').onsubmit = async e => {
+  e.preventDefault();
+  const section = $('#qsec').value, prompt = $('#qprompt').value.trim(), box = $('#qbox').value.trim(), audioUrl = $('#qaudio').value.trim();
+  const options = [...document.querySelectorAll('.qo')].map(x => x.value.trim());
+  const answer = +document.querySelector('[name=qans]:checked').value;
+  const bad = { '#f-qprompt': !prompt, '#f-qbox': section === 'listening' && !box && !audioUrl, '#f-qopts': options.some(o => !o), '#f-qaudio': !!audioUrl && !/^https:\/\//.test(audioUrl) };
+  Object.entries(bad).forEach(([k, v]) => $(k).classList.toggle('err', v));
+  if (Object.values(bad).some(Boolean)) return;
+  const btn = $('#qsave'); btn.disabled = true;
+  try {
+    const data = { section, topic: $('#qtopic').value.trim(), prompt, box, audioUrl: section === 'listening' ? audioUrl : '', options, answer, explain: $('#qexp').value.trim(), published: $('#qpub').checked, author: user.email };
+    if ($('#qid').value) data.id = $('#qid').value;
+    await DW.saveQuestion(data);
+    $('#qmsg').innerHTML = '<div class="alert alert--ok">Хадгаллаа ✓</div>'; setTimeout(() => $('#qmsg').innerHTML = '', 2500);
+    const keep = section; qReset(); $('#qsec').value = keep; qSecUI(); await loadQs();
+  } catch (err) { $('#qmsg').innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; }
+  btn.disabled = false;
+};
+$('#qseed').onclick = async () => {
+  const b = $('#qseed'); b.disabled = true; b.textContent = 'Нэмж байна…';
+  try { for (const q of window.DW_QSEED) await DW.saveQuestion({ ...q, published: true, author: user.email }); await loadQs(); }
+  catch (err) { alert(DW.friendly(err)); b.disabled = false; b.textContent = 'Жишээ асуулт нэмэх (40)'; }
+};
+loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
+
 await load().catch(e => { $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
 }

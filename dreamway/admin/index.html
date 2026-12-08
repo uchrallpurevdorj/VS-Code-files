@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=7">
+<link rel="stylesheet" href="../css/style.css?v=8">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -70,6 +70,32 @@
       <div class="plist" id="plist"></div>
       <button class="sbtn hidden" id="seed" style="margin-top:14px">Жишээ материал нэмэх (4)</button>
     </section>
+    <section class="panel" id="qSec">
+      <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Тестийн асуулт <a class="sbtn" href="../test/" target="_blank">Тестийг харах ↗</a></h3>
+      <p class="muted" id="qStat" style="margin:0 0 16px;font-size:14.5px"></p>
+      <form class="pform" id="qform" novalidate>
+        <input type="hidden" id="qid">
+        <div class="row2">
+          <div class="fld" style="margin:0"><label for="qsec">Хэсэг</label><select id="qsec"><option value="reading">Уншлага</option><option value="listening">Сонсгол</option></select></div>
+          <div class="fld" style="margin:0"><label for="qtopic">Сэдэв</label><input id="qtopic" maxlength="40" placeholder="Үгийн сан, Тэмдэглэгээ, Яриа…"></div>
+        </div>
+        <div class="fld" id="f-qprompt" style="margin:0"><label for="qprompt">Асуулт (монголоор)</label><input id="qprompt" maxlength="200" placeholder="Энэ үг юу гэсэн утгатай вэ?"><span class="em">Асуултаа бичнэ үү</span></div>
+        <div class="fld" id="f-qbox" style="margin:0"><label for="qbox" id="qboxL">Солонгос текст (дэлгэц дээр харагдана)</label><textarea id="qbox" maxlength="600" style="min-height:80px" class="kr"></textarea><span class="em">Сонсголын асуултад солонгос текст заавал хэрэгтэй</span></div>
+        <p class="hint" id="qboxH">Жишээ: 사과 · 금연 · 저는 몽골 ( ) 입니다.</p>
+        <div class="fld hidden" id="f-qaudio" style="margin:0"><label for="qaudio">Аудио холбоос (заавал биш)</label><input id="qaudio" type="url" placeholder="https://…mp3"><span class="em">https:// -ээр эхэлсэн холбоос</span></div>
+        <button class="sbtn hidden" type="button" id="qplay" style="justify-self:start">▶ Туршиж сонсох</button>
+        <div class="fld" id="f-qopts" style="margin:0"><label>Хариултууд (зөвийг нь сонгоно)</label>
+          <div class="qopts"><label class="qopt"><input type="radio" name="qans" value="0" checked><span>1</span><input class="qo" maxlength="120" placeholder="Хариулт 1"></label><label class="qopt"><input type="radio" name="qans" value="1"><span>2</span><input class="qo" maxlength="120" placeholder="Хариулт 2"></label><label class="qopt"><input type="radio" name="qans" value="2"><span>3</span><input class="qo" maxlength="120" placeholder="Хариулт 3"></label><label class="qopt"><input type="radio" name="qans" value="3"><span>4</span><input class="qo" maxlength="120" placeholder="Хариулт 4"></label></div>
+          <span class="em">4 хариултаа бүгдийг бөглөнө үү</span></div>
+        <div class="fld" style="margin:0"><label for="qexp">Тайлбар (дүнгийн дараа харагдана, заавал биш)</label><input id="qexp" maxlength="300"></div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="qpub" checked style="width:18px;height:18px"> Нийтлэх (тестэд орно)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn--accent" type="submit" id="qsave">Асуулт нэмэх</button><button class="btn btn--ghost hidden" type="button" id="qcancel">Болих</button></div>
+        <div id="qmsg"></div>
+      </form>
+      <div class="seg" id="qfilter" style="margin-top:22px"><button type="button" data-f="" aria-selected="true">Бүгд</button><button type="button" data-f="reading">Уншлага</button><button type="button" data-f="listening">Сонсгол</button></div>
+      <div class="plist" id="qlist"></div>
+      <button class="sbtn hidden" id="qseed" style="margin-top:14px">Жишээ асуулт нэмэх (40)</button>
+    </section>
     <section class="panel">
       <h3 class="t" style="margin-bottom:16px">Сурагчид</h3>
       <div class="tbl"><table><thead><tr><th>Нэр</th><th>Имэйл</th><th>Утас</th><th>Бүртгүүлсэн</th><th>Сургалт</th></tr></thead><tbody id="users"></tbody></table></div>
@@ -81,10 +107,11 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/seed-posts.js?v=7"></script>
-<script src="../js/config.js?v=7"></script>
-<script type="module" src="../js/store.js?v=7"></script>
-<script src="../js/main.js?v=7"></script>
-<script type="module" src="../js/admin.js?v=7"></script>
+<script src="../js/seed-questions.js?v=8"></script>
+<script src="../js/seed-posts.js?v=8"></script>
+<script src="../js/config.js?v=8"></script>
+<script type="module" src="../js/store.js?v=8"></script>
+<script src="../js/main.js?v=8"></script>
+<script type="module" src="../js/admin.js?v=8"></script>
 </body>
 </html>

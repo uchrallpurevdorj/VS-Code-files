@@ -45,13 +45,13 @@ $('#payClose').onclick = () => { stopPay && stopPay(); $('#paySec').classList.ad
 async function loadTests() {
   const t = await DW.myTests(user.uid);
   const box = $('#tests');
-  if (!t.length) { box.innerHTML = '<div class="empty">Тест өгөөгүй байна. 10 асуулттай дасгал тестээ өгч оноогоо хадгалаарай.<br><a class="btn" href="../test/">Тест өгөх →</a></div>'; return; }
+  if (!t.length) { box.innerHTML = '<div class="empty">Тест өгөөгүй байна. Дасгал эсвэл EPS жишиг тест өгч оноогоо хадгалаарай.<br><a class="btn" href="../test/">Тест өгөх →</a></div>'; return; }
   const last = t.slice(0, 10).reverse();
   const best = Math.max(...t.map(x => x.score / x.total));
   box.innerHTML = `
     <div class="bars">${last.map(x => `<span class="${x.score / x.total === best ? 'hi' : ''}" style="height:${Math.max(6, x.score / x.total * 100)}%"><i>${x.score}</i></span>`).join('')}</div>
     <p class="muted" style="font-size:14px;margin:0 0 12px">Сүүлийн ${last.length} тест · хамгийн өндөр <b style="color:var(--primary)">${Math.round(best * 100)}%</b> · нийт ${t.length} удаа</p>
-    <div class="tl">${t.slice(0, 5).map(x => `<div><span>${DW.date(x.createdAt)}</span><b>${x.score}/${x.total}</b></div>`).join('')}</div>`;
+    <div class="tl">${t.slice(0, 5).map(x => `<div><span>${DW.date(x.createdAt)} · ${x.mode === 'eps' ? 'EPS жишиг' : 'Дасгал'}</span><b>${x.mode === 'eps' ? Math.round(x.score / x.total * 200) + '/200 · ' : ''}${x.score}/${x.total}</b></div>`).join('')}</div>`;
 }
 
 $('#phone').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
