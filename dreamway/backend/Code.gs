@@ -4,8 +4,8 @@
  * Зөвхөн CONFIG-ийг засна. Тохируулах заавар: SETUP.md
  */
 const CONFIG = {
-  FIREBASE_PROJECT_ID: '',      // Firebase → Project settings → Project ID
-  FIREBASE_API_KEY: '',         // Firebase web config-ийн apiKey (нууц биш)
+  FIREBASE_PROJECT_ID: 'dream-way-a9618',      // Firebase → Project settings → Project ID
+  FIREBASE_API_KEY: 'AIzaSyDWdPv_cee69F-o3NulAiQzZlhOKV2TF_c',         // Firebase web config-ийн apiKey (нууц биш)
   OWNER_EMAIL: 'ENDEE_GMAIL@gmail.com',
   PHONE: '8804-3323',
   SHEET_NAME: 'Төлбөр',

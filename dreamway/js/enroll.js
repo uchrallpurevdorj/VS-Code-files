@@ -1,4 +1,4 @@
-import { renderPay } from './pay.js?v=2';
+import { renderPay } from './pay.js?v=3';
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 
