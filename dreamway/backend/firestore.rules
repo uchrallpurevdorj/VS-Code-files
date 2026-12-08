@@ -9,7 +9,7 @@ service cloud.firestore {
     function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email in ['uchrall.purevdorj@gmail.com'];
+        && request.auth.token.email in ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'];
     }
     // Курсийн үнэ — сайтаас ирсэн үнэ үүнтэй таарахгүй бол бүртгэл үүсэхгүй
     function priceOf(c) { return {'basic': 450000, 'intensive': 550000, 'online': 390000}[c]; }

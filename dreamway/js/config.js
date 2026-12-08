@@ -17,7 +17,7 @@ window.DREAMWAY = {
   API_URL: '',
 
   // Админ хуудсанд нэвтрэх имэйлүүд (firestore.rules доторх жагсаалттай ижил байх ёстой).
-  ADMINS: ['uchrall.purevdorj@gmail.com'],
+  ADMINS: ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'],
 
   // Сургалтын үнэ (сайтад харуулах). Жинхэнэ төлөх дүнг сервер (Code.gs PRICES) өөрөө тооцно.
   COURSES: {
