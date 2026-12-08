@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Захиалга өгөх — Ichiban Catering</title>
-<meta name="description" content="Ichiban Catering буфет захиалга: сет, хүний тоогоо сонгоод мэдээллээ бөглөхөд Gmail-ээр код очно, тэр кодоор 50% урьдчилгаагаа төлнө.">
+<meta name="description" content="Ichiban Catering буфет захиалга: сет, хүний тоогоо сонгоод мэдээллээ бөглөөд 50% урьдчилгаагаа банкны аппаар төлнө. Төлбөр ормогц баталгаажуулалт Gmail-ээр очно.">
 <meta name="theme-color" content="#F7F5F0">
 <link rel="icon" href="../assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,11 +95,11 @@
       <!-- Step 2: details -->
       <section class="card locked" id="s2" aria-disabled="true">
         <h2>Дэлгэрэнгүй мэдээлэл</h2>
-        <p class="sub">Мэдээллээ бөглөөд илгээхэд таны Gmail хаяг руу <b>захиалгын код</b> очно. Тэр кодыг урьдчилгаа шилжүүлэхдээ гүйлгээний утган дээр бичнэ.</p>
+        <p class="sub">Мэдээллээ бөглөөд <b>захиалгын код</b> авна. Дараа нь 50% урьдчилгаагаа төлөхөд захиалга баталгаажиж, Gmail хаяг руу тань мэдэгдэл очно.</p>
         <form class="form" id="orderForm" novalidate>
           <div class="f"><label for="fName">Нэр</label><input id="fName" name="name" placeholder="Таны нэр" autocomplete="name" required></div>
           <div class="f"><label for="fPhone">Утас</label><input id="fPhone" name="phone" type="tel" inputmode="tel" placeholder="8888-8888" autocomplete="tel" required></div>
-          <div class="f full"><label for="fEmail">Gmail хаяг</label><input id="fEmail" name="email" type="email" inputmode="email" placeholder="tanii.ner@gmail.com" autocomplete="email" required><span class="hint">Захиалгын код энэ хаяг руу очно.</span></div>
+          <div class="f full"><label for="fEmail">Gmail хаяг</label><input id="fEmail" name="email" type="email" inputmode="email" placeholder="tanii.ner@gmail.com" autocomplete="email" required><span class="hint">Төлбөр орсны дараа баталгаажуулах имэйл энэ хаяг руу очно.</span></div>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="f"><label for="fDate">Огноо</label><input id="fDate" name="date" type="date" required></div>
           <div class="f"><label for="fTime">Эхлэх цаг</label><input id="fTime" name="time" type="time" value="18:00" required></div>
@@ -129,7 +129,7 @@
         <h2>Урьдчилгаа төлөх</h2>
         <div class="code-box">
           <div><small>Таны захиалгын код</small><b id="oCode">——</b></div>
-          <p id="mailNote">Код таны Gmail рүү илгээгдэнэ.</p>
+          <p id="mailNote">Энэ кодоо хадгалж аваарай.</p>
         </div>
         <div class="pay-amt"><small>Шилжүүлэх дүн · 50% урьдчилгаа</small><b data-out="deposit">₮975,000</b></div>
         <div class="qpay" id="qpayBox" hidden>
@@ -157,8 +157,8 @@
       <!-- Done -->
       <section class="card done-card" id="done" hidden>
         <i>✓</i>
-        <h2>Захиалга хүлээн авлаа</h2>
-        <p>Урьдчилгаа шалгагдсаны дараа бид тантай утсаар холбогдож захиалгыг баталгаажуулна. Захиалгын код: <b id="doneCode" style="color:var(--ink)"></b></p>
+        <h2 id="doneTitle">Захиалга хүлээн авлаа</h2>
+        <p id="doneText">Урьдчилгаа шалгагдсаны дараа бид тантай утсаар холбогдож захиалгыг баталгаажуулна. Захиалгын код: <b id="doneCode" style="color:var(--ink)"></b></p>
         <p id="doneSum" style="color:var(--ink);font-weight:500"></p>
         <a class="btn btn-line" href="tel:+97688029415">Залгах · 8802-9415</a>
       </section>
@@ -176,7 +176,7 @@
         <div class="dep"><small>Одоо төлөх · 50% урьдчилгаа</small><b data-out="deposit">₮975,000</b></div>
         <p class="rest">Үлдэгдэл <span data-out="rest">₮975,000</span></p>
         <button type="button" class="btn btn-red btn-block" id="next">Үргэлжлүүлэх →</button>
-        <p class="tiny">Код Gmail-ээр очно. Урьдчилгаа орсны дараа захиалга баталгаажна.</p>
+        <p class="tiny">Урьдчилгаа орсны дараа захиалга баталгаажиж, Gmail-ээр мэдэгдэл очно.</p>
       </div>
       <div class="help">
         <b>Тусламж хэрэгтэй юу?</b><span>Утсаар захиалах боломжтой</span><br>
@@ -239,6 +239,6 @@
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../js/main.js" defer></script>
 <script src="../js/config.js?v=4" defer></script>
-<script src="../js/order.js?v=5" defer></script>
+<script src="../js/order.js?v=7" defer></script>
 </body>
 </html>

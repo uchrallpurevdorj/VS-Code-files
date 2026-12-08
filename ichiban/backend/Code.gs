@@ -91,11 +91,15 @@ function createOrder(d) {
     if (CONFIG.QPAY.ENABLED) {
       try {
         qpay = qpayInvoice(code, d, memo);
-        sh.getRange(sh.getLastRow(), 17).setValue(qpay.invoice_id);
-        if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('QPay invoice').setFontWeight('bold').setBackground('#FBE6D2');
       } catch (qErr) {
         console.error('QPAY', qErr);
         emailed = sendCustomerMail(d, code, memo);   // QPay ажиллахгүй бол гар шилжүүлгийн заавар явуулна
+      }
+      if (qpay) {
+        try {
+          sh.getRange(sh.getLastRow(), 17).setValue(qpay.invoice_id);
+          if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('QPay invoice').setFontWeight('bold').setBackground('#FBE6D2');
+        } catch (e) { console.error('SHEET', e); }
       }
     }
 

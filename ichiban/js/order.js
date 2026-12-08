@@ -1,4 +1,4 @@
-// Ichiban Catering — order flow: set + people → details (code to Gmail) → 50% deposit with code in memo
+// Ichiban Catering — order flow: set + people → details (code) → 50% deposit (QPay) → confirmation mail after payment
 (() => {
   const SETS = {
     1: { name: 'SET 1', price: 39000, img: '../assets/set1.jpg' },
@@ -161,7 +161,7 @@
     $('#mailNote').innerHTML = order.emailed
       ? `Код болон төлбөрийн мэдээллийг <b>${order.email}</b> хаяг руу илгээлээ. Spam хавтсаа бас шалгаарай.`
       : 'Энэ кодоо хадгалж аваарай.';
-    sendBtn.classList.remove('loading'); sendBtn.classList.add('sent'); sendBtn.querySelector('span').textContent = 'Код илгээгдлээ ✓';
+    sendBtn.classList.remove('loading'); sendBtn.classList.add('sent'); sendBtn.querySelector('span').textContent = order.emailed ? 'Код илгээгдлээ ✓' : 'Код гарлаа ✓';
     form.querySelectorAll('input,select,textarea,.toggle button').forEach(el => el.disabled = true);
     $('#s1').classList.add('locked');
     if (res && res.qpay) {
@@ -173,14 +173,23 @@
   form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f) f.classList.remove('bad'); fErr.textContent = ''; });
 
   // QPay: bank app deeplinks + QR + auto-confirm
-  function showDone() {
+  function showDone(viaQpay) {
+    if (viaQpay) {
+      $('#doneTitle').textContent = 'Төлбөр орлоо — захиалга баталгаажлаа';
+      $('#doneText').innerHTML = `Баталгаажуулах имэйлийг <b>${order.email}</b> хаяг руу илгээлээ (Spam хавтсаа бас шалгаарай). Бид тантай удахгүй утсаар холбогдоно. Захиалгын код: <b id="doneCode" style="color:var(--ink)"></b>`;
+    }
     $('#doneCode').textContent = order.code;
     $('#doneSum').textContent = `${order.set} · ${order.people} хүн · ${order.date} ${order.time} · Нийт ${fmt(order.total)}`;
     ['#s1', '#s2', '#s3'].forEach(id => $(id).hidden = true);
     $('#done').hidden = false;
     nextBtn.hidden = true;
     stepper.forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
-    go($('#done'), 'start');
+    // Хуудас богиносох тул layout шинэчлэгдсэний дараа гүйлгэнэ
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = $('#done');
+      if (window.__lenis) { window.__lenis.resize && window.__lenis.resize(); window.__lenis.scrollTo(el, { offset: -100, immediate: true }); }
+      else window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 100);
+    }));
   }
   function showQpay(q) {
     $('#manualPay').hidden = true;
@@ -194,7 +203,7 @@
       if (++tries > 240) { clearInterval(poll); return; } // ~20 мин
       try {
         const r = await api({ action: 'check', code: order.code });
-        if (r && r.paid) { clearInterval(poll); showDone(); }
+        if (r && r.paid) { clearInterval(poll); showDone(true); }
       } catch (_) {}
     }, 5000);
   }
