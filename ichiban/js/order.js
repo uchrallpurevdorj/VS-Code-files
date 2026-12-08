@@ -148,7 +148,7 @@
     let res;
     try { res = await api(data); }
     catch (err) {
-      fErr.textContent = 'Илгээж чадсангүй. Дахин оролдох эсвэл 8802-9415 руу залгана уу.';
+      fErr.textContent = 'Илгээж чадсангүй. Дахин оролдох эсвэл 8802-9415 руу залгана уу. (' + (err && err.message || err) + ')'; console.error('ICHIBAN API', err);
       sendBtn.disabled = false; sendBtn.classList.remove('loading'); sendBtn.querySelector('span').textContent = 'Код авах';
       return;
     }
