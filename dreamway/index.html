@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -156,16 +156,37 @@
           </div>
         </article>
       </div>
-      <div class="ctest rv">
-        <span class="ctest__ic" aria-hidden="true">✓</span>
-        <div><b>Аль сургалт тохирохоо мэдэхгүй байна уу?</b><p>10 асуулттай үнэгүй тест өгөөд түвшингээ мэдээрэй. Дуусахад танд тохирох сургалтыг санал болгоно.</p></div>
-        <a class="btn btn--line" href="test/">Түвшин тогтоох тест <span class="arr">→</span></a>
+    </div>
+  </section>
+
+  <!-- QUIZ TEASER -->
+  <section class="sec" id="test">
+    <div class="wrap">
+      <div class="quiz rv">
+        <div>
+          <span class="eyebrow">Онлайн тест</span>
+          <h2>Өөрийгөө 1 минутад шалгаарай</h2>
+          <p class="lead">kEPS шалгалтын жишгээр бэлтгэсэн 10 асуулттай дасгал тест. Үнэгүй, бүртгэлгүй. Дуусахад оноо, зөв хариултаа шууд харна.</p>
+          <a class="btn btn--white" href="test/">Бүтэн тест өгөх <span class="arr">→</span></a>
+        </div>
+        <div class="qcard" id="miniQuiz">
+          <div class="qcard__top"><span>Үгийн сан</span><span>Жишээ асуулт</span></div>
+          <div class="qcard__word">안전모</div>
+          <p class="qcard__q">Энэ үг юу гэсэн утгатай вэ?</p>
+          <div class="opts">
+            <button class="opt" data-ok="0"><i>1</i>Ажлын бээлий</button>
+            <button class="opt" data-ok="1"><i>2</i>Хамгаалалтын малгай</button>
+            <button class="opt" data-ok="0"><i>3</i>Аюулгүйн бүс</button>
+            <button class="opt" data-ok="0"><i>4</i>Ажлын гутал</button>
+          </div>
+          <div class="qcard__fb" aria-live="polite"></div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- COMMUNITY -->
-  <section class="sec" id="community">
+  <section class="sec sec--tint" id="community">
     <div class="wrap">
       <div class="sec__head">
         <div><span class="eyebrow rv">Хамт олон</span><h2 class="rv">Зөвхөн хичээл биш</h2></div>
@@ -184,7 +205,7 @@
   </section>
 
   <!-- INFO -->
-  <section class="sec sec--tint" id="info">
+  <section class="sec" id="info">
     <div class="wrap">
       <div class="sec__head">
         <div><span class="eyebrow rv">Мэдээлэл</span><h2 class="rv">Түгээмэл асуулт</h2></div>
@@ -243,8 +264,8 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="js/config.js?v=6"></script>
-<script type="module" src="js/store.js?v=6"></script>
-<script src="js/main.js?v=6"></script>
+<script src="js/config.js?v=7"></script>
+<script type="module" src="js/store.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
 </body>
 </html>
