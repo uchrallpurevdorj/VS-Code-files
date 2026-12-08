@@ -164,7 +164,10 @@
     sendBtn.classList.remove('loading'); sendBtn.classList.add('sent'); sendBtn.querySelector('span').textContent = 'Код илгээгдлээ ✓';
     form.querySelectorAll('input,select,textarea,.toggle button').forEach(el => el.disabled = true);
     $('#s1').classList.add('locked');
-    if (res && res.qpay) showQpay(res.qpay);
+    if (res && res.qpay) {
+      showQpay(res.qpay);
+      $('#mailNote').innerHTML = `Урьдчилгаа төлөгдмөгц захиалга баталгаажиж, <b>${order.email}</b> хаяг руу баталгаажуулах имэйл очно.`;
+    }
     goStep(3);
   });
   form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f) f.classList.remove('bad'); fErr.textContent = ''; });

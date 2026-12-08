@@ -75,30 +75,17 @@ function createOrder(d) {
   try {
     const sh = sheet();
     const code = uniqueCode(sh);
-    sh.appendRow([code, new Date(), 'Төлбөр хүлээгдэж байна', d.name, "'" + d.phone, d.email, d.set, +d.people,
+    sh.appendRow([code, new Date(), CONFIG.QPAY.ENABLED ? 'Төлөгдөөгүй' : 'Төлбөр хүлээгдэж байна', d.name, "'" + d.phone, d.email, d.set, +d.people,
       +d.total, +d.deposit, d.date, d.time, d.location, d.type, d.tables || '', d.note || '']);
     const memo = code + ' ' + d.name + ' ' + d.phone;
 
+    // QPay асаалттай бол имэйл ЗӨВХӨН төлбөр орсны дараа очно (checkPaid).
+    // QPay унтраалттай (гар шилжүүлэг) үед л одоо код илгээнэ.
     let emailed = false;
-    try {
-      MailApp.sendEmail({
-        to: d.email,
-        subject: 'Ichiban Catering — захиалгын код ' + code,
-        htmlBody: customerMail(d, code, memo),
-        name: 'Ichiban Catering',
-        replyTo: CONFIG.OWNER_EMAIL,
-      });
-      emailed = true;
-    } catch (mailErr) { console.error(mailErr); }
-
-    try {
-      MailApp.sendEmail({
-        to: CONFIG.OWNER_EMAIL,
-        subject: '🆕 Шинэ захиалга ' + code + ' · ' + d.name + ' · ' + d.people + ' хүн',
-        htmlBody: ownerMail(d, code, memo),
-        name: 'Ichiban сайт',
-      });
-    } catch (mailErr) { console.error(mailErr); }
+    if (!CONFIG.QPAY.ENABLED) {
+      emailed = sendCustomerMail(d, code, memo);
+      sendOwnerMail(d, code, memo, '🆕 Шинэ захиалга (төлбөр хүлээгдэж байна) ');
+    }
 
     let qpay = null;
     if (CONFIG.QPAY.ENABLED) {
@@ -106,7 +93,10 @@ function createOrder(d) {
         qpay = qpayInvoice(code, d, memo);
         sh.getRange(sh.getLastRow(), 17).setValue(qpay.invoice_id);
         if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('QPay invoice').setFontWeight('bold').setBackground('#FBE6D2');
-      } catch (qErr) { console.error('QPAY', qErr); }
+      } catch (qErr) {
+        console.error('QPAY', qErr);
+        emailed = sendCustomerMail(d, code, memo);   // QPay ажиллахгүй бол гар шилжүүлгийн заавар явуулна
+      }
     }
 
     return {
@@ -130,6 +120,42 @@ function markPaid(code) {
       'Захиалга ' + code + '-ийн урьдчилгаа орсон эсэхийг дансаа шалгаад Sheet дээр төлвийг "Баталгаажсан" болгоорой.');
   } catch (e) { console.error(e); }
   return { ok: true };
+}
+
+// ---------- Mail ----------
+function sendCustomerMail(d, code, memo) {
+  try {
+    MailApp.sendEmail({ to: d.email, subject: 'Ichiban Catering — захиалгын код ' + code,
+      htmlBody: customerMail(d, code, memo), name: 'Ichiban Catering', replyTo: CONFIG.OWNER_EMAIL });
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+
+function sendOwnerMail(d, code, memo, prefix) {
+  try {
+    MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, subject: prefix + code + ' · ' + d.name + ' · ' + d.people + ' хүн',
+      htmlBody: ownerMail(d, code, memo), name: 'Ichiban сайт' });
+  } catch (e) { console.error(e); }
+}
+
+// Sheet-ийн мөрөөс захиалгын объект
+function rowToOrder(r) {
+  return { name: r[3], phone: String(r[4]), email: r[5], set: r[6], people: r[7], total: r[8], deposit: r[9],
+    date: fmtDate(r[10]), time: fmtTime(r[11]), location: r[12], type: r[13], tables: r[14], note: r[15] };
+}
+
+function paidMail(d, code) {
+  return '<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;color:#1A1816">' +
+    '<h2 style="margin:0 0 6px">Захиалга баталгаажлаа ✅</h2>' +
+    '<p style="color:#5E5D59;margin:0 0 20px">Сайн байна уу, ' + esc(d.name) + '. Таны урьдчилгаа амжилттай орлоо.</p>' +
+    '<div style="background:#1A1816;color:#fff;border-radius:14px;padding:20px 22px">' +
+      '<div style="font-size:12px;letter-spacing:.08em;color:#bbb">ЗАХИАЛГЫН КОД</div>' +
+      '<div style="font-size:36px;font-weight:700;letter-spacing:.14em">' + code + '</div></div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:20px">' + rowsHtml([
+      ['Сет', d.set], ['Хүний тоо', d.people + ' хүн'], ['Огноо', d.date + ' ' + d.time], ['Байршил', d.location],
+      ['Нийт дүн', money(d.total)], ['Төлсөн урьдчилгаа', money(d.deposit)], ['Үлдэгдэл', money(d.total - d.deposit)]]) + '</table>' +
+    '<p style="color:#5E5D59;font-size:13px;margin-top:24px">Бид тантай удахгүй утсаар холбогдож дэлгэрэнгүйг тохирно. Асуух зүйл байвал ' + CONFIG.PHONE + ' руу залгаарай.</p>' +
+    '</div>';
 }
 
 // ---------- QPay ----------
@@ -185,11 +211,20 @@ function checkPaid(code) {
   const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: row[16], offset: { page_number: 1, page_limit: 100 } });
   const paid = (j.rows || []).some(p => p.payment_status === 'PAID');
   if (paid) {
-    sh.getRange(i + 2, 3).setValue('Төлөгдсөн ✓ (QPay)');
+    // Давхар имэйл явуулахаас сэргийлнэ (сайтын шалгалт + QPay callback зэрэг ирж болно)
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
     try {
-      MailApp.sendEmail(CONFIG.OWNER_EMAIL, '✅ ' + code + ' урьдчилгаа QPay-ээр орлоо · ' + row[3],
-        code + ' захиалгын урьдчилгаа ' + money(row[9]) + ' QPay-ээр төлөгдлөө. Утас: ' + row[4]);
+      if (String(sh.getRange(i + 2, 3).getValue()).indexOf('Төлөгдсөн') === 0) return { ok: true, paid: true };
+      sh.getRange(i + 2, 3).setValue('Төлөгдсөн ✓ (QPay)');
+      SpreadsheetApp.flush();
+    } finally { lock.releaseLock(); }
+    const o = rowToOrder(row);
+    try {
+      MailApp.sendEmail({ to: o.email, subject: 'Ichiban Catering — захиалга баталгаажлаа ' + code,
+        htmlBody: paidMail(o, code), name: 'Ichiban Catering', replyTo: CONFIG.OWNER_EMAIL });
     } catch (e) { console.error(e); }
+    sendOwnerMail(o, code, code + ' ' + o.name + ' ' + o.phone, '✅ ТӨЛӨГДСӨН захиалга ');
     sms(String(row[4]), 'Ichiban Catering: ' + code + ' захиалгын урьдчилгаа ' + money(row[9]) + ' төлөгдлөө. ' +
       fmtDate(row[10]) + ' ' + fmtTime(row[11]) + ', ' + row[7] + ' хүн. Бид тантай удахгүй холбогдоно. ' + CONFIG.PHONE);
   }
