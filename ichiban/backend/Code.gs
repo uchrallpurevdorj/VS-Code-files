@@ -37,11 +37,12 @@ const HEADERS = ['Код', 'Огноо (илгээсэн)', 'Төлөв', 'Нэ�
   'Арга хэмжээний огноо', 'Цаг', 'Байршил', 'Төрөл', 'Ширээ сандал', 'Нэмэлт хүсэлт'];
 
 // Давхар захиалгаас сэргийлэх:
-//  · нэг өдөр дээд тал нь MAX_PER_DAY захиалга, хоорондоо дор хаяж GAP_MIN минутын зайтай
+//  · нэг захиалга эхлэх цагаасаа SLOT_HOURS цаг эзэлнэ
+//  · аль ч мөчид зэрэг MAX_AT_ONCE хүртэл захиалга давхцаж болно
 //  · түүнээс илүүг сайт авахгүй — хэрэглэгч ажилтантай залгаж тохирно
 //  · төлөгдөөгүй захиалга кодоо авснаас хойш HOLD_MIN минут цагаа түр барина
 //  · захиалгыг цуцалбал Sheet дээр "Төлөв"-ийг "Цуцалсан" болгоход тэр цаг дахин нээгдэнэ
-const BOOKING = { MAX_PER_DAY: 2, GAP_MIN: 30, HOLD_MIN: 30 };
+const BOOKING = { SLOT_HOURS: 4, MAX_AT_ONCE: 2, HOLD_MIN: 30 };
 
 function doPost(e) {
   try {
@@ -49,7 +50,7 @@ function doPost(e) {
     if (d.action === 'create') return json(createOrder(d));
     if (d.action === 'paid') return json(markPaid(d.code));
     if (d.action === 'check') return json(checkPaid(d.code));
-    if (d.action === 'busy') return json({ ok: true, max: BOOKING.MAX_PER_DAY, gapMin: BOOKING.GAP_MIN, busy: upcomingBusy() });
+    if (d.action === 'busy') return json({ ok: true, slotHours: BOOKING.SLOT_HOURS, max: BOOKING.MAX_AT_ONCE, busy: upcomingBusy() });
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
@@ -86,7 +87,7 @@ function createOrder(d) {
     // Тэр өдөр ойрхон цагт өөр захиалга байвал авахгүй (lock дотор — хоёр хүн зэрэг илгээсэн ч давхардахгүй)
     let clash = [];
     try { clash = conflicts(activeBookings(sh), d.date, d.time); } catch (e) { console.error('CLASH', e); }
-    if (clash.length) return { ok: false, error: 'busy', full: sameDay(activeBookingsSafe(sh), d.date).length >= BOOKING.MAX_PER_DAY, busy: clash };
+    if (clash.length) return { ok: false, error: 'busy', busy: clash };
     const code = uniqueCode(sh);
     sh.appendRow([code, new Date(), CONFIG.QPAY.ENABLED ? 'Төлөгдөөгүй' : 'Төлбөр хүлээгдэж байна', d.name, "'" + d.phone, d.email, d.set, +d.people,
       +d.total, +d.deposit, "'" + d.date, "'" + d.time, d.location, d.type, d.tables || '', d.note || '']);
@@ -309,17 +310,22 @@ function activeBookings(sh) {
   return out;
 }
 function sameDay(list, date) { return list.filter(b => b.date === date); }
-function activeBookingsSafe(sh) { try { return activeBookings(sh); } catch (e) { return []; } }
-// Шинэ захиалга авч болохгүй шалтгаан: өдөр дүүрсэн бол тэр өдрийн бүх захиалга, эс бөгөөс 30 минутаас ойр байгаа захиалгууд
-function conflicts(list, date, time) {
-  const t = mins(time), day = sameDay(list, date);
-  if (day.length >= BOOKING.MAX_PER_DAY) return day;
-  return day.filter(b => Math.abs(mins(b.time) - t) < BOOKING.GAP_MIN);
+// t цагаас эхлэх SLOT_HOURS цагийн хугацаанд зэрэг явагдах захиалгын хамгийн их тоо
+function peakAt(times, t) {
+  const G = BOOKING.SLOT_HOURS * 60;
+  const pts = [t].concat(times.filter(b => b > t && b < t + G));
+  return Math.max.apply(null, pts.map(p => times.filter(b => b <= p && p < b + G).length));
 }
-// Төлөгдсөн захиалга өөрөө орсны дараа дүрэм зөрчигдсөн эсэх
+// Шинэ захиалга авч болохгүй бол давхцаж буй захиалгуудыг буцаана (болох бол хоосон)
+function conflicts(list, date, time) {
+  const t = mins(time), G = BOOKING.SLOT_HOURS * 60;
+  const day = sameDay(list, date), times = day.map(b => mins(b.time));
+  if (peakAt(times, t) < BOOKING.MAX_AT_ONCE) return [];
+  return day.filter(b => Math.abs(mins(b.time) - t) < G);
+}
+// Төлөгдсөн захиалга (өөрөө жагсаалтад орсон) дүрэм зөрчсөн эсэх
 function overbooked(list, date, time) {
-  const t = mins(time), day = sameDay(list, date);
-  return day.length > BOOKING.MAX_PER_DAY || day.filter(b => Math.abs(mins(b.time) - t) < BOOKING.GAP_MIN).length > 1;
+  return peakAt(sameDay(list, date).map(b => mins(b.time)), mins(time)) > BOOKING.MAX_AT_ONCE;
 }
 function upcomingBusy() {
   const today = Utilities.formatDate(new Date(), 'Asia/Ulaanbaatar', 'yyyy-MM-dd');
