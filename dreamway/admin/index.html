@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=11">
+<link rel="stylesheet" href="../css/style.css?v=12">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -49,6 +49,27 @@
         <select id="fCourse"><option value="">Бүх сургалт</option></select>
       </div>
       <div class="tbl"><table><thead><tr><th>Код</th><th>Сурагч</th><th>Сургалт / цаг</th><th>Дүн</th><th>Огноо</th><th>Төлөв</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <section class="panel" id="lSec">
+      <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Видео хичээл <a class="sbtn" href="../lessons/" target="_blank">Сурагчийн харагдац ↗</a></h3>
+      <p class="muted" style="margin:0 0 16px;font-size:14.5px">Видеогоо YouTube-д <b>Unlisted (Жагсаалтад ороогүй)</b> байдлаар байршуулаад холбоосыг нь энд оруулна. Хичээлийг зөвхөн тухайн сургалтын төлбөрийг төлсөн сурагч үзнэ.</p>
+      <form class="pform" id="lform" novalidate>
+        <input type="hidden" id="lid">
+        <div class="fld" id="f-lurl" style="margin:0"><label for="lurl">YouTube холбоос</label><input id="lurl" type="url" placeholder="https://youtu.be/…  эсвэл  https://www.youtube.com/watch?v=…"><span class="em">YouTube-ийн зөв холбоос оруулна уу</span></div>
+        <div class="lprev hidden" id="lprev"><img alt=""><span class="muted">Видео олдлоо ✓</span></div>
+        <div class="fld" id="f-ltitle" style="margin:0"><label for="ltitle">Хичээлийн гарчиг</label><input id="ltitle" maxlength="140" placeholder="1.1 Эгшиг үсэг ㅏ ㅓ ㅗ ㅜ"><span class="em">Гарчгаа бичнэ үү</span></div>
+        <div class="row3">
+          <div class="fld" style="margin:0"><label for="lcourse">Сургалт</label><select id="lcourse"><option value="all">Бүх сургалт</option></select></div>
+          <div class="fld" style="margin:0"><label for="lchap">Бүлэг</label><input id="lchap" maxlength="80" list="lchaps" placeholder="Бүлэг 1: Хангыл"><datalist id="lchaps"></datalist></div>
+          <div class="fld" style="margin:0"><label for="lorder">Дараалал</label><input id="lorder" type="number" min="0" step="1" placeholder="1"></div>
+        </div>
+        <div class="fld" style="margin:0"><label for="lbody">Тайлбар / тэмдэглэл (заавал биш)</label><textarea id="lbody" maxlength="20000" style="min-height:120px" placeholder="## Шинэ үгс&#10;- 사과 — алим"></textarea></div>
+        <div class="fld" id="f-lpdf" style="margin:0"><label for="lpdf">PDF / материалын холбоос (заавал биш)</label><input id="lpdf" type="url" placeholder="https://drive.google.com/…"><span class="em">https:// -ээр эхэлсэн холбоос</span></div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="lpub" checked style="width:18px;height:18px"> Нийтлэх (сурагчдад харагдана)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn--accent" type="submit" id="lsave">Хичээл нэмэх</button><button class="btn btn--ghost hidden" type="button" id="lcancel">Болих</button></div>
+        <div id="lmsg"></div>
+      </form>
+      <div class="plist" id="llist"></div>
     </section>
     <section class="panel" id="matSec">
       <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px">Материал / блог <a class="sbtn" href="../materials/" target="_blank">Хуудсыг харах ↗</a></h3>
@@ -107,11 +128,11 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/seed-questions.js?v=11"></script>
-<script src="../js/seed-posts.js?v=11"></script>
-<script src="../js/config.js?v=11"></script>
-<script type="module" src="../js/store.js?v=11"></script>
-<script src="../js/main.js?v=11"></script>
-<script type="module" src="../js/admin.js?v=11"></script>
+<script src="../js/seed-questions.js?v=12"></script>
+<script src="../js/seed-posts.js?v=12"></script>
+<script src="../js/config.js?v=12"></script>
+<script type="module" src="../js/store.js?v=12"></script>
+<script src="../js/main.js?v=12"></script>
+<script type="module" src="../js/admin.js?v=12"></script>
 </body>
 </html>
