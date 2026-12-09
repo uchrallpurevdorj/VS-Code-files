@@ -88,6 +88,30 @@ function demoBackend() {
     async listQuestions(all) { const qs = ls.get('questions', null) || seedQ(); return Object.values(qs).filter(q => all || q.published).sort((a, b) => a.createdAt - b.createdAt); },
     async saveQuestion(q) { const qs = ls.get('questions', null) || seedQ(); const id = q.id || 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); qs[id] = { ...qs[id], ...q, id, createdAt: (qs[id] && qs[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('questions', qs); return id; },
     async deleteQuestion(id) { const qs = ls.get('questions', null) || seedQ(); delete qs[id]; ls.set('questions', qs); },
+    // ---------------- Community ----------------
+    async listTeachers() { const t = ls.get('teachers', {}); return Object.keys(t).map(uid => ({ uid, ...t[uid] })); },
+    async setTeacher(uid, on, info = {}) { const t = ls.get('teachers', {}); if (on) t[uid] = { name: info.name || '', email: info.email || '', createdAt: Date.now() }; else delete t[uid]; ls.set('teachers', t); },
+    async isTeacher(uid) { return !!ls.get('teachers', {})[uid]; },
+    async cPosts() { return Object.values(ls.get('cposts', {})); },
+    async cCreate(p) {
+      const imgs = ls.get('cimgs', {}), ids = p.imgs.map(d => { const id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); imgs[id] = d; return id; });
+      ls.set('cimgs', imgs);
+      const ps = ls.get('cposts', {}), id = 'c' + Date.now().toString(36);
+      ps[id] = { ...p, imgs: ids, id, createdAt: Date.now() }; ls.set('cposts', ps); return id;
+    },
+    async cImg(id) { return ls.get('cimgs', {})[id] || ''; },
+    async cDelete(post) { const ps = ls.get('cposts', {}); delete ps[post.id]; ls.set('cposts', ps); const im = ls.get('cimgs', {}); (post.imgs || []).forEach(i => delete im[i]); ls.set('cimgs', im); },
+    async cPin(id, on) { const ps = ls.get('cposts', {}); if (ps[id]) ps[id].pinned = on; ls.set('cposts', ps); },
+    async cMeta(post, uid) {
+      const lk = ls.get('clikes', {})[post.id] || [], vt = ls.get('cvotes', {})[post.id] || {}, cm = ls.get('ccom', {})[post.id] || [];
+      const votes = (post.poll || []).map((_, i) => Object.values(vt).filter(v => v === i).length);
+      return { likes: lk.length, liked: lk.includes(uid), comments: cm.length, votes, myVote: uid in vt ? vt[uid] : null };
+    },
+    async cLike(pid, uid, on) { const a = ls.get('clikes', {}); const s = new Set(a[pid] || []); on ? s.add(uid) : s.delete(uid); a[pid] = [...s]; ls.set('clikes', a); },
+    async cVote(pid, uid, opt) { const a = ls.get('cvotes', {}); a[pid] = a[pid] || {}; if (opt === null) delete a[pid][uid]; else a[pid][uid] = opt; ls.set('cvotes', a); },
+    async cComments(pid) { return (ls.get('ccom', {})[pid] || []).slice().sort((a, b) => a.createdAt - b.createdAt); },
+    async cComment(pid, c) { const a = ls.get('ccom', {}); (a[pid] = a[pid] || []).push({ ...c, id: 'm' + Date.now().toString(36), createdAt: Date.now() }); ls.set('ccom', a); },
+    async cDelComment(pid, cid) { const a = ls.get('ccom', {}); a[pid] = (a[pid] || []).filter(c => c.id !== cid); ls.set('ccom', a); },
   };
   function seedQ() { const qs = {}; (window.DW_QSEED || []).forEach((q, i) => { const id = 'qs' + i; qs[id] = { ...q, id, published: true, createdAt: Date.now() + i, updatedAt: Date.now() }; }); if (Object.keys(qs).length) ls.set('questions', qs); return qs; }
   function seedDemo() { const ps = {}; (window.DW_SEED || []).forEach((p, i) => { const id = 'seed' + i; ps[id] = { ...p, id, published: true, createdAt: Date.now() - i * 864e5, updatedAt: Date.now() }; }); ls.set('posts', ps); return ps; }
@@ -201,6 +225,43 @@ async function firebaseBackend(cfg) {
       data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'questions'), data); return r.id;
     },
     async deleteQuestion(id) { await F.deleteDoc(F.doc(db, 'questions', id)); },
+    // ---------------- Community ----------------
+    async listTeachers() { return (await F.getDocs(F.collection(db, 'teachers'))).docs.map(d => ({ uid: d.id, ...d.data() })); },
+    async setTeacher(uid, on, info = {}) { const r = F.doc(db, 'teachers', uid); on ? await F.setDoc(r, { name: info.name || '', email: info.email || '', createdAt: F.serverTimestamp() }) : await F.deleteDoc(r); },
+    async isTeacher(uid) { try { return (await F.getDoc(F.doc(db, 'teachers', uid))).exists(); } catch { return false; } },
+    async cPosts() {
+      const q = await F.getDocs(F.query(F.collection(db, 'cposts'), F.orderBy('createdAt', 'desc'), F.limit(60)));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt) || Date.now() }));
+    },
+    async cCreate(p) {
+      const uid = auth.currentUser.uid;
+      const ids = await Promise.all(p.imgs.map(async data => (await F.addDoc(F.collection(db, 'cimgs'), { uid, data, createdAt: F.serverTimestamp() })).id));
+      const r = await F.addDoc(F.collection(db, 'cposts'), { ...p, uid, imgs: ids, createdAt: F.serverTimestamp() });
+      return r.id;
+    },
+    async cImg(id) { const s = await F.getDoc(F.doc(db, 'cimgs', id)); return s.exists() ? s.data().data : ''; },
+    async cDelete(post) {
+      await F.deleteDoc(F.doc(db, 'cposts', post.id));
+      await Promise.all((post.imgs || []).map(i => F.deleteDoc(F.doc(db, 'cimgs', i)).catch(() => {})));
+    },
+    async cPin(id, on) { await F.updateDoc(F.doc(db, 'cposts', id), { pinned: on }); },
+    async cMeta(post, uid) {
+      const base_ = F.doc(db, 'cposts', post.id);
+      const [lc, cc, mine, votes] = await Promise.all([
+        F.getCountFromServer(F.collection(base_, 'likes')), F.getCountFromServer(F.collection(base_, 'comments')),
+        F.getDoc(F.doc(base_, 'likes', uid)), (post.poll || []).length ? F.getDocs(F.collection(base_, 'votes')) : null]);
+      const v = (post.poll || []).map(() => 0); let myVote = null;
+      if (votes) votes.docs.forEach(d => { const o = d.data().opt; if (v[o] !== undefined) v[o]++; if (d.id === uid) myVote = o; });
+      return { likes: lc.data().count, liked: mine.exists(), comments: cc.data().count, votes: v, myVote };
+    },
+    async cLike(pid, uid, on) { const r = F.doc(db, 'cposts', pid, 'likes', uid); on ? await F.setDoc(r, { at: F.serverTimestamp() }) : await F.deleteDoc(r); },
+    async cVote(pid, uid, opt) { const r = F.doc(db, 'cposts', pid, 'votes', uid); await F.deleteDoc(r).catch(() => {}); if (opt !== null) await F.setDoc(r, { opt, at: F.serverTimestamp() }); },
+    async cComments(pid) {
+      const q = await F.getDocs(F.collection(db, 'cposts', pid, 'comments'));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt) || Date.now() })).sort((a, b) => a.createdAt - b.createdAt);
+    },
+    async cComment(pid, c) { await F.addDoc(F.collection(db, 'cposts', pid, 'comments'), { ...c, uid: auth.currentUser.uid, createdAt: F.serverTimestamp() }); },
+    async cDelComment(pid, cid) { await F.deleteDoc(F.doc(db, 'cposts', pid, 'comments', cid)); },
   };
 }
 
@@ -243,6 +304,17 @@ DW.date = t => { if (!t) return '—'; const d = new Date(t); return d.getFullYe
 DW.esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 DW.initials = u => (u && (u.name || u.email || '?')).trim().charAt(0).toUpperCase();
 
+// Community-ийн эрх: 'admin' | 'teacher' | 'student' (төлбөр төлсөн) | null
+DW.myRole = async () => {
+  await DW.ready; const u = DW.user; if (!u || !u.verified) return null;
+  if (DW.isAdmin) return 'admin';
+  if (await DW.isTeacher(u.uid)) return 'teacher';
+  try { return (await DW.myAccess(u.uid)).length ? 'student' : null; } catch { return null; }
+};
+DW.ROLES = { admin: 'Админ', teacher: 'Багш', student: 'Сурагч' };
+DW.CCATS = { news: '📢 Мэдэгдэл', q: '❓ Асуулт', practice: '✍️ Дасгал', free: '💬 Чөлөөт' };
+DW.ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); if (s < 60) return 'дөнгөж сая'; if (s < 3600) return Math.floor(s / 60) + ' мин'; if (s < 86400) return Math.floor(s / 3600) + ' цаг'; if (s < 604800) return Math.floor(s / 86400) + ' өдөр'; return DW.date(t); };
+
 DW.SECTIONS = { reading: 'Уншлага', listening: 'Сонсгол' };
 DW.CATS = { lesson: 'Хичээл', exam: 'Шалгалтын жишээ', pdf: 'PDF материал', news: 'Мэдээ' };
 // Google Drive холбоосыг embed хэлбэрт
@@ -269,6 +341,12 @@ function paintNav() {
   document.querySelectorAll('.nav__cta .btn--accent[href$="enroll/"], .menu .btn--accent[href$="enroll/"]').forEach(a => {
     a.classList.toggle('hidden', !!DW.isAdmin);
     a.textContent = DW.user ? 'Сургалт сонгох' : 'Бүртгүүлэх';
+  });
+  // Нэвтэрсэн хэрэглэгчид дээд цэсэнд «Community» холбоос
+  document.querySelectorAll('.nav__links, .menu').forEach(n => {
+    let c = n.querySelector('[data-com]');
+    if (DW.user && !c) { c = document.createElement('a'); c.dataset.com = ''; c.href = base() + 'community/'; c.textContent = 'Community'; const m = n.querySelector('[href$="materials/"]'); m ? m.after(c) : n.append(c); }
+    if (!DW.user && c) c.remove();
   });
   document.querySelectorAll('[data-auth]').forEach(a => {
     const u = DW.user;

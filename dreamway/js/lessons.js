@@ -8,7 +8,8 @@ const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 
 try {
-  courses = DW.isAdmin ? Object.keys(DW.courses) : await DW.myAccess(user.uid);
+  const teacher = !DW.isAdmin && await DW.isTeacher(user.uid);
+  courses = DW.isAdmin || teacher ? Object.keys(DW.courses) : await DW.myAccess(user.uid);
   [L, DONE] = await Promise.all([
     courses.length ? DW.listLessons(DW.isAdmin, courses) : [],
     DW.myProgress(user.uid).then(a => new Set(a)).catch(() => new Set()),

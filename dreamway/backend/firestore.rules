@@ -91,7 +91,7 @@ service cloud.firestore {
 
     // Видео хичээл: зөвхөн тухайн сургалтын төлбөрийг төлсөн, имэйлээ баталгаажуулсан сурагч үзнэ
     match /lessons/{id} {
-      allow read: if isAdmin() || (verified() && resource.data.published == true
+      allow read: if isAdmin() || isTeacher() || (verified() && resource.data.published == true
         && exists(/databases/$(database)/documents/access/$(request.auth.uid))
         && (resource.data.course in myCourses() || (resource.data.course == 'all' && myCourses().size() > 0)));
       allow create, update: if isAdmin()
@@ -101,6 +101,72 @@ service cloud.firestore {
         && okStr(request.resource.data.videoId, 20) && okStr(request.resource.data.body, 20000)
         && request.resource.data.published is bool;
       allow delete: if isAdmin();
+    }
+
+    // ---------------- Community (төлбөр төлсөн сурагч + багш + админ) ----------------
+    // Багш: админ томилно. Багш community-д pin хийх, устгах эрхтэй, видео хичээл үзнэ.
+    function isTeacher() { return verified() && exists(/databases/$(database)/documents/teachers/$(request.auth.uid)); }
+    function staff() { return isAdmin() || isTeacher(); }
+    function member() {
+      return staff() || (verified() && exists(/databases/$(database)/documents/access/$(request.auth.uid)) && myCourses().size() > 0);
+    }
+    function roleOk(r) { return r == 'student' || (r == 'teacher' && isTeacher()) || (r == 'admin' && isAdmin()); }
+
+    match /teachers/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+        && okStr(request.resource.data.name, 80) && okStr(request.resource.data.email, 120);
+      allow delete: if isAdmin();
+    }
+
+    match /cposts/{pid} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'role', 'cat', 'text', 'imgs', 'poll', 'pinned', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid && roleOk(request.resource.data.role)
+        && okStr(request.resource.data.name, 80)
+        && request.resource.data.cat in ['news', 'q', 'practice', 'free']
+        && (request.resource.data.cat != 'news' || staff())
+        && okStr(request.resource.data.text, 5000)
+        && request.resource.data.imgs is list && request.resource.data.imgs.size() <= 4
+        && request.resource.data.poll is list && request.resource.data.poll.size() <= 6
+        && (request.resource.data.pinned == false || (request.resource.data.pinned == true && staff()));
+      allow update: if staff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned'])
+        && request.resource.data.pinned is bool;
+      allow delete: if staff() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      match /likes/{uid} {
+        allow read: if member();
+        allow create: if me(uid) && member() && request.resource.data.keys().hasOnly(['at']);
+        allow delete: if me(uid);
+      }
+      match /votes/{uid} {
+        allow read: if member();
+        allow create: if me(uid) && member() && request.resource.data.keys().hasOnly(['opt', 'at'])
+          && request.resource.data.opt is int && request.resource.data.opt >= 0
+          && request.resource.data.opt < get(/databases/$(database)/documents/cposts/$(pid)).data.poll.size();
+        allow delete: if me(uid);
+      }
+      match /comments/{cid} {
+        allow read: if member();
+        allow create: if member()
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'role', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid && roleOk(request.resource.data.role)
+          && okStr(request.resource.data.name, 80)
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000;
+        allow delete: if staff() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+    // Community-ийн зураг: утсан дээр шахсан JPEG (data URL), нэг баримтад нэг зураг
+    match /cimgs/{id} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.data is string && request.resource.data.data.size() < 700000
+        && request.resource.data.data.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
+      allow delete: if staff() || (signedIn() && resource.data.uid == request.auth.uid);
     }
   }
 }

@@ -7,10 +7,11 @@ else {
 $('#app').classList.remove('hidden');
 
 Object.entries(DW.courses).forEach(([k, c]) => $('#fCourse').insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
-let EN = [], US = [];
+let EN = [], US = [], TE = new Set();
 
 async function load() {
   [EN, US] = await Promise.all([DW.allEnrollments(), DW.allUsers()]);
+  TE = new Set((await DW.listTeachers().catch(() => [])).map(t => t.uid));
   // Төлбөр төлөгдсөн бүртгэлээр видео хичээлийн эрхийг шинэчилнэ
   DW.syncAccess(EN).catch(e => console.warn('access', e));
   const paid = EN.filter(e => e.status === 'paid');
@@ -28,24 +29,35 @@ function uRows() {
   return US.map(u => {
     const en = by[u.uid] || [], paid = en.filter(e => e.status === 'paid').length;
     const adm = DW.isAdminEmail(u.email);
-    return { ...u, en, paid, adm, st: adm ? 'admin' : !en.length ? 'none' : paid ? 'paid' : 'unpaid' };
+    return { ...u, en, paid, adm, teacher: TE.has(u.uid), st: adm ? 'admin' : TE.has(u.uid) ? 'teacher' : !en.length ? 'none' : paid ? 'paid' : 'unpaid' };
   });
 }
 function uFiltered() {
   const q = $('#uq').value.trim().toLowerCase(), f = $('#uf').value;
   return uRows().filter(u => (!f || u.st === f) && (!q || [u.name, u.email, u.phone].some(v => String(v || '').toLowerCase().includes(q))));
 }
-const UST = { admin: ['Админ', 'b-adm'], none: ['Бүртгэлгүй', 'b-none'], paid: ['Төлсөн', 'b-paid'], unpaid: ['Хүлээгдэж буй', 'b-unpaid'] };
+const UST = { admin: ['Админ', 'b-adm'], teacher: ['Багш', 'b-teach'], none: ['Бүртгэлгүй', 'b-none'], paid: ['Төлсөн', 'b-paid'], unpaid: ['Хүлээгдэж буй', 'b-unpaid'] };
 function drawUsers() {
   const l = uFiltered();
   $('#uCnt').textContent = l.length === US.length ? US.length : `${l.length} / ${US.length}`;
   $('#users').innerHTML = l.map((u, i) => `<tr><td class="muted">${i + 1}</td><td><b>${DW.esc(u.name || '—')}</b></td><td>${DW.esc(u.email || '—')}</td>
     <td>${u.phone ? `<a href="tel:${DW.esc(u.phone)}">${DW.esc(u.phone)}</a>` : '—'}</td><td>${DW.date(u.createdAt)}</td>
     <td>${u.en.length ? DW.esc([...new Set(u.en.map(e => e.courseName))].join(', ')) : '—'}</td>
-    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span></td></tr>`).join('')
-    || `<tr><td colspan="7" class="muted">${US.length ? 'Хайлтад тохирох данс алга' : 'Одоогоор бүртгүүлсэн данс алга'}</td></tr>`;
+    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span></td>
+    <td>${u.adm ? '<small class="muted">—</small>' : `<button class="sbtn" data-teach="${DW.esc(u.uid)}">${u.teacher ? 'Багш эрх хасах' : 'Багш болгох'}</button>`}</td></tr>`).join('')
+    || `<tr><td colspan="8" class="muted">${US.length ? 'Хайлтад тохирох данс алга' : 'Одоогоор бүртгүүлсэн данс алга'}</td></tr>`;
 }
 ['#uq', '#uf'].forEach(s => $(s).addEventListener('input', drawUsers));
+// Багш эрх: community-д pin/устгах, бүх видео хичээл үзэх (төлбөрийн мэдээлэл харахгүй)
+$('#users').onclick = async e => {
+  const b = e.target.closest('[data-teach]'); if (!b) return;
+  const u = US.find(x => x.uid === b.dataset.teach); if (!u) return;
+  const on = !TE.has(u.uid);
+  if (!confirm(on ? `${u.name || u.email}-д багшийн эрх өгөх үү?` : `${u.name || u.email}-ийн багшийн эрхийг хасах уу?`)) return;
+  b.disabled = true;
+  try { await DW.setTeacher(u.uid, on, { name: u.name || '', email: u.email || '' }); on ? TE.add(u.uid) : TE.delete(u.uid); drawUsers(); }
+  catch (err) { alert(DW.friendly(err)); b.disabled = false; }
+};
 $('#ucsv').onclick = () => {
   const head = ['Нэр', 'Имэйл', 'Утас', 'Бүртгүүлсэн', 'Сургалт', 'Төлбөр'];
   const rows = uFiltered().map(u => [u.name, u.email, u.phone, DW.date(u.createdAt), [...new Set(u.en.map(e => e.courseName))].join(', '), UST[u.st][0]]);
@@ -267,5 +279,5 @@ loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.fr
 
 // Нэвтэрсний дараах эхний хүсэлт заримдаа эрхгүй гэж буцдаг: token шинэчлээд нэг удаа дахин оролдоно
 await load().catch(async e => { if (DW.checkVerified) await DW.checkVerified().catch(() => {}); return load(); }).catch(e => {
-  $('#users').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
+  $('#users').innerHTML = `<tr><td colspan="8"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
 }
