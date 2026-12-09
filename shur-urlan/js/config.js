@@ -8,7 +8,7 @@ window.SU_CONFIG = {
   // Firebase (админ самбар): Project settings → Your apps → Web app → firebaseConfig.
   // Хоосон (null) бол сайт суурь өгөгдлөөр, админ самбар ДЕМО горимоор (localStorage) ажиллана.
   // apiKey нь нууц биш — хамгаалалтыг backend/firestore.rules хийнэ.
-  FIREBASE: null,
+  FIREBASE: { apiKey: 'AIzaSyAp-BHCBf7cJdoLDgFSZgmSDGZmOFmgyi0', authDomain: 'shur-urlan.firebaseapp.com', projectId: 'shur-urlan', appId: '1:522239155407:web:da6740211c9f4e9f106bba' },
   // Анхны эзэн(үүд). backend/firestore.rules болон Code.gs-ийн OWNERS-тэй ижил.
   OWNERS: ['uchrall.purevdorj@gmail.com'],
 

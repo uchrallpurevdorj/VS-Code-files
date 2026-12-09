@@ -29,8 +29,8 @@ const CONFIG = {
 // ---------- Админ самбар (нууц биш — сайтын config.js-тэй ижил) ----------
 // PROJECT_ID хоосон бол доорх PRICES-ээр ажиллана.
 const ADMIN = {
-  PROJECT_ID: '',
-  API_KEY: '',
+  PROJECT_ID: 'shur-urlan',
+  API_KEY: 'AIzaSyAp-BHCBf7cJdoLDgFSZgmSDGZmOFmgyi0',
   OWNERS: ['uchrall.purevdorj@gmail.com'],
   DRIVE_FOLDER: 'Шүр урлан — бүтээгдэхүүний зураг',
 };
