@@ -265,5 +265,7 @@ $('#qseed').onclick = async () => {
 };
 loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
-await load().catch(e => { $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
+// Нэвтэрсний дараах эхний хүсэлт заримдаа эрхгүй гэж буцдаг: token шинэчлээд нэг удаа дахин оролдоно
+await load().catch(async e => { if (DW.checkVerified) await DW.checkVerified().catch(() => {}); return load(); }).catch(e => {
+  $('#users').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
 }
