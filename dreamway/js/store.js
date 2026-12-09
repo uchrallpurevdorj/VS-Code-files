@@ -265,6 +265,11 @@ DW.render = txt => {
 
 // Nav: [data-auth] холбоосыг нэвтэрсэн эсэхээр солино
 function paintNav() {
+  // Нэвтэрсэн үед дээд цэсний «Бүртгүүлэх» (сургалтад бүртгүүлэх) товчийг тохируулна: админд нууна
+  document.querySelectorAll('.nav__cta .btn--accent[href$="enroll/"], .menu .btn--accent[href$="enroll/"]').forEach(a => {
+    a.classList.toggle('hidden', !!DW.isAdmin);
+    a.textContent = DW.user ? 'Сургалт сонгох' : 'Бүртгүүлэх';
+  });
   document.querySelectorAll('[data-auth]').forEach(a => {
     const u = DW.user;
     if (u) { a.href = base() + (DW.isAdmin ? 'admin/' : 'account/'); a.innerHTML = a.dataset.auth === 'menu' ? (DW.isAdmin ? 'Админ' : 'Миний хуудас') : `<span class="av">${DW.esc(DW.initials(u))}</span><span>${DW.isAdmin ? 'Админ' : 'Миний хуудас'}</span>`; a.classList.add('is-in'); }
