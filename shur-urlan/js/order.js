@@ -66,7 +66,15 @@ function renderDistricts() {
 // ---------- form ----------
 FIELDS.forEach(n => { if (draft[n] != null && n !== 'method' && n !== 'district') form.elements[n].value = draft[n]; });
 if (draft.method) form.elements.method.value = draft.method;
-function syncMethod() { $('#addr').classList.toggle('hide', !isDeliv()); $$('.rcard').forEach(r => r.classList.toggle('on', r.querySelector('input').checked)); renderTotals(); }
+function branchHtml() {
+  const b = CFG.BRANCH || {}, pin = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const row = (k, v) => v ? `<div><dt>${t(k)}</dt><dd>${v}</dd></div>` : '';
+  return `<div class="br-h">${pin}<span><small>${t('b.title')}</small><b>${esc(b.name || 'Шүр урлан')}</b></span></div>
+    <dl>${row('b.addr', esc(b.address || ''))}${row('b.hours', esc(b.hours || ''))}${row('b.phone', b.phone ? `<a href="tel:+976${esc(b.phone)}">+976 ${esc(b.phone)}</a>` : '')}</dl>
+    <div class="br-a">${b.map ? `<a class="btn-o" href="${esc(b.map)}" target="_blank" rel="noopener">${t('b.map')} ↗</a>` : ''}<a class="btn-o" href="https://m.me/${FB}" target="_blank" rel="noopener">${t('b.msg')} ↗</a></div>
+    <p class="br-n">${t('b.note')}</p>`;
+}
+function syncMethod() { $('#addr').classList.toggle('hide', !isDeliv()); const br = $('#branch'); br.classList.toggle('hide', isDeliv()); if (!isDeliv()) br.innerHTML = branchHtml(); $$('.rcard').forEach(r => r.classList.toggle('on', r.querySelector('input').checked)); renderTotals(); }
 function saveDraft() { const d = {}; FIELDS.forEach(n => d[n] = form.elements[n].value); store.set('draft', d); }
 form.addEventListener('input', e => {
   const el = e.target;
@@ -135,7 +143,7 @@ function sumHtml(o) {
     <dl class="money"><div><dt>${t('o.price')}</dt><dd>${money(o.sub)}</dd></div><div><dt>${t('o.ship')}</dt><dd>${shipTxt(o.ship)}</dd></div>
     <div class="tot"><dt>${o.state === 'paid' ? t('d.paidl') : t('o.total')}</dt><dd>${money(o.total)}</dd></div></dl>
     <dl class="who"><div><dt>${t('o.who')}</dt><dd>${esc(o.f.name)} · +976 ${esc(o.f.phone)}</dd></div>
-    <div><dt>${t('o.where')}</dt><dd>${o.f.method === 'deliv' ? esc(t('districts')[o.f.district] + ', ' + o.f.address) : t('o.pickup')}</dd></div>
+    <div><dt>${t('o.where')}</dt><dd>${o.f.method === 'deliv' ? esc(t('districts')[o.f.district] + ', ' + o.f.address) : t('o.pickup') + (CFG.BRANCH && CFG.BRANCH.address ? ' — ' + esc(CFG.BRANCH.address) : '')}</dd></div>
     ${o.f.note ? `<div><dt>${t('o.note').replace(/ \(.*\)/, '')}</dt><dd>${esc(o.f.note)}</dd></div>` : ''}</dl>`;
 }
 const memo = () => `${order.code} ${order.f.name} ${order.f.phone}`;

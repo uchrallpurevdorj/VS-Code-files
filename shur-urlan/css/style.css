@@ -394,3 +394,23 @@ h3{font:600 26px/1.15 var(--serif)}
   .pamt b{font-size:34px}
   .receipt dl.money div{flex-direction:row}
 }
+
+/* pickup branch card v1 */
+.branch{border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0;background:var(--muted);animation:brIn .35s ease}
+.branch.hide{display:none}
+@keyframes brIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.br-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.br-h svg{color:var(--accent);flex:none}
+.br-h span{display:flex;flex-direction:column}
+.br-h small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.br-h b{font-size:15px;font-weight:600;color:var(--tx)}
+.branch dl{display:grid;gap:8px;margin:0}
+.branch dl div{display:grid;grid-template-columns:120px 1fr;gap:10px;font-size:14px}
+.branch dt{color:var(--tx2)}
+.branch dd{margin:0;color:var(--tx)}
+.branch dd a{color:var(--accent)}
+.br-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.br-a .btn-o{font-size:13px;padding:9px 14px;border:1px solid var(--border);border-radius:999px;color:var(--tx);text-decoration:none}
+.br-a .btn-o:hover{border-color:var(--accent);color:var(--accent)}
+.br-n{font-size:12px;color:var(--tx2);margin:12px 0 0}
+@media(max-width:560px){.branch dl div{grid-template-columns:1fr;gap:2px}}

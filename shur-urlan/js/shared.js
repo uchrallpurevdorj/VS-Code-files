@@ -65,7 +65,7 @@ const I18N = {
     'o.e.name': 'Нэрээ оруулна уу', 'o.e.phone': '8 оронтой утасны дугаар оруулна уу', 'o.e.district': 'Дүүрэг эсвэл аймгаа сонгоно уу', 'o.e.addr': 'Хаягаа оруулна уу', 'o.e.top': 'Улаан тэмдэглэсэн талбаруудыг шалгана уу',
     'o.done': 'Захиалга бэлэн боллоо', 'o.code': 'Захиалгын код', 'o.doned': 'Сүүлийн алхам: доорх товчийг дарж захиалгаа Шүр урлан руу Messenger-ээр илгээнэ үү. Мессеж автоматаар хуулагдана.',
     'o.send': 'Messenger-ээр илгээх', 'o.copy': 'Мессеж хуулах', 'o.copied': 'Хуулагдлаа. Messenger чатад буулгана уу.', 'o.edit': 'Засах', 'o.new': 'Шинэ захиалга',
-    'o.sent': 'Илгээсэн үү? Сагсыг хоослох', 'o.msg': 'Сайн байна уу! Шинэ захиалга', 'o.who': 'Хүлээн авагч', 'o.where': 'Хүргэлт', 'o.pickup': 'Очиж авна',
+    'o.sent': 'Илгээсэн үү? Сагсыг хоослох', 'o.msg': 'Сайн байна уу! Шинэ захиалга', 'o.who': 'Хүлээн авагч', 'o.where': 'Хүргэлт', 'o.pickup': 'Очиж авна', 'b.title': 'Авах газар', 'b.addr': 'Хаяг', 'b.hours': 'Цагийн хуваарь', 'b.phone': 'Утас', 'b.map': 'Газрын зураг', 'b.msg': 'Messenger-ээр асуух', 'b.note': 'Төлбөр орсны дараа бэлэн болмогц бид тантай холбогдоно.',
     districts: ['Баянзүрх', 'Баянгол', 'Сүхбаатар', 'Чингэлтэй', 'Хан-Уул', 'Сонгинохайрхан', 'Налайх', 'Багануур', 'Багахангай', 'Орон нутаг (аймаг)']
   },
   en: {
@@ -110,7 +110,7 @@ const I18N = {
     'o.e.name': 'Enter your name', 'o.e.phone': 'Enter an 8-digit phone number', 'o.e.district': 'Choose a district or province', 'o.e.addr': 'Enter your address', 'o.e.top': 'Check the fields marked in red',
     'o.done': 'Your order is ready', 'o.code': 'Order code', 'o.doned': 'Last step: tap the button below to send your order to Shur Urlan on Messenger. The message is copied for you.',
     'o.send': 'Send on Messenger', 'o.copy': 'Copy message', 'o.copied': 'Copied. Paste it in the Messenger chat.', 'o.edit': 'Edit', 'o.new': 'New order',
-    'o.sent': 'Sent it? Clear cart', 'o.msg': 'Hello! New order', 'o.who': 'Recipient', 'o.where': 'Delivery', 'o.pickup': 'Pick up',
+    'o.sent': 'Sent it? Clear cart', 'o.msg': 'Hello! New order', 'o.who': 'Recipient', 'o.where': 'Delivery', 'o.pickup': 'Pick up', 'b.title': 'Pick-up location', 'b.addr': 'Address', 'b.hours': 'Hours', 'b.phone': 'Phone', 'b.map': 'Open map', 'b.msg': 'Ask on Messenger', 'b.note': 'Once paid, we will contact you when your order is ready.',
     districts: ['Bayanzurkh', 'Bayangol', 'Sukhbaatar', 'Chingeltei', 'Khan-Uul', 'Songinokhairkhan', 'Nalaikh', 'Baganuur', 'Bagakhangai', 'Countryside (aimag)']
   }
 };
