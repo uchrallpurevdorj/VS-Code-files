@@ -59,6 +59,53 @@ $('#bagBtn').addEventListener('click', () => show('#bag'));
 $('#contBtn').addEventListener('click', closeAll);
 $('#checkoutBtn').addEventListener('click', e => { if (!cart.items.length) { e.preventDefault(); toast(t('empty')); } });
 
+
+// ---------- how-to-order route (draws on scroll, like Dream Way) ----------
+const route = $('#route');
+let rL = 0, rStops = [], rProg = 0;
+function buildRoute() {
+  if (!route) return;
+  const box = route.getBoundingClientRect(), svg = $('.rsvg', route);
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  const pts = $$('.rnode', route).map(n => { const b = n.getBoundingClientRect(); return [b.left - box.left + b.width / 2, b.top - box.top + b.height / 2]; });
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dx = x1 - x0, dy = y1 - y0;
+    if (Math.abs(dx) > Math.abs(dy)) d += ` C${x0 + dx * .55},${y0} ${x1 - dx * .55},${y1} ${x1},${y1}`;
+    else { const w = (i % 2 ? 1 : -1) * 26; d += ` C${x0 + w},${y0 + dy * .5} ${x1 - w},${y1 - dy * .5} ${x1},${y1}`; }
+  }
+  const bg = $('.rp-bg', route), fg = $('.rp-fg', route);
+  bg.setAttribute('d', d); fg.setAttribute('d', d);
+  rL = fg.getTotalLength(); fg.style.strokeDasharray = rL;
+  rStops = pts.map(([x, y]) => { let best = 0, bd = 1e9; for (let l = 0; l <= rL; l += rL / 300) { const q = fg.getPointAtLength(l), dd = (q.x - x) ** 2 + (q.y - y) ** 2; if (dd < bd) { bd = dd; best = l; } } return best; });
+  setRoute(rProg);
+}
+function setRoute(p) {
+  rProg = p; if (!route || !rL) return;
+  const fg = $('.rp-fg', route), dot = $('.rdot', route), at = rL * p;
+  fg.style.strokeDashoffset = rL - at;
+  const q = fg.getPointAtLength(at); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); dot.style.opacity = p > .005 && p < .995 ? 1 : 0;
+  $$('.rstep', route).forEach((s, i) => s.classList.toggle('on', p > .002 && at >= rStops[i] - 4));
+}
+
+// ---------- custom cursor (mouse only) ----------
+function initCursor() {
+  const c = $('#cur'); if (!c || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  document.documentElement.classList.add('has-cur');
+  const dot = $('.cur-dot', c), ring = $('.cur-ring', c), em = $('em', ring);
+  let x = -100, y = -100, rx = -100, ry = -100;
+  addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; c.classList.remove('out'); dot.style.transform = `translate3d(${x}px,${y}px,0)`; }, { passive: true });
+  document.addEventListener('mouseleave', () => c.classList.add('out'));
+  addEventListener('mousedown', () => c.classList.add('down')); addEventListener('mouseup', () => c.classList.remove('down'));
+  document.addEventListener('mouseover', e => {
+    const card = e.target.closest('.card'), link = e.target.closest('a,button,label,select,.chip');
+    c.classList.toggle('view', !!card); c.classList.toggle('link', !card && !!link);
+    if (card) em.textContent = t('cur.view');
+  });
+  (function loop() { rx += (x - rx) * .18; ry += (y - ry) * .18; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`; requestAnimationFrame(loop); })();
+}
+initCursor();
+
 let lenis = null;
 if (window.Lenis) {
   lenis = window.lenis = new Lenis({ duration: 1.15 });
@@ -75,8 +122,17 @@ if (window.gsap && window.ScrollTrigger) {
   $$('[data-py]').forEach(im => gsap.fromTo(im, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: im.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
   gsap.from('.hero-copy > *', { opacity: 0, y: 30, duration: 1, stagger: .12, ease: 'power3.out' });
   gsap.from('.hb img', { scale: 1.12, duration: 1.8, stagger: .12, ease: 'power3.out' });
-} else if (lenis) { (function raf(tm) { lenis.raf(tm); requestAnimationFrame(raf); })(0); }
+  gsap.to('.hero-copy', { y: -90, opacity: .15, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.from('.fam-card', { y: 60, ease: 'none', scrollTrigger: { trigger: '.family', start: 'top bottom', end: 'center center', scrub: true } });
+  if (route) {
+    ScrollTrigger.create({ trigger: route, start: 'top 78%', end: 'bottom 62%', scrub: .6, onUpdate: st => setRoute(st.progress) });
+    ScrollTrigger.addEventListener('refresh', buildRoute);
+  }
+} else { document.documentElement.classList.add('no-gsap'); if (lenis) (function raf(tm) { lenis.raf(tm); requestAnimationFrame(raf); })(0); }
+buildRoute(); if (!window.ScrollTrigger) setRoute(1);
+addEventListener('load', () => window.ScrollTrigger ? ScrollTrigger.refresh() : buildRoute());
+document.fonts && document.fonts.ready.then(() => window.ScrollTrigger ? ScrollTrigger.refresh() : buildRoute());
 
-hooks.push(() => { render(); renderBag(); if (cur && $('#modal').classList.contains('on')) openP(cur.id, true); reveal(); });
+hooks.push(() => { render(); renderBag(); if (cur && $('#modal').classList.contains('on')) openP(cur.id, true); reveal(); buildRoute(); });
 initChrome(); applyLang();
 })();
