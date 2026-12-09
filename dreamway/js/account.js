@@ -72,8 +72,9 @@ $('#out').onclick = async () => { await DW.signOut(); location.replace(DW.base()
 async function loadAccess() {
   $('#admCard').classList.toggle('hidden', !DW.isAdmin);
   const c = await DW.myAccess(user.uid), card = $('.pc--les');
-  card.classList.toggle('is-locked', !c.length && !DW.isAdmin);
-  $('#lesInfo').innerHTML = c.length || DW.isAdmin ? '<b style="display:inline;font-size:inherit;color:var(--success)">Нээлттэй ✓</b> · ' + c.map(k => DW.esc((DW.courses[k] || {}).name || k)).join(', ')
+  const open = c.length || DW.isAdmin || await DW.isTeacher(user.uid);
+  card.classList.toggle('is-locked', !open);
+  $('#lesInfo').innerHTML = open ? '<b style="display:inline;font-size:inherit;color:var(--success)">Нээлттэй ✓</b> · ' + c.map(k => DW.esc((DW.courses[k] || {}).name || k)).join(', ')
     : '🔒 Сургалтын төлбөр төлөгдсөний дараа нээгдэнэ.';
 }
 const safe = (f, el) => f().catch(e => { console.error(e); if (el) $(el).innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
