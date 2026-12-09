@@ -1,7 +1,7 @@
 window.SU = (() => {
 const FB = 'shururlann';
 const BASE = document.documentElement.dataset.base || '';
-const PRODUCTS = [
+const DEFAULT_PRODUCTS = [
   { id: 'black-gold', price: 380000, cat: 'long', imgs: ['black-gold-front', 'black-gold-back'],
     mn: ['Алтан медальон', 'Хар торгон урт дээл, алтан утсан дугуй хатгамал хээтэй, бордо өнгийн ханцуйн эмжээртэй.'],
     en: ['Golden medallion', 'Long black satin deel with round gold embroidered medallions and burgundy cuff trim.'] },
@@ -22,6 +22,7 @@ const PRODUCTS = [
     en: ['Queen family set', 'Indigo family set. Women and girls wear the queen portrait print, men and boys a matching plain deel.'] }
 ];
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
+const PRODUCTS = DEFAULT_PRODUCTS.map(p => ({ ...p }));
 const I18N = {
   mn: {
     'nav.collection': 'Цуглуулга', 'nav.family': 'Гэр бүлийн сет', 'nav.about': 'Бидний тухай', 'nav.care': 'Захиалах',
@@ -120,16 +121,61 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('su_' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('su_' + k, JSON.stringify(v)); } catch (e) {} } };
 const S = { lang: store.get('lang', 'mn') };
 const t = k => I18N[S.lang][k] ?? k;
-const img = n => `${BASE}assets/${n}.jpg`;
+const img = n => /^(https?:|data:|blob:)/.test(n) ? n : `${BASE}assets/${n}.jpg`;
 const prod = id => PRODUCTS.find(p => p.id === id);
 const sizesOf = p => S.lang === 'en' && p.sizesEn ? p.sizesEn : (p.sizes || SIZES);
 const CFG = window.SU_CONFIG || {};
+
+// ---------- Каталог: Firestore (админ самбараас засна) → localStorage cache → суурь өгөгдөл ----------
+// Админы засах боломжтой сайтын текстүүд. hero.title дээр *үг* = налуу алт, мөр шилжих = <br>.
+const TEXT_KEYS = ['hero.label', 'hero.title', 'hero.lead', 'about.title', 'about.p1', 'about.p2', 'fam.title', 'fam.p'];
+const fsVal = v => v == null ? null : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? +v.doubleValue
+  : 'booleanValue' in v ? v.booleanValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(fsVal)
+  : 'mapValue' in v ? fsObj(v.mapValue.fields || {}) : 'timestampValue' in v ? v.timestampValue : null;
+const fsObj = f => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, fsVal(v)]));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Firestore баримт → сайтын бүтээгдэхүүн (price / prices, sizes)
+function fromDoc(id, d) {
+  const sizes = d.sizes && d.sizes.length ? d.sizes : SIZES, prices = (d.prices || []).map(Number);
+  const p = { id, cat: d.cat || 'long', imgs: d.imgs && d.imgs.length ? d.imgs : ['logo-full'], order: +d.order || 0, visible: d.visible !== false,
+    mn: [d.nameMn || '', d.descMn || ''], en: [d.nameEn || d.nameMn || '', d.descEn || d.descMn || ''] };
+  if (prices.length && prices.every(x => x === prices[0])) p.price = prices[0]; else p.prices = prices;
+  if (!same(sizes, SIZES)) { p.sizes = sizes; if (d.sizesEn && d.sizesEn.some(Boolean)) p.sizesEn = sizes.map((x, i) => d.sizesEn[i] || x); }
+  return p;
+}
+const textHtml = (k, v) => k === 'hero.title' ? esc(v).replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\n/g, '<br>') : v;
+function applyCatalog(c) {
+  if (!c) return false;
+  let changed = false;
+  if (Array.isArray(c.products) && c.products.length) {
+    const list = c.products.filter(p => p.visible !== false).sort((a, b) => a.order - b.order);
+    if (!same(list, PRODUCTS)) { PRODUCTS.splice(0, PRODUCTS.length, ...list); changed = true; }
+  }
+  const st = c.settings || {};
+  if (st.shipUB != null) CFG.SHIP_UB = +st.shipUB;
+  if (st.branch) CFG.BRANCH = { ...(CFG.BRANCH || {}), ...st.branch };
+  if (st.bank && st.bank.account) CFG.BANK = st.bank;
+  ['mn', 'en'].forEach(l => TEXT_KEYS.forEach(k => { const v = st.texts && st.texts[l] && st.texts[l][k]; if (v && I18N[l][k] !== textHtml(k, v)) { I18N[l][k] = textHtml(k, v); changed = true; } }));
+  return changed;
+}
+async function loadCatalog() {
+  const F = CFG.FIREBASE; if (!F || !F.projectId) return false;
+  const base = `https://firestore.googleapis.com/v1/projects/${F.projectId}/databases/(default)/documents/`, key = '?key=' + F.apiKey;
+  try {
+    const [pr, st] = await Promise.all([fetch(base + 'products' + key + '&pageSize=300').then(r => r.json()), fetch(base + 'settings/site' + key).then(r => r.ok ? r.json() : {})]);
+    const c = { products: (pr.documents || []).map(d => fromDoc(d.name.split('/').pop(), fsObj(d.fields || {}))), settings: st.fields ? fsObj(st.fields) : {} };
+    store.set('catalog', c);
+    return applyCatalog(c);
+  } catch (e) { console.warn('catalog', e); return false; }
+}
 const priceOf = (p, k) => p.prices ? p.prices[k] ?? p.prices[0] : p.price;
 const fromPrice = p => p.prices ? Math.min(...p.prices) : p.price;
 const money = n => Math.round(+n).toLocaleString('en-US') + '₮';
 const COUNTRY = 9; // districts[] доторх "Орон нутаг"-ын индекс
 const shipOf = (method, district) => method !== 'deliv' ? 0 : String(district) === String(COUNTRY) ? null : (CFG.SHIP_UB ?? 5000);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+applyCatalog(store.get('catalog', null));
 
 const cart = {
   items: store.get('bag', []).filter(b => prod(b.id)).map(b => ({ id: b.id, k: b.k, q: b.q || 1 })),
@@ -165,6 +211,8 @@ function initChrome() {
   }
   if (!document.body.classList.contains('opage')) addEventListener('scroll', () => $('#hdr')?.classList.toggle('solid', scrollY > 40), { passive: true });
   cart.save();
+  // Firestore-оос шинэ каталог ирвэл дахин зурна
+  loadCatalog().then(ch => { if (ch) { cart.items = cart.items.filter(b => prod(b.id)); cart.save(); applyLang(); } });
 }
-return { mnDistricts: I18N.mn.districts, FB, CFG, priceOf, fromPrice, money, shipOf, COUNTRY, PRODUCTS, SIZES, S, t, img, prod, sizesOf, esc, cart, toast, applyLang, initChrome, hooks, store, $, $$ };
+return { DEFAULT_PRODUCTS, TEXT_KEYS, I18N, fromDoc, fsObj, applyCatalog, mnDistricts: I18N.mn.districts, FB, CFG, priceOf, fromPrice, money, shipOf, COUNTRY, PRODUCTS, SIZES, S, t, img, prod, sizesOf, esc, cart, toast, applyLang, initChrome, hooks, store, $, $$ };
 })();

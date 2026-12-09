@@ -2,7 +2,9 @@
  * Шүр урлан — захиалга + төлбөрийн backend (Google Apps Script)
  * Сайт → create → Sheet мөр ("Төлөгдөөгүй") → QPay нэхэмжлэх → сайт 5 сек тутам check
  * Төлбөр орвол → "Төлөгдсөн ✓" → үйлчлүүлэгч (имэйлтэй бол) + эзэн рүү имэйл.
- * Тохируулах заавар: SETUP.md. Зөвхөн CONFIG болон PRICES-ийг засна.
+ * Админ самбар (/admin/): бүтээгдэхүүн, үнэ, тохиргоо Firestore-д → энэ скрипт тэндээс үнийг уншина.
+ *   Зураг → Google Drive, захиалгын жагсаалт/явц → энэ Sheet. Ажилтныг Firebase ID token-оор шалгана.
+ * Тохируулах заавар: SETUP.md, ADMIN-SETUP.md. Зөвхөн CONFIG-ийг засна.
  */
 const CONFIG = {
   OWNER_EMAIL: 'ENDEE_GMAIL@gmail.com',   // шинэ/төлөгдсөн захиалгын мэдэгдэл очих хаяг
@@ -24,7 +26,16 @@ const CONFIG = {
   SMS: { ENABLED: false, USERNAME: '', PASSWORD: '' },
 };
 
-// Үнэ — сайтын js/shared.js PRODUCTS-тай ижил байх ёстой. Сервер дүнг өөрөө бодно.
+// ---------- Админ самбар (нууц биш — сайтын config.js-тэй ижил) ----------
+// PROJECT_ID хоосон бол доорх PRICES-ээр ажиллана.
+const ADMIN = {
+  PROJECT_ID: '',
+  API_KEY: '',
+  OWNERS: ['uchrall.purevdorj@gmail.com'],
+  DRIVE_FOLDER: 'Шүр урлан — бүтээгдэхүүний зураг',
+};
+
+// Нөөц үнэ: Firebase тохируулаагүй эсвэл түр ажиллахгүй үед. Үндсэн үнэ = админ самбар (Firestore).
 // Олон үнэтэй (гэр бүлийн сет): размерын индексээр [Аав, Ээж, Хүүхэд].
 const PRICES = {
   'black-gold':      { name: 'Алтан медальон',       price: 380000 },
@@ -37,8 +48,9 @@ const PRICES = {
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
 
 const HEADERS = ['Код', 'Огноо', 'Төлөв', 'Нэр', 'Утас', 'Утас 2', 'Имэйл', 'Бараа', 'Ширхэг', 'Барааны үнэ', 'Хүргэлт', 'Нийт',
-  'Хүлээн авах', 'Дүүрэг', 'Хаяг', 'Тэмдэглэл', 'QPay invoice'];
-const COL = { status: 3, invoice: 17 };
+  'Хүлээн авах', 'Дүүрэг', 'Хаяг', 'Тэмдэглэл', 'QPay invoice', 'Явц'];
+const COL = { status: 3, invoice: 17, stage: 18 };
+const STAGES = ['Шинэ', 'Бэлдэж байна', 'Хүргэлтэд гарсан', 'Хүргэсэн', 'Цуцалсан'];
 
 function doPost(e) {
   try {
@@ -46,6 +58,11 @@ function doPost(e) {
     if (d.action === 'create') return json(createOrder(d));
     if (d.action === 'check') return json(checkPaid(d.code));
     if (d.action === 'paid') return json(markPaid(d.code));
+    // ---- админ самбар (Firebase нэвтрэлттэй) ----
+    if (d.action === 'orders') { verifyStaff(d.token); return json({ ok: true, orders: listOrders() }); }
+    if (d.action === 'stage') { verifyStaff(d.token); return json(setStage(d.code, d.stage)); }
+    if (d.action === 'adminPaid') { const u = verifyStaff(d.token); return json(adminPaid(d.code, u.email)); }
+    if (d.action === 'upload') { verifyStaff(d.token); return json(uploadImage(d)); }
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
@@ -63,8 +80,9 @@ function doGet(e) {
 // ---------- Захиалга ----------
 function priceLines(items) {
   if (!Array.isArray(items) || !items.length || items.length > 30) throw new Error('bad items');
+  const cat = catalog();
   return items.map(it => {
-    const p = PRICES[it.id]; if (!p) throw new Error('bad item ' + it.id);
+    const p = cat[it.id]; if (!p) throw new Error('bad item ' + it.id);
     const k = Math.max(0, Math.round(+it.k || 0)), q = Math.max(1, Math.min(20, Math.round(+it.q || 1)));
     const unit = p.prices ? p.prices[k] : p.price; if (!unit) throw new Error('bad size');
     const size = (p.sizes || SIZES)[k] || '';
@@ -83,7 +101,7 @@ function createOrder(d) {
 
   const lines = priceLines(d.items);
   const sub = lines.reduce((a, l) => a + l.sum, 0);
-  const ship = deliv && !d.countryside ? CONFIG.SHIP_UB : 0;
+  const ship = deliv && !d.countryside ? shipUB() : 0;
   const o = {
     name: String(d.name).trim(), phone: phone, phone2: String(d.phone2 || '').replace(/\D/g, ''), email: String(d.email || '').trim(),
     lines: lines, sub: sub, ship: ship, total: sub + ship, method: deliv ? 'Хүргүүлэх' : 'Очиж авах',
@@ -98,7 +116,7 @@ function createOrder(d) {
     code = uniqueCode(sh);
     sh.appendRow([code, new Date(), 'Төлөгдөөгүй', o.name, "'" + o.phone, o.phone2 ? "'" + o.phone2 : '', o.email,
       itemsText(o.lines), lines.reduce((a, l) => a + l.q, 0), o.sub, o.countryside ? 'Унаанд тохирно' : o.ship, o.total,
-      o.method, o.district, o.address, o.note, '']);
+      o.method, o.district, o.address, o.note, '', 'Шинэ']);
     SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
 
@@ -197,6 +215,131 @@ function checkPaid(code) {
   sms(o.phone, 'Shur Urlan: ' + code + ' zahialgiin tolbor ' + money(o.total) + ' orloo. Bid tantai udahgui holbogdono.');
   return { ok: true, paid: true };
 }
+
+// ---------- Админ самбар ----------
+// Firebase ID token → имэйл → эзэн (OWNERS) эсвэл Firestore staff/{email}
+function verifyStaff(token) {
+  const F = ADMIN;
+  if (!F.PROJECT_ID || !F.API_KEY) throw new Error('Firebase тохируулаагүй байна');
+  if (!token) throw new Error('Нэвтэрнэ үү');
+  const cache = CacheService.getScriptCache();
+  const key = 'stf_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 40);
+  const hit = cache.get(key); if (hit) return JSON.parse(hit);
+  const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + F.API_KEY, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: token }), muteHttpExceptions: true });
+  const j = JSON.parse(r.getContentText() || '{}');
+  if (!j.users || !j.users[0] || !j.users[0].email) throw new Error('Нэвтрэлт хүчингүй. Дахин нэвтэрнэ үү.');
+  const email = String(j.users[0].email).toLowerCase();
+  let role = F.OWNERS.map(e => e.toLowerCase()).indexOf(email) >= 0 ? 'owner' : null;
+  if (!role) {
+    const s = UrlFetchApp.fetch(fsBase() + 'staff/' + encodeURIComponent(email), { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+    if (s.getResponseCode() !== 200) throw new Error('no-access');
+    const f = JSON.parse(s.getContentText()).fields || {};
+    role = f.role && f.role.stringValue || 'staff';
+  }
+  const u = { email: email, role: role };
+  cache.put(key, JSON.stringify(u), 300);
+  return u;
+}
+function fsBase() { return 'https://firestore.googleapis.com/v1/projects/' + ADMIN.PROJECT_ID + '/databases/(default)/documents/'; }
+function fsVal(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return +v.integerValue;
+  if ('doubleValue' in v) return +v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal);
+  if ('mapValue' in v) { const o = {}; const f = v.mapValue.fields || {}; Object.keys(f).forEach(k => o[k] = fsVal(f[k])); return o; }
+  return null;
+}
+function fsGet(path) {
+  const r = UrlFetchApp.fetch(fsBase() + path + (path.indexOf('?') < 0 ? '?' : '&') + 'key=' + ADMIN.API_KEY, { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('firestore ' + r.getResponseCode());
+  return JSON.parse(r.getContentText() || '{}');
+}
+// Үнэ: Firestore products (2 мин cache) → алдаа/хоосон бол PRICES
+function catalog() {
+  if (!ADMIN.PROJECT_ID) return PRICES;
+  const cache = CacheService.getScriptCache(), hit = cache.get('catalog');
+  if (hit) return JSON.parse(hit);
+  try {
+    const j = fsGet('products?pageSize=300'), out = {};
+    (j.documents || []).forEach(doc => {
+      const f = fsVal({ mapValue: { fields: doc.fields || {} } }), id = doc.name.split('/').pop();
+      if (f.visible === false || !f.prices || !f.prices.length) return;
+      out[id] = { name: f.nameMn, prices: f.prices.map(Number), sizes: f.sizes };
+    });
+    if (!Object.keys(out).length) return PRICES;
+    cache.put('catalog', JSON.stringify(out), 120);
+    return out;
+  } catch (e) { console.error('catalog', e); return PRICES; }
+}
+function shipUB() {
+  if (!ADMIN.PROJECT_ID) return CONFIG.SHIP_UB;
+  const cache = CacheService.getScriptCache(), hit = cache.get('shipUB');
+  if (hit != null) return +hit;
+  try { const j = fsGet('settings/site'), v = fsVal(j.fields && j.fields.shipUB); const n = v != null && v >= 0 ? +v : CONFIG.SHIP_UB; cache.put('shipUB', String(n), 120); return n; }
+  catch (e) { return CONFIG.SHIP_UB; }
+}
+function listOrders() {
+  const sh = sheet(); ensureHeaders(sh);
+  const n = sh.getLastRow() - 1; if (n < 1) return [];
+  const rows = sh.getRange(2, 1, n, HEADERS.length).getValues();
+  return rows.filter(r => r[0]).reverse().slice(0, 500).map(r => ({
+    code: r[0], date: r[1] instanceof Date ? r[1].toISOString() : String(r[1]), status: String(r[2]), name: r[3], phone: String(r[4]).replace(/^'/, ''),
+    phone2: String(r[5] || '').replace(/^'/, ''), email: r[6], items: r[7], qty: +r[8] || 0, sub: +r[9] || 0, ship: r[10], total: +r[11] || 0,
+    method: r[12], district: r[13], address: r[14], note: r[15], stage: STAGES.indexOf(r[17]) >= 0 ? r[17] : 'Шинэ' }));
+}
+function setStage(code, stage) {
+  if (STAGES.indexOf(stage) < 0) throw new Error('bad stage');
+  const sh = sheet(); ensureHeaders(sh);
+  setCell(code, COL.stage, stage);
+  return { ok: true };
+}
+// Дансаар шилжүүлсэн захиалгыг ажилтан баталгаажуулна → үйлчлүүлэгчид имэйл
+function adminPaid(code, by) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let r;
+  try {
+    r = findRow(code);
+    if (String(r.row[2]).indexOf('Төлөгдсөн') === 0) return { ok: true, already: true };
+    r.sh.getRange(r.i + 2, COL.status).setValue('Төлөгдсөн ✓ (данс)');
+    r.sh.getRange(r.i + 2, 16).setNote('Баталгаажуулсан: ' + by + ' · ' + new Date().toLocaleString());
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  const o = rowToOrder(r.row);
+  if (o.email) {
+    try { MailApp.sendEmail({ to: o.email, subject: 'Шүр урлан — захиалга баталгаажлаа ' + code, htmlBody: paidMail(o, code), name: 'Шүр урлан', replyTo: CONFIG.OWNER_EMAIL }); }
+    catch (e) { console.error(e); }
+  }
+  sms(o.phone, 'Shur Urlan: ' + code + ' zahialgiin tolbor ' + money(o.total) + ' batalgaajlaa. Bid tantai udahgui holbogdono.');
+  return { ok: true };
+}
+// Зураг → Drive хавтас (линктэй хүн үзнэ) → шууд URL
+function uploadImage(d) {
+  if (!d.data || d.data.length > 8000000) throw new Error('Зураг хэт том байна');
+  const bytes = Utilities.base64Decode(d.data);
+  const name = String(d.name || 'image').replace(/\.[^.]+$/, '').slice(0, 60) + '-' + Date.now() + '.jpg';
+  const file = driveFolder().createFile(Utilities.newBlob(bytes, 'image/jpeg', name));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, url: 'https://lh3.googleusercontent.com/d/' + file.getId(), id: file.getId() };
+}
+function driveFolder() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('DRIVE_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const it = DriveApp.getFoldersByName(ADMIN.DRIVE_FOLDER);
+  const f = it.hasNext() ? it.next() : DriveApp.createFolder(ADMIN.DRIVE_FOLDER);
+  props.setProperty('DRIVE_FOLDER_ID', f.getId());
+  return f;
+}
+function ensureHeaders(sh) {
+  if (sh.getLastColumn() < HEADERS.length) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#EFEAE2');
+  }
+}
+// Нэг удаа editor дээр ажиллуулж Drive эрхийг зөвшөөрнө (Run → setupAdmin → Allow)
+function setupAdmin() { ensureHeaders(sheet()); console.log('Drive folder: ' + driveFolder().getUrl()); console.log('catalog: ' + Object.keys(catalog()).join(', ')); }
 
 // ---------- Mail ----------
 function sendOwnerMail(o, code, prefix) {

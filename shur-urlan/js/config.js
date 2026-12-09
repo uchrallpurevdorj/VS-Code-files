@@ -1,9 +1,16 @@
 // Шүр урлан — захиалга, төлбөрийн тохиргоо. Энэ файлыг л засна.
-// Барааны үнэ: js/shared.js → PRODUCTS (price / prices). Backend-ийн PRICES-тэй ижил байх ёстой.
+// Бараа, үнэ, салбар, текстийг админ самбараас (/admin/) засна. Энд байгаа нь анхны утга.
 window.SU_CONFIG = {
   // Google Apps Script web app-ын /exec URL (backend/SETUP.md).
   // Хоосон бол ТЕСТ ГОРИМ: код дэлгэцэн дээр гарна, төлбөрийг дуурайна.
   API_URL: 'https://script.google.com/macros/s/AKfycbzy--xtfNZ9IsSqYDb1iweSOVqxbnqwENnF9mmIURDZZgVq27KDW1ZXQq-l-bbBb7jb/exec',
+
+  // Firebase (админ самбар): Project settings → Your apps → Web app → firebaseConfig.
+  // Хоосон (null) бол сайт суурь өгөгдлөөр, админ самбар ДЕМО горимоор (localStorage) ажиллана.
+  // apiKey нь нууц биш — хамгаалалтыг backend/firestore.rules хийнэ.
+  FIREBASE: null,
+  // Анхны эзэн(үүд). backend/firestore.rules болон Code.gs-ийн OWNERS-тэй ижил.
+  OWNERS: ['uchrall.purevdorj@gmail.com'],
 
   SHIP_UB: 5000,   // Улаанбаатар доторх хүргэлт
 

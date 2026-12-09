@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="mn" data-theme="light" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Админ самбар — Шүр урлан</title>
+<link rel="icon" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.6 4.5 4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<!-- LOADING -->
+<div class="boot" id="boot"><span class="mark"></span></div>
+
+<!-- LOGIN -->
+<main class="login hide" id="login">
+  <form class="lcard" id="loginForm" novalidate>
+    <span class="mark big"></span>
+    <p class="label">Шүр урлан</p>
+    <h1>Админ самбар</h1>
+    <p class="sub">Эзэн болон ажилтнууд нэвтэрнэ</p>
+    <div class="demo hide" id="demoNote">ДЕМО горим · <b>owner@demo.mn</b> эсвэл <b>staff@demo.mn</b> · нууц үг <b>demo1234</b></div>
+    <label class="fld"><span>Имэйл</span><input name="email" type="email" autocomplete="username" required></label>
+    <label class="fld"><span>Нууц үг</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr"></p>
+    <button class="btn primary wide" id="loginBtn">Нэвтрэх</button>
+    <button type="button" class="link" id="forgotBtn">Нууц үгээ мартсан уу?</button>
+    <p class="denied hide" id="denied">Энэ акаунтад админ самбарын эрх алга. <button type="button" class="link" id="deniedOut">Өөр акаунтаар нэвтрэх</button></p>
+  </form>
+</main>
+
+<!-- APP -->
+<div class="app hide" id="app">
+  <aside class="side">
+    <a class="sbrand" href="./"><span class="mark"></span><span><b>SHUR URLAN</b><small>Админ</small></span></a>
+    <nav class="snav" id="snav">
+      <button data-v="products"><svg><use href="#i-box"/></svg><span>Бүтээгдэхүүн</span></button>
+      <button data-v="orders"><svg><use href="#i-bag"/></svg><span>Захиалга</span><em class="nbadge" id="nNew"></em></button>
+      <button data-v="settings" data-owner><svg><use href="#i-gear"/></svg><span>Тохиргоо</span></button>
+      <button data-v="staff" data-owner><svg><use href="#i-users"/></svg><span>Ажилтнууд</span></button>
+    </nav>
+    <div class="sfoot">
+      <a class="sitem" href="../" target="_blank" rel="noopener"><svg><use href="#i-ext"/></svg><span>Сайт үзэх</span></a>
+      <button class="sitem" id="themeBtn"><svg><use href="#i-moon"/></svg><span>Өнгө солих</span></button>
+      <div class="who"><span class="av" id="av"></span><span><b id="whoName"></b><small id="whoRole"></small></span>
+        <button class="ib" id="outBtn" title="Гарах"><svg><use href="#i-out"/></svg></button></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="modebar hide" id="modeBar">ДЕМО горим — өөрчлөлт зөвхөн энэ браузерт хадгалагдана. Firebase холбогдмогц бодит болно.</div>
+
+    <!-- PRODUCTS -->
+    <section class="view" id="v-products">
+      <header class="vh">
+        <div><p class="label">Каталог</p><h1>Бүтээгдэхүүн <span class="cnt" id="pCount"></span></h1></div>
+        <button class="btn primary" id="newProd"><svg><use href="#i-plus"/></svg>Шинэ бүтээгдэхүүн</button>
+      </header>
+      <div class="toolbar">
+        <div class="chips" id="pChips">
+          <button class="chip on" data-c="">Бүгд</button><button class="chip" data-c="long">Урт дээл</button>
+          <button class="chip" data-c="short">Богино дээл</button><button class="chip" data-c="family">Гэр бүлийн сет</button>
+        </div>
+        <label class="search"><svg><use href="#i-search"/></svg><input id="pq" placeholder="Нэрээр хайх"></label>
+      </div>
+      <div class="plist" id="plist"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="view" id="v-orders">
+      <header class="vh">
+        <div><p class="label">Борлуулалт</p><h1>Захиалга</h1></div>
+        <button class="btn ghost" id="oRefresh"><svg><use href="#i-refresh"/></svg>Шинэчлэх</button>
+      </header>
+      <div class="stats" id="oStats"></div>
+      <div class="toolbar">
+        <div class="chips" id="oChips"></div>
+        <label class="search"><svg><use href="#i-search"/></svg><input id="oq" placeholder="Код, нэр, утас"></label>
+      </div>
+      <div class="olist" id="olist"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings">
+      <header class="vh">
+        <div><p class="label">Зөвхөн эзэн</p><h1>Тохиргоо</h1></div>
+        <button class="btn primary" id="saveSet">Хадгалах</button>
+      </header>
+      <form class="sets" id="setForm" novalidate></form>
+    </section>
+
+    <!-- STAFF -->
+    <section class="view" id="v-staff">
+      <header class="vh">
+        <div><p class="label">Зөвхөн эзэн</p><h1>Ажилтнууд</h1></div>
+      </header>
+      <div class="staffgrid">
+        <div class="card"><h3>Нэвтрэх эрхтэй хүмүүс</h3><div id="slist"></div></div>
+        <form class="card" id="addStaff" novalidate>
+          <h3>Ажилтан нэмэх</h3>
+          <label class="fld"><span>Нэр</span><input name="name" required maxlength="80"></label>
+          <label class="fld"><span>Имэйл</span><input name="email" type="email" required></label>
+          <label class="fld"><span>Эрх</span><select name="role"><option value="staff">Ажилтан — бүтээгдэхүүн, захиалга</option><option value="owner">Эзэн — бүх эрх</option></select></label>
+          <label class="fld"><span>Түр нууц үг</span><span class="row"><input name="password" required minlength="6"><button type="button" class="btn ghost sm" id="genPw">Үүсгэх</button></span></label>
+          <p class="hint">Ажилтанд имэйл, түр нууц үгийг нь дамжуулна. Тэр нэвтрэх хуудсан дээрх "Нууц үгээ мартсан уу?"-аар өөрийн нууц үгээ солино.</p>
+          <p class="err" id="staffErr"></p>
+          <button class="btn primary wide">Нэмэх</button>
+        </form>
+      </div>
+      <div class="card perm">
+        <h3>Эрхийн ялгаа</h3>
+        <table><thead><tr><th></th><th>Эзэн</th><th>Ажилтан</th></tr></thead><tbody>
+          <tr><td>Бүтээгдэхүүн нэмэх, засах, зураг</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Бүтээгдэхүүн устгах</td><td>✓</td><td>—</td></tr>
+          <tr><td>Захиалга харах, явц солих</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Тохиргоо (хүргэлт, салбар, данс, текст)</td><td>✓</td><td>—</td></tr>
+          <tr><td>Ажилтан нэмэх, хасах</td><td>✓</td><td>—</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<!-- PRODUCT EDITOR -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="editor" aria-hidden="true">
+  <header class="dh"><h2 id="eTitle">Бүтээгдэхүүн</h2><button class="ib" data-close><svg><use href="#i-x"/></svg></button></header>
+  <form class="db" id="eForm" novalidate data-lenis-prevent>
+    <section class="es">
+      <h3>Зураг <small>Эхний зураг = нүүр зураг</small></h3>
+      <div class="imgs" id="eImgs"></div>
+      <input type="file" id="eFile" accept="image/*" multiple hidden>
+    </section>
+    <section class="es">
+      <h3>Мэдээлэл</h3>
+      <div class="two">
+        <label class="fld"><span>Нэр (MN) *</span><input name="nameMn" required maxlength="80"></label>
+        <label class="fld"><span>Нэр (EN)</span><input name="nameEn" maxlength="80"></label>
+      </div>
+      <div class="two">
+        <label class="fld"><span>Тайлбар (MN)</span><textarea name="descMn" rows="4" maxlength="1200"></textarea></label>
+        <label class="fld"><span>Тайлбар (EN)</span><textarea name="descEn" rows="4" maxlength="1200"></textarea></label>
+      </div>
+      <label class="fld"><span>Ангилал</span><select name="cat"><option value="long">Урт дээл</option><option value="short">Богино дээл</option><option value="family">Гэр бүлийн сет</option></select></label>
+    </section>
+    <section class="es">
+      <h3>Размер ба үнэ</h3>
+      <div class="presets"><button type="button" class="chip" data-preset="std">XS–2XL</button><button type="button" class="chip" data-preset="fam">Аав / Ээж / Хүүхэд</button><button type="button" class="chip" data-preset="one">Нэг размер</button></div>
+      <div class="sizes" id="eSizes"></div>
+      <div class="sizeacts"><button type="button" class="link" id="addSize">+ Размер нэмэх</button>
+        <span class="allp"><input id="allPrice" inputmode="numeric" placeholder="Бүгдэд ижил үнэ"><button type="button" class="btn ghost sm" id="applyAll">Хэрэглэх</button></span></div>
+    </section>
+    <section class="es">
+      <label class="sw"><input type="checkbox" name="visible"><span class="tg"></span><span><b>Сайт дээр харагдана</b><small>Унтраавал сайтаас нуугдана, устахгүй</small></span></label>
+    </section>
+    <p class="err" id="eErr"></p>
+  </form>
+  <footer class="df">
+    <button class="btn danger" id="eDel">Устгах</button>
+    <span class="sp"></span>
+    <button class="btn ghost" data-close>Болих</button>
+    <button class="btn primary" id="eSave">Хадгалах</button>
+  </footer>
+</aside>
+
+<!-- ORDER DETAIL -->
+<aside class="drawer" id="odetail" aria-hidden="true">
+  <header class="dh"><h2 id="odTitle"></h2><button class="ib" data-close><svg><use href="#i-x"/></svg></button></header>
+  <div class="db" id="odBody" data-lenis-prevent></div>
+</aside>
+
+<div class="confirm hide" id="confirm"><div class="cbox"><h3 id="cTitle"></h3><p id="cText"></p><div class="cact"><button class="btn ghost" id="cNo">Болих</button><button class="btn danger" id="cYes">Тийм</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="../js/config.js?v=13"></script>
+<script src="../js/shared.js?v=13"></script>
+<script src="store.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>
