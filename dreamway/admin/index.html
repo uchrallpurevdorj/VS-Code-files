@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=20">
+<link rel="stylesheet" href="../css/style.css?v=21">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -47,8 +47,22 @@
         <input id="uq" placeholder="Нэр, имэйл, утсаар хайх…">
         <select id="uf"><option value="">Бүх данс</option><option value="paid">Төлбөр төлсөн</option><option value="unpaid">Төлбөр хүлээгдэж буй</option><option value="none">Сургалтад бүртгүүлээгүй</option><option value="teacher">Багш</option><option value="admin">Админ</option></select>
       </div>
-      <div class="tbl"><table><thead><tr><th>#</th><th>Нэр</th><th>Имэйл</th><th>Утас</th><th>Бүртгүүлсэн</th><th>Сургалт</th><th>Төлбөр</th><th>Багш эрх</th></tr></thead><tbody id="users"></tbody></table></div>
+      <div class="tbl"><table><thead><tr><th>#</th><th>Нэр</th><th>Имэйл</th><th>Утас</th><th>Бүртгүүлсэн</th><th>Сургалт</th><th>Төлбөр</th><th>Үйлдэл</th></tr></thead><tbody id="users"></tbody></table></div>
     </section>
+    <div class="amodal hidden" id="uModal" role="dialog" aria-modal="true" aria-labelledby="umT">
+      <form class="amodal__box" id="uForm" novalidate>
+        <h3 id="umT" class="t" style="margin:0 0 4px">Данс засах</h3>
+        <p class="muted" id="umSub" style="margin:0 0 18px;font-size:14px"></p>
+        <div class="fld" id="f-umName"><label for="umName">Нэр</label><input id="umName" maxlength="80"><span class="em">Нэрээ оруулна уу</span></div>
+        <div class="fld" id="f-umPhone"><label for="umPhone">Утас (8 оронтой)</label><input id="umPhone" inputmode="numeric" maxlength="8"><span class="em">8 оронтой утасны дугаар оруулна уу</span></div>
+        <div class="fld"><label for="umCourse">Сургалт</label><select id="umCourse"><option value="">Сургалтгүй</option></select></div>
+        <div class="fld" id="f-umPay"><label>Төлбөр</label>
+          <div class="seg"><label><input type="radio" name="umPay" value="unpaid"> Төлөгдөөгүй</label><label><input type="radio" name="umPay" value="paid"> Төлөгдсөн</label></div>
+        </div>
+        <p class="em2 hidden" id="umErr"></p>
+        <div class="amodal__act"><button type="button" class="sbtn" id="umCancel">Болих</button><button class="sbtn sbtn--ok" id="umSave">Хадгалах</button></div>
+      </form>
+    </div>
     <section class="panel">
       <h3 class="t" style="display:flex;justify-content:space-between;margin-bottom:16px">Сургалтын бүртгэл <button class="sbtn" id="csv">CSV татах</button></h3>
       <div class="tools">
@@ -132,11 +146,11 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/seed-questions.js?v=20"></script>
-<script src="../js/seed-posts.js?v=20"></script>
-<script src="../js/config.js?v=20"></script>
-<script type="module" src="../js/store.js?v=20"></script>
-<script src="../js/main.js?v=20"></script>
-<script type="module" src="../js/admin.js?v=20"></script>
+<script src="../js/seed-questions.js?v=21"></script>
+<script src="../js/seed-posts.js?v=21"></script>
+<script src="../js/config.js?v=21"></script>
+<script type="module" src="../js/store.js?v=21"></script>
+<script src="../js/main.js?v=21"></script>
+<script type="module" src="../js/admin.js?v=21"></script>
 </body>
 </html>

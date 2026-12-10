@@ -23,6 +23,10 @@ service cloud.firestore {
       allow update: if me(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
         && okStr(request.resource.data.name, 80) && okStr(request.resource.data.phone, 8);
+      // Админ дансны нэр, утсыг засна
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+        && okStr(request.resource.data.name, 80) && okStr(request.resource.data.phone, 8);
 
       // Видео хичээлийн явц: үзсэн хичээл бүрт нэг баримт
       match /progress/{lid} {
@@ -52,8 +56,14 @@ service cloud.firestore {
         && request.resource.data.price == priceOf(request.resource.data.course)
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'price', 'time', 'level', 'note', 'status', 'createdAt'])
         && okStr(request.resource.data.note, 500) && okStr(request.resource.data.name, 80);
+      // Админ өөр хүний нэр дээр бүртгэл үүсгэж, төлөв/сургалтыг засна
+      allow create: if isAdmin()
+        && request.resource.data.price == priceOf(request.resource.data.course)
+        && request.resource.data.status in ['paid', 'unpaid']
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'price', 'time', 'level', 'note', 'status', 'createdAt', 'paidAt', 'paidBy']);
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price'])
+        && request.resource.data.price == priceOf(request.resource.data.course);
       allow delete: if isAdmin();
     }
 
