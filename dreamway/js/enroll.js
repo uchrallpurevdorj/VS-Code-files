@@ -6,7 +6,7 @@ const user = await DW.requireUser();
 const form = $('#form'), course = $('#course');
 const C = DW.courses;
 const narrow = matchMedia('(max-width: 420px)').matches; // утсан дээр үнэ таслагдахгүйн тулд (үнэ доорх «Таны сонголт»-д харагдана)
-Object.entries(C).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}${narrow ? '' : ' · ' + DW.money(c.price)}</option>`));
+Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}${narrow ? '' : ' · ' + DW.money(c.price)}</option>`));
 
 const pre = new URLSearchParams(location.search).get('course');
 if (pre && C[pre]) course.value = pre;

@@ -88,6 +88,7 @@ function demoBackend() {
     async myAttendance(uid) { return Object.values(ls.get('attend', {})).filter(a => a.uid === uid); },
     async saveAttendance(classId, date, marks) { const at = ls.get('attend', {}); Object.entries(marks).forEach(([uid, status]) => { at[classId + '_' + date + '_' + uid] = { classId, date, uid, status, by: DW.user ? DW.user.uid : '', at: Date.now() }; }); ls.set('attend', at); },
     async listCourses() { return ls.get('courses_cfg', {}); },
+    async deleteCourse(k) { const all = ls.get('courses_cfg', {}); delete all[k]; ls.set('courses_cfg', all); },
     async saveCourse(k, d) { const all = ls.get('courses_cfg', {}); all[k] = d; ls.set('courses_cfg', all); },
     async idToken() { return null; },
     async listPosts(all) { const ps = Object.values(ls.get('posts', null) || seedDemo()); return ps.filter(p => all || p.published).sort((a, b) => b.createdAt - a.createdAt); },
@@ -239,6 +240,7 @@ async function firebaseBackend(cfg) {
       }
     },
     async listCourses() { const o = {}; (await F.getDocs(F.collection(db, 'courses'))).docs.forEach(d => { o[d.id] = d.data(); }); return o; },
+    async deleteCourse(k) { await F.deleteDoc(F.doc(db, 'courses', k)); },
     async saveCourse(k, d) { await F.setDoc(F.doc(db, 'courses', k), { ...d, updatedAt: F.serverTimestamp() }); },
     async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
     async listPosts(all) {
@@ -366,7 +368,7 @@ DW.ready = (async () => {
   // Админ засварласан сургалтын мэдээллийг (үнэ, хуваарь, суудал…) default дээр давхарлана
   try {
     const o = await Promise.race([backend.listCourses(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
-    Object.entries(o).forEach(([k, v]) => { if (COURSES[k]) Object.assign(COURSES[k], v); });
+    Object.entries(o).forEach(([k, v]) => { COURSES[k] = Object.assign(COURSES[k] || {}, v); });
   } catch (e) { console.warn('courses', e.message || e); }
   await new Promise(res => { let first = true; backend.onAuth(u => { DW.user = u && { ...u, verified: u.verified !== false }; DW.isAdmin = !!u && isAdminEmail(u.email); paintNav(); document.dispatchEvent(new CustomEvent('dw:auth', { detail: u })); if (first) { first = false; res(); } }); });
   return DW;
