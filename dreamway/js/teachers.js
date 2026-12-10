@@ -2,6 +2,7 @@
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 const E = DW.esc;
+await DW.ready;
 let T = [];
 try { T = await DW.listTProfiles(false); } catch (e) { $('#tList').innerHTML = `<div class="alert">${E(DW.friendly(e))}</div>`; throw e; }
 
