@@ -59,14 +59,16 @@ function verifyUser(idToken) {
 function fsUrl(id) {
   return 'https://firestore.googleapis.com/v1/projects/' + CONFIG.FIREBASE_PROJECT_ID + '/databases/(default)/documents/enrollments/' + id;
 }
+function parseFields(f) {
+  const o = {};
+  Object.keys(f || {}).forEach(k => { const v = f[k]; o[k] = v.stringValue ?? (v.integerValue != null ? +v.integerValue : v.doubleValue ?? v.timestampValue ?? v.booleanValue ?? null); });
+  return o;
+}
 function fsGet(id) {
   const r = UrlFetchApp.fetch(fsUrl(id), { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
   if (r.getResponseCode() === 404) throw new Error('not found');
   if (r.getResponseCode() >= 300) throw new Error('Firestore: ' + r.getContentText());
-  const f = JSON.parse(r.getContentText()).fields || {};
-  const o = {};
-  Object.keys(f).forEach(k => { const v = f[k]; o[k] = v.stringValue ?? (v.integerValue != null ? +v.integerValue : v.doubleValue ?? v.timestampValue ?? v.booleanValue ?? null); });
-  return o;
+  return parseFields(JSON.parse(r.getContentText()).fields);
 }
 function fsPatch(id, data) {
   const fields = {}, mask = [];
@@ -149,7 +151,9 @@ function checkPaid(id, who) {
     if (props.getProperty('done_' + ref.k)) return { ok: true, paid: true, amount: ref.amount, balance: a.balance };
     now = Math.min(a.balance, Math.round(+ref.amount || a.balance));
     first = cur.status !== 'paid';
-    fsPatch(id, { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: 'qpay' });
+    const patch = { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: 'qpay' };
+    if (!cur.startAt) patch.startAt = new Date();
+    fsPatch(id, patch);
     props.setProperty('done_' + ref.k, '1');
     props.deleteProperty('inv_' + id);
   } finally { lock.releaseLock(); }
@@ -168,20 +172,96 @@ function checkPaid(id, who) {
   return { ok: true, paid: true, amount: now, balance: balance };
 }
 
-// Тухайн сурагчийн төлөгдсөн бүх сургалтыг access/{uid}.courses руу бичнэ
-function syncAccess(uid) {
-  const base = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.FIREBASE_PROJECT_ID + '/databases/(default)/documents';
-  const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
-  const q = UrlFetchApp.fetch(base + ':runQuery', { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
-    payload: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'enrollments' }], where: { compositeFilter: { op: 'AND', filters: [
-      { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } },
-      { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'paid' } } }] } } } }) });
+// ---------- Эрхийн хугацаа ----------
+// Эрх = төлсөн хэсэг × (хугацаа × 30 хоног) + админы нэмсэн хоног. Хугацаагүй (хуучин) бүртгэл хязгааргүй.
+function accessUntil(en) {
+  if (!en.startAt || !en.months) return null;
+  const a = amounts(en); if (!(a.price > 0)) return null;
+  const f = Math.min(1, a.paid / a.price);
+  const days = Math.round(f * en.months * 30) + (+en.extraDays || 0);
+  return new Date(new Date(en.startAt).getTime() + days * 86400000);
+}
+function isActive(en, now) { const u = accessUntil(en); return !u || u > (now || new Date()); }
+
+function fsBase() { return 'https://firestore.googleapis.com/v1/projects/' + CONFIG.FIREBASE_PROJECT_ID + '/databases/(default)/documents'; }
+function authHdr() { return { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }; }
+// Төлөгдсөн бүртгэлүүд (uid өгвөл зөвхөн түүний)
+function listPaid(uid) {
+  const filters = [{ fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'paid' } } }];
+  if (uid) filters.push({ fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } });
+  const q = UrlFetchApp.fetch(fsBase() + ':runQuery', { method: 'post', contentType: 'application/json', headers: authHdr(), muteHttpExceptions: true,
+    payload: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'enrollments' }], where: { compositeFilter: { op: 'AND', filters: filters } } } }) });
   if (q.getResponseCode() >= 300) throw new Error('runQuery: ' + q.getContentText());
-  const courses = [];
-  JSON.parse(q.getContentText()).forEach(r => { const c = r.document && r.document.fields && r.document.fields.course; if (c && courses.indexOf(c.stringValue) < 0) courses.push(c.stringValue); });
-  const r = UrlFetchApp.fetch(base + '/access/' + encodeURIComponent(uid), { method: 'patch', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+  return JSON.parse(q.getContentText()).filter(r => r.document).map(r => { const o = parseFields(r.document.fields); o.id = r.document.name.split('/').pop(); return o; });
+}
+function writeAccess(uid, courses) {
+  const r = UrlFetchApp.fetch(fsBase() + '/access/' + encodeURIComponent(uid), { method: 'patch', contentType: 'application/json', headers: authHdr(), muteHttpExceptions: true,
     payload: JSON.stringify({ fields: { courses: { arrayValue: { values: courses.map(c => ({ stringValue: c })) } }, updatedAt: { timestampValue: new Date().toISOString() } } }) });
   if (r.getResponseCode() >= 300) throw new Error('access patch: ' + r.getContentText());
+}
+// Тухайн сурагчийн ИДЭВХТЭЙ (хугацаа дуусаагүй) сургалтуудыг access/{uid}.courses руу бичнэ
+function syncAccess(uid) {
+  const courses = [];
+  listPaid(uid).forEach(en => { if (isActive(en) && courses.indexOf(en.course) < 0) courses.push(en.course); });
+  writeAccess(uid, courses);
+}
+
+// ---------- Өдөр бүр автоматаар (trigger): эрх дууссан хүнийг хасах + сануулга ----------
+// Нэг удаа editor дээр setupTriggers-ийг Run хийнэ → өдөр бүр 09:00-д dailyCheck ажиллана
+function setupTriggers() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'dailyCheck').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('dailyCheck').timeBased().everyDays(1).atHour(9).create();
+  console.log('dailyCheck: өдөр бүр 09:00 ✓');
+}
+function dailyCheck() {
+  const now = new Date(), DAY = 86400000;
+  const list = listPaid();
+  const byUid = {}, notes = [];
+  list.forEach(en => {
+    if (!en.uid) return;
+    (byUid[en.uid] = byUid[en.uid] || []);
+    if (isActive(en, now)) byUid[en.uid].push(en.course);
+    const u = accessUntil(en);
+    if (!u) return;
+    const left = Math.ceil((u.getTime() - now.getTime()) / DAY);
+    const stage = u <= now ? 'x' : left <= 1 ? '1' : left <= 3 ? '3' : left <= 7 ? '7' : '';
+    const prev = en.remind || '';
+    if (stage === prev) return;
+    const order = { '': 0, '7': 1, '3': 2, '1': 3, 'x': 4 };
+    try {
+      if (stage && order[stage] > order[prev]) {
+        MailApp.sendEmail({ to: en.email, subject: remindSubject(stage, left), htmlBody: remindMail(en, stage, left, u), name: 'Мөрөөдлийн жим', replyTo: CONFIG.OWNER_EMAIL });
+        notes.push([en.name, en.phone, en.courseName, stage === 'x' ? 'эрх дууссан' : left + ' өдрийн дараа дуусна', money(amounts(en).balance)]);
+      }
+      fsPatch(en.id, { remind: stage });
+    } catch (e) { console.error('REMIND', en.id, e); }
+  });
+  // access/{uid}: идэвхтэй сургалтаар шинэчилнэ (дууссан бол хасагдана)
+  Object.keys(byUid).forEach(uid => { try { writeAccess(uid, byUid[uid].filter((c, i, a) => a.indexOf(c) === i)); } catch (e) { console.error('ACCESS', uid, e); } });
+  // Төлбөр дууссан (идэвхтэй бүртгэлгүй болсон) хүмүүсийн access-ийг цэвэрлэнэ
+  try {
+    const r = UrlFetchApp.fetch(fsBase() + '/access?pageSize=300', { headers: authHdr(), muteHttpExceptions: true });
+    ((JSON.parse(r.getContentText()).documents) || []).forEach(d => { const uid = d.name.split('/').pop(); if (!byUid[uid] && ((d.fields.courses || {}).arrayValue || {}).values) writeAccess(uid, []); });
+  } catch (e) { console.error('CLEAN', e); }
+  if (notes.length) {
+    try { MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, subject: 'Мөрөөдлийн жим — эрх дуусах мэдэгдэл (' + notes.length + ')', name: 'Мөрөөдлийн жим сайт',
+      htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px"><h3>Эрх дуусах гэж буй / дууссан сурагчид</h3><table style="width:100%;font-size:14px;border-collapse:collapse">' +
+        notes.map(n => '<tr>' + n.map(x => '<td style="padding:5px 8px;border-bottom:1px solid #eee">' + esc(x) + '</td>').join('') + '</tr>').join('') + '</table></div>' }); } catch (e) { console.error(e); }
+  }
+}
+function remindSubject(stage, left) { return stage === 'x' ? 'Мөрөөдлийн жим — сургалтын эрх дууслаа' : 'Мөрөөдлийн жим — сургалтын эрх ' + left + ' өдрийн дараа дуусна'; }
+function remindMail(en, stage, left, until) {
+  const a = amounts(en);
+  const d = Utilities.formatDate(until, 'Asia/Ulaanbaatar', 'yyyy-MM-dd');
+  const txt = stage === 'x'
+    ? 'Таны «' + esc(en.courseName) + '» сургалтын эрх ' + d + '-нд дууссан тул видео хичээл, Community түр хаагдлаа.'
+    : 'Таны «' + esc(en.courseName) + '» сургалтын эрх ' + d + ' (' + left + ' өдрийн дараа) дуусна.';
+  const act = a.balance > 0
+    ? 'Үлдэгдэл <b>' + money(a.balance) + '</b>-ийг төлөхөд эрх шууд үргэлжилнэ: «Миний хуудас» → Төлбөр → «Үлдэгдэл төлөх».'
+    : 'Үргэлжлүүлэн суралцах бол сайтаас шинээр бүртгүүлж сунгана уу.';
+  return '<div style="font-family:Nunito,Arial,sans-serif;max-width:520px;margin:auto;color:#0F1B3D"><h2 style="margin:0 0 6px">' + (stage === 'x' ? 'Эрх дууслаа' : 'Эрх дуусах гэж байна') + '</h2>' +
+    '<p style="color:#4A5675">Сайн байна уу, ' + esc(en.name) + '. ' + txt + '</p><p>' + act + '</p>' +
+    '<p style="color:#4A5675;font-size:13px;margin-top:24px">Асуух зүйл байвал ' + CONFIG.PHONE + ' руу залгаарай. 화이팅!</p></div>';
 }
 
 // ---------- QPay ----------

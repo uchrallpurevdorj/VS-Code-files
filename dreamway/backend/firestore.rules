@@ -88,9 +88,10 @@ service cloud.firestore {
       allow create: if isAdmin()
         && okEnrPrice(request.resource.data)
         && request.resource.data.status in ['paid', 'unpaid']
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'months', 'price', 'paidAmt', 'time', 'level', 'note', 'status', 'createdAt', 'paidAt', 'paidBy']);
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'months', 'price', 'paidAmt', 'time', 'level', 'note', 'status', 'createdAt', 'paidAt', 'paidBy', 'startAt', 'extraDays']);
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price', 'paidAmt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price', 'paidAmt', 'startAt', 'extraDays'])
+        && request.resource.data.get('extraDays', 0) is int && request.resource.data.get('extraDays', 0) >= -365 && request.resource.data.get('extraDays', 0) <= 730
         && okEnrPrice(request.resource.data)
         && request.resource.data.get('paidAmt', 0) >= 0 && request.resource.data.get('paidAmt', 0) <= request.resource.data.price;
       allow delete: if isAdmin();

@@ -124,11 +124,18 @@ function draw() {
     <td class="code-s">${DW.esc(e.id)}</td>
     <td><b>${DW.esc(e.name)}</b><br><small class="muted">${DW.esc(e.phone)} · ${DW.esc(e.email)}</small></td>
     <td>${DW.esc(e.courseName)}<br><small class="muted">${DW.esc(e.time)} · ${DW.esc(e.level)}</small>${e.note ? `<br><small class="muted" title="${DW.esc(e.note)}">“${DW.esc(e.note.slice(0, 40))}${e.note.length > 40 ? '…' : ''}”</small>` : ''}</td>
-    <td><b>${DW.money(e.price)}</b>${e.months ? `<br><small class="muted">${e.months} сар</small>` : ''}</td>
+    <td><b>${DW.money(e.price)}</b>${e.months ? `<br><small class="muted">${e.months} сар</small>` : ''}${e.status === 'paid' && DW.accessUntil(e) ? `<br><small class="${DW.daysLeft(e) <= 0 ? '' : 'muted'}" style="${DW.daysLeft(e) <= 0 ? 'color:var(--accent);font-weight:800' : ''}">Эрх ${DW.date(DW.accessUntil(e))} · ${DW.daysLeft(e) <= 0 ? 'ДУУССАН' : DW.daysLeft(e) + ' өдөр'}</small>` : ''}</td>
     <td>${DW.date(e.createdAt)}</td>
     <td>${e.status !== 'paid' ? '<span class="badge badge--accent">Төлөгдөөгүй</span>' : DW.balance(e) > 0 ? `<span class="badge badge--success">Хэсэгчлэн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span><br><small class="muted">${DW.money(DW.paidAmt(e))} / үлд. ${DW.money(DW.balance(e))}</small>` : `<span class="badge badge--success">Төлөгдсөн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span>`}</td>
-    <td>${e.status === 'paid' ? `${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
+    <td>${e.status === 'paid' ? `${DW.accessUntil(e) ? `<button class="sbtn" data-ext="${DW.esc(e.id)}">± Хоног</button> ` : ''}${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
   </tr>`).join('') || '<tr><td colspan="7" class="muted">Бүртгэл олдсонгүй</td></tr>';
+  document.querySelectorAll('[data-ext]').forEach(b => b.onclick = async () => {
+    const e = EN.find(x => x.id === b.dataset.ext);
+    const v = prompt(`${e.id} · ${e.name}\nЭрхийг хэдэн хоногоор сунгах вэ? (хасахад сөрөг тоо, жишээ: 7 эсвэл -3)`, '7');
+    if (v == null) return; const n = Math.round(+v);
+    if (!n || Math.abs(n) > 365) return alert('1–365 хоног оруулна уу (хасахад сөрөг).');
+    b.disabled = true; try { await DW.extendDays(e.id, n); await load(); } catch (err) { alert(DW.friendly(err)); b.disabled = false; }
+  });
   document.querySelectorAll('[data-addpay]').forEach(b => b.onclick = async () => {
     const e = EN.find(x => x.id === b.dataset.addpay), bal = DW.balance(e);
     const v = prompt(`${e.id} · ${e.name}\nҮлдэгдэл ${DW.money(bal)}. Хэдийг орсон гэж бүртгэх вэ? (₮)`, bal);
