@@ -539,4 +539,4 @@ await load().catch(async e => { if (DW.checkVerified) await DW.checkVerified().c
   $('#users').innerHTML = `<tr><td colspan="8"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
 }
 
-document.querySelector('[data-out2]')?.addEventListener('click', async e => { e.preventDefault(); await DW.signOut(); location.replace(DW.base()); });
+document.querySelector('[data-out2]')?.addEventListener('click', async e => { e.preventDefault(); if (!confirm('Системээс гарах уу?')) return; await DW.signOut(); location.replace(DW.base()); });

@@ -92,7 +92,7 @@ $('#pform').addEventListener('submit', async e => {
   catch (err) { btn.textContent = DW.friendly(err); }
   setTimeout(() => { btn.disabled = false; btn.textContent = 'Хадгалах'; }, 1800);
 });
-$('#out').onclick = async () => { await DW.signOut(); location.replace(DW.base()); };
+$('#out').onclick = async () => { if (!confirm('Системээс гарах уу?')) return; await DW.signOut(); location.replace(DW.base()); };
 
 // ---- Хичээлийн мэдээлэл ----
 async function loadLessons() {

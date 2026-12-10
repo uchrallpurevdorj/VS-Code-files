@@ -991,3 +991,6 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 .ttl span { font-size: 30px; }
 @media (max-width: 560px) { .vc { padding-top: 96px; } .vact .btn { min-width: 100%; } }
 #titles { margin-top: 14px; }
+
+/* v29: «Гарах» андуурч дарагдахгүй */
+.menu [data-out] { color: #c0392b; margin-top: 18px; border-top: 2px solid var(--border); border-bottom: 0; font-size: 15px; }
