@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=21">
+<link rel="stylesheet" href="../css/style.css?v=22">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -71,6 +71,25 @@
         <select id="fCourse"><option value="">Бүх сургалт</option></select>
       </div>
       <div class="tbl"><table><thead><tr><th>Код</th><th>Сурагч</th><th>Сургалт / цаг</th><th>Дүн</th><th>Огноо</th><th>Төлөв</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <section class="panel" id="tSec">
+      <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Багш нарын танилцуулга <a class="sbtn" href="../teachers/" target="_blank">Нийтийн харагдац ↗</a></h3>
+      <p class="muted" style="margin:0 0 16px;font-size:14.5px">Нүүр хуудасны «Мэргэжлийн багш» картаар орж үзэх багш бүрийн нэр, зураг, намтрыг энд оруулна.</p>
+      <form class="pform" id="tform" novalidate>
+        <input type="hidden" id="tid">
+        <div class="fld" id="f-tname" style="margin:0"><label for="tname">Нэр</label><input id="tname" maxlength="80" placeholder="Жишээ: Бат-Эрдэнэ багш"><span class="em">Багшийн нэрийг оруулна уу</span></div>
+        <div class="fld" style="margin:0"><label for="ttitle">Чиглэл / цол</label><input id="ttitle" maxlength="120" placeholder="Жишээ: Солонгос хэлний багш"></div>
+        <div class="fld" style="margin:0"><label for="texp">Туршлага</label><input id="texp" maxlength="80" placeholder="Жишээ: 8 жил"></div>
+        <div class="fld" style="margin:0"><label for="tsub">Заадаг сэдэв (таслалаар)</label><input id="tsub" maxlength="240" placeholder="Уншлага, Сонсгол, Хэл зүй"></div>
+        <div class="fld" style="margin:0"><label for="tbio">Танилцуулга</label><textarea id="tbio" maxlength="4000" rows="5"></textarea></div>
+        <div class="fld" style="margin:0"><label for="tfile">Зураг</label><input id="tfile" type="file" accept="image/*">
+          <div id="tprev" class="tprev hidden"><img alt=""><button type="button" class="sbtn" id="trm">Зургийг хасах</button></div></div>
+        <div class="fld" style="margin:0"><label for="torder">Дараалал (жижиг нь түрүүлж)</label><input id="torder" type="number" min="0" max="99" placeholder="1"></div>
+        <label class="chk"><input type="checkbox" id="tpub" checked> Нийтэд харагдуулах</label>
+        <p class="em2 hidden" id="tmsg"></p>
+        <div class="pform__act"><button class="btn btn--accent" id="tsave" type="submit">Багш нэмэх</button><button class="btn btn--line hidden" id="tcancel" type="button">Болих</button></div>
+      </form>
+      <div class="plist" id="tlist" style="margin-top:20px"></div>
     </section>
     <section class="panel" id="lSec">
       <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Видео хичээл <a class="sbtn" href="../lessons/" target="_blank">Сурагчийн харагдац ↗</a></h3>
@@ -146,11 +165,11 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/seed-questions.js?v=21"></script>
-<script src="../js/seed-posts.js?v=21"></script>
-<script src="../js/config.js?v=21"></script>
-<script type="module" src="../js/store.js?v=21"></script>
-<script src="../js/main.js?v=21"></script>
-<script type="module" src="../js/admin.js?v=21"></script>
+<script src="../js/seed-questions.js?v=22"></script>
+<script src="../js/seed-posts.js?v=22"></script>
+<script src="../js/config.js?v=22"></script>
+<script type="module" src="../js/store.js?v=22"></script>
+<script src="../js/main.js?v=22"></script>
+<script type="module" src="../js/admin.js?v=22"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=21">
+<link rel="stylesheet" href="../css/style.css?v=22">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -37,30 +37,62 @@
       <span class="av" id="av">?</span>
       <h3 id="pName">—</h3>
       <p id="pEmail"></p>
-      <form id="pform" style="text-align:left;margin-top:20px" novalidate>
-        <div class="fld" id="f-name"><label for="name">Нэр</label><input id="name" autocomplete="name"><span class="em">Нэрээ оруулна уу</span></div>
-        <div class="fld" id="f-phone"><label for="phone">Утас</label><input id="phone" type="tel" inputmode="numeric" maxlength="8"><span class="em">8 оронтой дугаар</span></div>
-        <button class="btn btn--line btn--block" type="submit" id="psave">Хадгалах</button>
-      </form>
-      <button class="btn btn--ghost" id="out" style="margin-top:10px">Гарах</button>
+      <span class="ubadge b-none hidden" id="pRole"></span>
+      <button class="btn btn--ghost" id="out" style="margin-top:14px">Гарах</button>
     </div>
+    <nav class="anav" id="anav" aria-label="Миний хуудасны хэсгүүд">
+      <button data-tab="home" class="on">Тойм</button>
+      <button data-tab="tests">Шалгалт</button>
+      <button data-tab="profile">Хувийн мэдээлэл</button>
+      <button data-tab="pay">Төлбөр</button>
+      <button data-tab="les">Хичээл</button>
+    </nav>
   </aside>
   <div class="acc__main">
-    <section class="panel">
-      <h3 class="t">Миний сургалт <a class="btn btn--accent" href="../enroll/" style="padding:10px 16px;font-size:14px">+ Шинэ сургалт</a></h3>
-      <div class="enl" id="enl"><div class="loading" style="min-height:120px"><span class="spin"></span></div></div>
+    <section class="atab" id="tab-home">
+      <div class="srow" id="srow"><div class="loading" style="min-height:90px;grid-column:1/-1"><span class="spin"></span></div></div>
+      <a class="pc pc--adm hidden" id="admCard" href="../admin/"><span class="pc__ic c-adm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="pc__b"><small>Админ эрх</small><b>Удирдлагын самбар →</b><span class="muted">Бүртгүүлсэн данс, төлбөр, видео хичээл, тестийн асуулт.</span></span></a>
+      <a class="pc pc--com" href="../community/"><span class="pc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg></span><span class="pc__b"><small>Community</small><b>Сурагч, багш нарын орон зай →</b><span class="muted">Асуулт асууж, дасгалаа хуваалцаж, мэдэгдэл авна.</span></span></a>
+      <a class="pc" href="../teachers/"><span class="pc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="pc__b"><small>Багш нар</small><b>Багш нартайгаа танилцах →</b><span class="muted">Хичээл заах багш нарын танилцуулга.</span></span></a>
+      <a class="pc" href="../materials/"><span class="pc__ic c-pdf">PDF</span><span class="pc__b"><small>Сурагчийн булан</small><b>Материал ба шалгалтын жишээ</b><span class="muted">Хичээлийн материал, PDF дасгал, EPS-TOPIK-ийн бүтэц.</span></span></a>
     </section>
-    <section class="panel hidden" id="paySec">
-      <h3 class="t">Төлбөр төлөх <button class="link" id="payClose">Хаах</button></h3>
-      <div id="payBox"></div>
+
+    <section class="atab hidden" id="tab-tests">
+      <div class="panel">
+        <h3 class="t">Шалгалтын мэдээлэл <a class="btn btn--line" href="../test/" style="padding:10px 16px;font-size:14px">Тест өгөх</a></h3>
+        <div id="tests"><div class="loading" style="min-height:120px"><span class="spin"></span></div></div>
+      </div>
     </section>
-    <a class="pc pc--adm hidden" id="admCard" href="../admin/"><span class="pc__ic c-adm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="pc__b"><small>Админ эрх</small><b>Удирдлагын самбар →</b><span class="muted">Бүртгүүлсэн данс, төлбөр, видео хичээл, тестийн асуулт.</span></span></a>
-    <a class="pc pc--les" href="../lessons/"><span class="pc__ic c-les"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="pc__b"><small>Видео хичээл</small><b>Миний хичээл</b><span class="muted" id="lesInfo">Төлбөр төлөгдсөн сургалтын видео хичээлүүд.</span></span></a>
-    <a class="pc pc--com" href="../community/"><span class="pc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg></span><span class="pc__b"><small>Community</small><b>Сурагч, багш нарын орон зай →</b><span class="muted">Асуулт асууж, дасгалаа хуваалцаж, мэдэгдэл авна.</span></span></a>
-    <a class="pc" href="../materials/"><span class="pc__ic c-pdf">PDF</span><span class="pc__b"><small>Сурагчийн булан</small><b>Материал ба шалгалтын жишээ</b><span class="muted">Хичээлийн материал, PDF дасгал, EPS-TOPIK-ийн бүтэц.</span></span></a>
-    <section class="panel">
-      <h3 class="t">Тестийн оноо <a class="btn btn--line" href="../test/" style="padding:10px 16px;font-size:14px">Тест өгөх</a></h3>
-      <div id="tests"><div class="loading" style="min-height:120px"><span class="spin"></span></div></div>
+
+    <section class="atab hidden" id="tab-profile">
+      <div class="panel">
+        <h3 class="t">Хувийн мэдээлэл</h3>
+        <form id="pform" novalidate>
+          <div class="fld" id="f-name"><label for="name">Нэр</label><input id="name" autocomplete="name"><span class="em">Нэрээ оруулна уу</span></div>
+          <div class="fld" id="f-phone"><label for="phone">Утас</label><input id="phone" type="tel" inputmode="numeric" maxlength="8"><span class="em">8 оронтой дугаар</span></div>
+          <button class="btn btn--accent" type="submit" id="psave">Хадгалах</button>
+        </form>
+        <dl class="kv" id="pInfo"></dl>
+      </div>
+    </section>
+
+    <section class="atab hidden" id="tab-pay">
+      <div class="panel">
+        <h3 class="t">Төлбөрийн мэдээлэл <a class="btn btn--accent" href="../enroll/" style="padding:10px 16px;font-size:14px">+ Шинэ сургалт</a></h3>
+        <div class="srow srow--3" id="paySum"></div>
+        <div class="enl" id="enl"><div class="loading" style="min-height:120px"><span class="spin"></span></div></div>
+      </div>
+      <section class="panel hidden" id="paySec" style="margin-top:20px">
+        <h3 class="t">Төлбөр төлөх <button class="link" id="payClose">Хаах</button></h3>
+        <div id="payBox"></div>
+      </section>
+    </section>
+
+    <section class="atab hidden" id="tab-les">
+      <div class="panel">
+        <h3 class="t">Хичээлийн мэдээлэл <a class="btn btn--line" href="../lessons/" style="padding:10px 16px;font-size:14px">Хичээл үзэх</a></h3>
+        <div id="lesBox"><div class="loading" style="min-height:120px"><span class="spin"></span></div></div>
+      </div>
     </section>
   </div>
 </main>
@@ -69,9 +101,9 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/config.js?v=21"></script>
-<script type="module" src="../js/store.js?v=21"></script>
-<script src="../js/main.js?v=21"></script>
-<script type="module" src="../js/account.js?v=21"></script>
+<script src="../js/config.js?v=22"></script>
+<script type="module" src="../js/store.js?v=22"></script>
+<script src="../js/main.js?v=22"></script>
+<script type="module" src="../js/account.js?v=22"></script>
 </body>
 </html>

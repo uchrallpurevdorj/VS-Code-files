@@ -75,6 +75,10 @@ function demoBackend() {
     async adminSaveUser(uid, p) { const us = ls.get('users', {}); if (us[uid]) { Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); } },
     async adminEnroll(u, course, paid) { const C = DW.courses[course]; const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', id, status: paid ? 'paid' : 'unpaid', createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
     async adminSetCourse(id, course) { const C = DW.courses[course]; const all = ls.get('enroll', {}); if (all[id]) { Object.assign(all[id], { course, courseName: C.name, price: C.price }); ls.set('enroll', all); } },
+    async listTProfiles(all) { return Object.values(ls.get('tprof', {})).filter(t => all || t.published).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.createdAt - b.createdAt); },
+    async getTProfile(id) { return ls.get('tprof', {})[id] || null; },
+    async saveTProfile(t) { const all = ls.get('tprof', {}); const id = t.id || 't' + Date.now().toString(36); all[id] = { ...all[id], ...t, id, createdAt: (all[id] && all[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('tprof', all); return id; },
+    async deleteTProfile(id) { const all = ls.get('tprof', {}); delete all[id]; ls.set('tprof', all); },
     async idToken() { return null; },
     async listPosts(all) { const ps = Object.values(ls.get('posts', null) || seedDemo()); return ps.filter(p => all || p.published).sort((a, b) => b.createdAt - a.createdAt); },
     async getPost(id) { const ps = ls.get('posts', null) || seedDemo(); return ps[id] || null; },
@@ -188,6 +192,18 @@ async function firebaseBackend(cfg) {
       }
     },
     async adminSetCourse(id, course) { const C = DW.courses[course]; await F.updateDoc(F.doc(db, 'enrollments', id), { course, courseName: C.name, price: C.price }); },
+    async listTProfiles(all) {
+      const col = F.collection(db, 'tprofiles');
+      const q = await F.getDocs(all ? col : F.query(col, F.where('published', '==', true)));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt) })).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.createdAt - b.createdAt);
+    },
+    async getTProfile(id) { const s = await F.getDoc(F.doc(db, 'tprofiles', id)); return s.exists() ? { ...s.data(), id, createdAt: ms(s.data().createdAt) } : null; },
+    async saveTProfile(t) {
+      const { id, ...data } = t; data.updatedAt = F.serverTimestamp();
+      if (id) { await F.updateDoc(F.doc(db, 'tprofiles', id), data); return id; }
+      data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'tprofiles'), data); return r.id;
+    },
+    async deleteTProfile(id) { await F.deleteDoc(F.doc(db, 'tprofiles', id)); },
     async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
     async listPosts(all) {
       const col = F.collection(db, 'posts');
@@ -284,7 +300,27 @@ async function firebaseBackend(cfg) {
 // YouTube холбоосоос видеоны ID-г гаргана (watch, youtu.be, shorts, embed, live)
 const ytId = u => { const m = String(u || '').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/) || String(u || '').trim().match(/^([\w-]{11})$/); return m ? m[1] : ''; };
 const sortLessons = l => l.slice().sort((a, b) => (+a.order || 0) - (+b.order || 0) || a.createdAt - b.createdAt);
-const DW = { courses: COURSES, ytId, sortLessons, isAdminEmail, friendly, user: undefined, mode: 'demo' };
+// Зургийг JPEG болгон шахна (Firestore баримтын хязгаарт багтаана)
+function imgData(file, maxPx = 1280, maxLen = 600000) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let mx = maxPx, q = .78, out = '';
+      for (let i = 0; i < 7; i++) {
+        const k = Math.min(1, mx / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length < maxLen) break;
+        mx = Math.round(mx * .8); q = Math.max(.5, q - .06);
+      }
+      URL.revokeObjectURL(url); res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Зургийг уншиж чадсангүй.')); };
+    img.src = url;
+  });
+}
+const DW = { imgData, courses: COURSES, ytId, sortLessons, isAdminEmail, friendly, user: undefined, mode: 'demo' };
 let backend;
 DW.ready = (async () => {
   try { backend = C.FIREBASE ? await firebaseBackend(C.FIREBASE) : demoBackend(); }

@@ -324,6 +324,56 @@ $('#qseed').onclick = async () => {
 };
 loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
+// ---- Багш нарын танилцуулга ----
+let TS = [], TPHOTO = '';
+const tPrev = () => { $('#tprev').classList.toggle('hidden', !TPHOTO); if (TPHOTO) $('#tprev img').src = TPHOTO; };
+const tMsg = (t, ok) => { const m = $('#tmsg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); m.style.color = ok ? 'var(--success)' : ''; };
+const tReset = () => { $('#tform').reset(); $('#tid').value = ''; TPHOTO = ''; $('#tpub').checked = true; $('#tsave').textContent = 'Багш нэмэх'; $('#tcancel').classList.add('hidden'); $('#f-tname').classList.remove('err'); tPrev(); tMsg(''); };
+async function loadTs() {
+  TS = await DW.listTProfiles(true);
+  $('#tlist').innerHTML = TS.map(t => `<div class="pli lpli">${t.photo ? `<img src="${DW.esc(t.photo)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover">` : `<span class="tav" style="width:46px;height:46px;border-radius:50%;font-size:16px">${DW.esc(DW.initials({ name: t.name }))}</span>`}
+    <b title="${DW.esc(t.name)}">${DW.esc(t.name)} <small class="muted">· ${DW.esc(t.title || '—')}</small></b>
+    ${t.published ? '' : '<small class="muted">Ноорог</small>'}<button class="sbtn" data-tedit="${DW.esc(t.id)}">Засах</button><button class="sbtn" data-tdel="${DW.esc(t.id)}">Устгах</button></div>`).join('')
+    || '<p class="muted">Багш алга. Дээрх формоор эхний багшаа нэмнэ үү.</p>';
+}
+$('#tfile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !f.type.startsWith('image/')) return;
+  tMsg('Зураг бэлдэж байна…');
+  try { TPHOTO = await DW.imgData(f, 720, 180000); tPrev(); tMsg(''); } catch (err) { tMsg(err.message); }
+};
+$('#trm').onclick = () => { TPHOTO = ''; tPrev(); };
+$('#tlist').onclick = async e => {
+  const ed = e.target.closest('[data-tedit]'), del = e.target.closest('[data-tdel]');
+  if (ed) {
+    const t = TS.find(x => x.id === ed.dataset.tedit); if (!t) return;
+    $('#tid').value = t.id; $('#tname').value = t.name || ''; $('#ttitle').value = t.title || ''; $('#texp').value = t.exp || ''; $('#tsub').value = t.subjects || '';
+    $('#tbio').value = t.bio || ''; $('#torder').value = t.order ?? ''; $('#tpub').checked = !!t.published; TPHOTO = t.photo || ''; tPrev(); tMsg('');
+    $('#tsave').textContent = 'Хадгалах'; $('#tcancel').classList.remove('hidden'); $('#tform').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (del) {
+    const t = TS.find(x => x.id === del.dataset.tdel);
+    if (!t || !confirm(`«${t.name}» багшийг устгах уу?`)) return;
+    del.disabled = true;
+    try { await DW.deleteTProfile(t.id); await loadTs(); } catch (err) { alert(DW.friendly(err)); del.disabled = false; }
+  }
+};
+$('#tcancel').onclick = tReset;
+$('#tform').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('#tname').value.trim();
+  $('#f-tname').classList.toggle('err', !name); if (!name) return;
+  const btn = $('#tsave'); btn.disabled = true;
+  try {
+    const o = $('#torder').value;
+    const data = { name, title: $('#ttitle').value.trim(), exp: $('#texp').value.trim(), subjects: $('#tsub').value.trim(), bio: $('#tbio').value.trim(), photo: TPHOTO, order: o === '' ? TS.length + 1 : +o, published: $('#tpub').checked };
+    if ($('#tid').value) data.id = $('#tid').value;
+    await DW.saveTProfile(data);
+    tReset(); tMsg('Хадгаллаа ✓', true); setTimeout(() => tMsg(''), 2500); await loadTs();
+  } catch (err) { tMsg(DW.friendly(err)); }
+  btn.disabled = false;
+};
+loadTs().catch(e => { $('#tlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
+
 // Нэвтэрсний дараах эхний хүсэлт заримдаа эрхгүй гэж буцдаг: token шинэчлээд нэг удаа дахин оролдоно
 await load().catch(async e => { if (DW.checkVerified) await DW.checkVerified().catch(() => {}); return load(); }).catch(e => {
   $('#users').innerHTML = `<tr><td colspan="8"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });

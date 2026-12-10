@@ -124,7 +124,10 @@ async function saveResult(score) {
   const m = $('#saveMsg'); m.textContent = '';
   if (DW.user && DW.user.verified === false) m.innerHTML = '<a href="../login/?verify=1"><b>Имэйлээ баталгаажуулж</b></a> оноогоо хадгалаарай.';
   else if (DW.user && DW.saveTest) {
-    try { await DW.saveTest(DW.user.uid, { score, total: Q.length, mode }); m.innerHTML = 'Оноо таны хуудсанд хадгалагдлаа ✓ <a href="../account/">Миний хуудас →</a>'; }
+    // Асуулт бүрийн хариу + тайлбарыг хамт хадгална (миний хуудсанд дэлгэрэнгүй харагдана)
+    const cut = (v, n) => String(v || '').slice(0, n);
+    const qs = Q.map((q, i) => ({ s: q.section, t: cut(q.topic, 60), p: cut(q.prompt, 200), b: cut(q.box, 120), o: q.o.map(x => cut(x, 80)), a: q.a, y: ans[i] === null ? -1 : ans[i], e: cut(q.explain, 300) }));
+    try { await DW.saveTest(DW.user.uid, { score, total: Q.length, mode, qs }); m.innerHTML = 'Оноо таны хуудсанд хадгалагдлаа ✓ <a href="../account/">Миний хуудас →</a>'; }
     catch (e) { m.textContent = 'Оноо хадгалж чадсангүй: ' + DW.friendly(e); }
   } else m.innerHTML = '<a href="../login/?next=' + encodeURIComponent(location.pathname) + '"><b>Нэвтэрч</b></a> оноогоо хадгалж, ахицаа хянаарай.';
 }
