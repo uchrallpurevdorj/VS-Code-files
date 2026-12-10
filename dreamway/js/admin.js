@@ -43,13 +43,60 @@ function drawUsers() {
   $('#users').innerHTML = l.map((u, i) => `<tr><td class="muted">${i + 1}</td><td><b>${DW.esc(u.name || '—')}</b></td><td>${DW.esc(u.email || '—')}</td>
     <td>${u.phone ? `<a href="tel:${DW.esc(u.phone)}">${DW.esc(u.phone)}</a>` : '—'}</td><td>${DW.date(u.createdAt)}</td>
     <td>${u.en.length ? DW.esc([...new Set(u.en.map(e => e.courseName))].join(', ')) : '—'}</td>
-    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span></td>
-    <td>${u.adm ? '<small class="muted">—</small>' : `<button class="sbtn" data-teach="${DW.esc(u.uid)}">${u.teacher ? 'Багш эрх хасах' : 'Багш болгох'}</button>`}</td></tr>`).join('')
+    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span>${u.adm || u.teacher ? (u.en.length ? ` <span class="ubadge ${u.paid ? 'b-paid' : 'b-unpaid'}">${u.paid ? 'Төлсөн' : 'Хүлээгдэж буй'}</span>` : '') : ''}</td>
+    <td class="uact">${u.en[0] && u.en[0].status !== 'paid' ? `<button class="sbtn sbtn--ok" data-upay="${DW.esc(u.uid)}">Төлсөн болгох</button>` : ''}<button class="sbtn" data-uedit="${DW.esc(u.uid)}">Засах</button>${u.adm ? '' : `<button class="sbtn" data-teach="${DW.esc(u.uid)}">${u.teacher ? 'Багш эрх хасах' : 'Багш болгох'}</button>`}</td></tr>`).join('')
     || `<tr><td colspan="8" class="muted">${US.length ? 'Хайлтад тохирох данс алга' : 'Одоогоор бүртгүүлсэн данс алга'}</td></tr>`;
 }
 ['#uq', '#uf'].forEach(s => $(s).addEventListener('input', drawUsers));
 // Багш эрх: community-д pin/устгах, бүх видео хичээл үзэх (төлбөрийн мэдээлэл харахгүй)
+// Данс засах / төлбөр шууд баталгаажуулах
+Object.entries(DW.courses).forEach(([k, c]) => $('#umCourse').insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
+let EU = null;
+const closeM = () => { $('#uModal').classList.add('hidden'); EU = null; };
+function openM(u) {
+  EU = u; const en = u.en[0];
+  $('#umSub').textContent = u.email || '';
+  $('#umName').value = u.name || ''; $('#umPhone').value = u.phone || '';
+  $('#umCourse').value = en ? en.course : '';
+  document.querySelectorAll('[name=umPay]').forEach(r => r.checked = r.value === (en && en.status === 'paid' ? 'paid' : 'unpaid'));
+  ['#f-umName', '#f-umPhone'].forEach(x => $(x).classList.remove('err')); $('#umErr').classList.add('hidden');
+  $('#uModal').classList.remove('hidden'); $('#umName').focus();
+}
+$('#umCancel').onclick = closeM;
+$('#uModal').addEventListener('click', e => { if (e.target.id === 'uModal') closeM(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && EU) closeM(); });
+$('#uForm').onsubmit = async e => {
+  e.preventDefault(); if (!EU) return;
+  const name = $('#umName').value.trim(), phone = $('#umPhone').value.trim(), course = $('#umCourse').value;
+  const paid = document.querySelector('[name=umPay]:checked').value === 'paid';
+  const bn = !name || name.length > 80, bp = !/^\d{8}$/.test(phone);
+  $('#f-umName').classList.toggle('err', bn); $('#f-umPhone').classList.toggle('err', bp);
+  if (bn || bp) return;
+  const btn = $('#umSave'); btn.disabled = true; $('#umErr').classList.add('hidden');
+  try {
+    const u = EU, en = u.en[0];
+    if (name !== (u.name || '') || phone !== (u.phone || '')) await DW.adminSaveUser(u.uid, { name, phone });
+    if (course) {
+      if (!en) await DW.adminEnroll({ ...u, name, phone }, course, paid);
+      else {
+        if (en.course !== course) await DW.adminSetCourse(en.id, course);
+        if ((en.status === 'paid') !== paid) await DW.setPaid(en.id, paid);
+      }
+    } else if (en && en.status === 'paid') throw new Error('Төлөгдсөн бүртгэлтэй дансны сургалтыг «Сургалтгүй» болгохын оронд «Төлөгдөөгүй» болгоно уу.');
+    closeM(); await load();
+  } catch (err) { $('#umErr').textContent = DW.friendly(err); $('#umErr').classList.remove('hidden'); }
+  btn.disabled = false;
+};
 $('#users').onclick = async e => {
+  const ed = e.target.closest('[data-uedit]'), py = e.target.closest('[data-upay]');
+  if (ed) { const u = uRows().find(x => x.uid === ed.dataset.uedit); if (u) openM(u); return; }
+  if (py) {
+    const u = uRows().find(x => x.uid === py.dataset.upay); if (!u || !u.en[0]) return;
+    if (!confirm(`${u.name || u.email}: «${u.en[0].courseName}» төлбөрийг төлөгдсөн болгох уу?`)) return;
+    py.disabled = true;
+    try { await DW.setPaid(u.en[0].id, true); await load(); } catch (err) { alert(DW.friendly(err)); py.disabled = false; }
+    return;
+  }
   const b = e.target.closest('[data-teach]'); if (!b) return;
   const u = US.find(x => x.uid === b.dataset.teach); if (!u) return;
   const on = !TE.has(u.uid);

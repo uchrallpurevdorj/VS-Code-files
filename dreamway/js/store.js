@@ -72,6 +72,9 @@ function demoBackend() {
     async allEnrollments() { return Object.values(ls.get('enroll', {})).sort((a, b) => b.createdAt - a.createdAt); },
     async allUsers() { const us = ls.get('users', {}); return Object.keys(us).map(uid => ({ uid, email: us[uid].email, name: us[uid].name, phone: us[uid].phone, createdAt: us[uid].createdAt })).sort((a, b) => b.createdAt - a.createdAt); },
     async setPaid(id, paid) { const all = ls.get('enroll', {}); if (!all[id]) return; all[id].status = paid ? 'paid' : 'unpaid'; all[id].paidAt = paid ? Date.now() : null; all[id].paidBy = paid ? 'admin' : null; ls.set('enroll', all); },
+    async adminSaveUser(uid, p) { const us = ls.get('users', {}); if (us[uid]) { Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); } },
+    async adminEnroll(u, course, paid) { const C = DW.courses[course]; const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', id, status: paid ? 'paid' : 'unpaid', createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
+    async adminSetCourse(id, course) { const C = DW.courses[course]; const all = ls.get('enroll', {}); if (all[id]) { Object.assign(all[id], { course, courseName: C.name, price: C.price }); ls.set('enroll', all); } },
     async idToken() { return null; },
     async listPosts(all) { const ps = Object.values(ls.get('posts', null) || seedDemo()); return ps.filter(p => all || p.published).sort((a, b) => b.createdAt - a.createdAt); },
     async getPost(id) { const ps = ls.get('posts', null) || seedDemo(); return ps[id] || null; },
@@ -173,6 +176,18 @@ async function firebaseBackend(cfg) {
     async allEnrollments() { const q = await F.getDocs(F.collection(db, 'enrollments')); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
     async allUsers() { const q = await F.getDocs(F.collection(db, 'users')); return q.docs.map(d => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt); },
     async setPaid(id, paid) { await F.updateDoc(F.doc(db, 'enrollments', id), { status: paid ? 'paid' : 'unpaid', paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null }); },
+    async adminSaveUser(uid, p) { await F.updateDoc(F.doc(db, 'users', uid), { name: p.name, phone: p.phone }); },
+    async adminEnroll(u, course, paid) {
+      const C = DW.courses[course];
+      for (let i = 0; i < 5; i++) {
+        const id = newCode();
+        try {
+          await F.setDoc(F.doc(db, 'enrollments', id), { uid: u.uid, email: u.email || '', name: u.name || '', phone: u.phone || '', course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', status: paid ? 'paid' : 'unpaid', createdAt: F.serverTimestamp(), paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null });
+          return id;
+        } catch (err) { if (err.code !== 'permission-denied' || i === 4) throw err; }
+      }
+    },
+    async adminSetCourse(id, course) { const C = DW.courses[course]; await F.updateDoc(F.doc(db, 'enrollments', id), { course, courseName: C.name, price: C.price }); },
     async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
     async listPosts(all) {
       const col = F.collection(db, 'posts');
