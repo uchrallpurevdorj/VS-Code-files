@@ -20,7 +20,7 @@ const CONFIG = {
 
 // Сервер өөрөө үнийг тооцно — сайтаас ирсэн дүнд итгэхгүй
 const PRICES = { basic: 450000, intensive: 550000, online: 390000 };
-const HEADERS = ['Код', 'Огноо', 'Төлөв', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Дүн', 'QPay invoice', 'Төлсөн огноо'];
+const HEADERS = ['Код', 'Огноо', 'Төлөв', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Дүн', 'QPay invoice', 'Төлсөн огноо', 'Төлсөн дүн'];
 
 function doPost(e) {
   try {
@@ -28,7 +28,7 @@ function doPost(e) {
     const id = String(d.id || '').toUpperCase();
     if (!/^DW[A-Z0-9]{4}$/.test(id)) throw new Error('bad id');
     const who = verifyUser(d.idToken);
-    if (d.action === 'invoice') return json(invoice(id, who));
+    if (d.action === 'invoice') return json(invoice(id, who, d.part === 'half' ? 'half' : 'full'));
     if (d.action === 'check') return json(checkPaid(id, who));
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
@@ -82,68 +82,90 @@ function fsPatch(id, data) {
 }
 
 // ---------- Actions ----------
-function invoice(id, who) {
+// Нийт үнэ, төлсөн дүн (хуучин бүртгэл: paidAmt байхгүй + төлөгдсөн = бүтнээр төлсөн)
+function amounts(en) {
+  const price = +en.price || PRICES[en.course] || 0;
+  const paid = en.paidAmt != null ? +en.paidAmt : (en.status === 'paid' ? price : 0);
+  return { price: price, paid: paid, balance: Math.max(0, price - paid) };
+}
+
+function invoice(id, who, part) {
   const en = fsGet(id);
   if (en.uid !== who.uid) throw new Error('forbidden');
-  if (en.status === 'paid') return { ok: true, paid: true };
-  const amount = (+en.price || PRICES[en.course]);
-  if (!amount) throw new Error('bad course');
+  const a = amounts(en);
+  if (!a.price) throw new Error('bad course');
+  if (a.balance <= 0) return { ok: true, paid: true, balance: 0 };
+  // 'half' = нийт үнийн 50% (1000-д бүхэлчилнэ), 'full' = үлдэгдэл бүгд
+  const half = Math.min(a.balance, Math.ceil(a.price / 2 / 1000) * 1000);
+  const amount = part === 'half' ? half : a.balance;
 
-  // Нэг бүртгэлд нэг нэхэмжлэх (дахин нээхэд cache-ээс)
+  // Нэг (бүртгэл, төлсөн дүн, дүн)-д нэг нэхэмжлэх (дахин нээхэд cache-ээс)
+  const key = id + '_' + a.paid + '_' + amount;
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('inv_' + id);
-  if (hit) return { ok: true, paid: false, qpay: JSON.parse(hit), amount: amount };
+  const hit = cache.get('inv_' + key);
+  const props = PropertiesService.getScriptProperties();
+  if (hit) { props.setProperty('inv_' + id, JSON.stringify({ k: JSON.parse(hit).invoice_id, amount: amount })); return { ok: true, paid: false, qpay: JSON.parse(hit), amount: amount, balance: a.balance - amount }; }
 
   const inv = qpayFetch('/v2/invoice', {
     invoice_code: CONFIG.QPAY.INVOICE_CODE,
     sender_invoice_no: id + '-' + Date.now().toString(36),
     invoice_receiver_code: en.phone,
-    invoice_description: id + ' ' + en.name + ' ' + en.phone,
+    invoice_description: id + ' ' + en.name + ' ' + en.phone + (amount < a.price ? ' (хэсэг)' : ''),
     amount: CONFIG.QPAY.TEST_AMOUNT > 0 ? CONFIG.QPAY.TEST_AMOUNT : amount,
     callback_url: ScriptApp.getService().getUrl() + '?qpay=' + id,
   });
   const q = { invoice_id: inv.invoice_id, qr_image: inv.qr_image, urls: inv.urls };
-  try { cache.put('inv_' + id, JSON.stringify(q), 3600); } catch (e) { /* хэт том бол cache-лэхгүй */ }
+  try { cache.put('inv_' + key, JSON.stringify(q), 3600); } catch (e) { /* хэт том бол cache-лэхгүй */ }
+  props.setProperty('inv_' + id, JSON.stringify({ k: inv.invoice_id, amount: amount }));
 
   try {
-    PropertiesService.getScriptProperties().setProperty('inv_' + id, inv.invoice_id);
     const sh = sheet(); const row = findRow(sh, id);
-    const vals = [id, new Date(), 'Төлөгдөөгүй', en.name, "'" + en.phone, en.email, en.courseName, en.time, amount, inv.invoice_id, ''];
+    const vals = [id, new Date(), a.paid > 0 ? 'Хэсэгчлэн ✓ (үлд. ' + a.balance + ')' : 'Төлөгдөөгүй', en.name, "'" + en.phone, en.email, en.courseName + (en.months ? ' · ' + en.months + ' сар' : ''), en.time, a.price, inv.invoice_id, '', a.paid];
     if (row) sh.getRange(row, 1, 1, vals.length).setValues([vals]); else sh.appendRow(vals);
   } catch (e) { console.error('SHEET', e); }
-  return { ok: true, paid: false, qpay: q, amount: amount };
+  return { ok: true, paid: false, qpay: q, amount: amount, balance: a.balance - amount };
 }
 
 function checkPaid(id, who) {
   const en = fsGet(id);
   if (who && en.uid !== who.uid) throw new Error('forbidden');
-  if (en.status === 'paid') return { ok: true, paid: true };
-  const invId = PropertiesService.getScriptProperties().getProperty('inv_' + id);
-  if (!invId) return { ok: true, paid: false };
+  const a0 = amounts(en);
+  const raw = PropertiesService.getScriptProperties().getProperty('inv_' + id);
+  if (!raw) return { ok: true, paid: a0.balance <= 0 && a0.price > 0, balance: a0.balance };
+  let ref; try { ref = JSON.parse(raw); } catch (e) { ref = { k: raw, amount: a0.balance }; }  // хуучин формат: invoice id тэр чигээр
 
-  const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: invId, offset: { page_number: 1, page_limit: 100 } });
+  const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } });
   const paid = (j.rows || []).some(p => p.payment_status === 'PAID');
-  if (!paid) return { ok: true, paid: false };
+  if (!paid) return { ok: true, paid: false, balance: a0.balance };
 
-  // Сайтын шалгалт + QPay callback зэрэг ирж болно → давхар имэйлээс сэргийлнэ
+  // Сайтын шалгалт + QPay callback зэрэг ирж болно → нэг нэхэмжлэхийг ХОЁР удаа тооцохгүй, давхар имэйл явуулахгүй
+  const props = PropertiesService.getScriptProperties();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
+  let a, now, first;
   try {
-    if (fsGet(id).status === 'paid') return { ok: true, paid: true };
-    fsPatch(id, { status: 'paid', paidAt: new Date(), paidBy: 'qpay' });
+    const cur = fsGet(id);
+    a = amounts(cur);
+    if (props.getProperty('done_' + ref.k)) return { ok: true, paid: true, amount: ref.amount, balance: a.balance };
+    now = Math.min(a.balance, Math.round(+ref.amount || a.balance));
+    first = cur.status !== 'paid';
+    fsPatch(id, { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: 'qpay' });
+    props.setProperty('done_' + ref.k, '1');
+    props.deleteProperty('inv_' + id);
   } finally { lock.releaseLock(); }
-  // Видео хичээл + Community-ийн эрхийг шууд нээнэ (админ самбар нээгдэхийг хүлээхгүй)
+  const balance = a.balance - now;
+  // Видео хичээл + Community-ийн эрхийг шууд нээнэ (суудал баталгаажсан үеэс)
   try { syncAccess(en.uid); } catch (e) { console.error('ACCESS', e); }
 
-  try { const sh = sheet(); const row = findRow(sh, id); if (row) { sh.getRange(row, 3).setValue('Төлөгдсөн ✓ (QPay)'); sh.getRange(row, 11).setValue(new Date()); } } catch (e) { console.error('SHEET', e); }
+  try { const sh = sheet(); const row = findRow(sh, id); if (row) { sh.getRange(row, 3).setValue(balance > 0 ? 'Хэсэгчлэн ✓ (үлд. ' + balance + ')' : 'Төлөгдсөн ✓ (QPay)'); sh.getRange(row, 11).setValue(new Date()); sh.getRange(row, 12).setValue(a.paid + now); } } catch (e) { console.error('SHEET', e); }
   try {
-    MailApp.sendEmail({ to: en.email, subject: 'Мөрөөдлийн жим — төлбөр орлоо ' + id, htmlBody: paidMail(en, id), name: 'Мөрөөдлийн жим', replyTo: CONFIG.OWNER_EMAIL });
+    MailApp.sendEmail({ to: en.email, subject: 'Мөрөөдлийн жим — төлбөр орлоо ' + id, htmlBody: paidMail(en, id, now, balance, first), name: 'Мөрөөдлийн жим', replyTo: CONFIG.OWNER_EMAIL });
   } catch (e) { console.error(e); }
   try {
-    MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, subject: '✅ Төлөгдсөн бүртгэл ' + id + ' · ' + en.name + ' · ' + en.courseName,
-      htmlBody: ownerMail(en, id), name: 'Мөрөөдлийн жим сайт' });
+    MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, subject: (balance > 0 ? '💵 Хэсэгчилсэн төлбөр ' : '✅ Төлөгдсөн бүртгэл ') + id + ' · ' + en.name + ' · ' + en.courseName,
+      htmlBody: ownerMail(en, id, now, balance), name: 'Мөрөөдлийн жим сайт' });
   } catch (e) { console.error(e); }
-  return { ok: true, paid: true };
+  return { ok: true, paid: true, amount: now, balance: balance };
 }
 
 // Тухайн сурагчийн төлөгдсөн бүх сургалтыг access/{uid}.courses руу бичнэ
@@ -214,20 +236,25 @@ function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 function rowsHtml(rows) {
   return rows.map(r => '<tr><td style="padding:6px 0;color:#4A5675">' + r[0] + '</td><td style="padding:6px 0;text-align:right;font-weight:700">' + esc(r[1]) + '</td></tr>').join('');
 }
-function paidMail(en, id) {
+function paidMail(en, id, now, balance, first) {
+  const a = amounts(en);
+  const lead = balance > 0
+    ? (first ? 'Таны эхний төлбөр орж, сургалтын суудал баталгаажлаа.' : 'Таны төлбөр орлоо.') + ' Үлдэгдэл ' + money(balance) + '-ийг сайтын «Миний хуудас» хэсгээс хүссэн үедээ төлнө.'
+    : 'Төлбөр бүрэн төлөгдлөө. Таны сургалтын суудал баталгаажлаа. 화이팅!';
   return '<div style="font-family:Nunito,Arial,sans-serif;max-width:520px;margin:auto;color:#0F1B3D">' +
     '<h2 style="margin:0 0 6px">Төлбөр орлоо ✅</h2>' +
-    '<p style="color:#4A5675;margin:0 0 20px">Сайн байна уу, ' + esc(en.name) + '. Таны сургалтын суудал баталгаажлаа. 화이팅!</p>' +
+    '<p style="color:#4A5675;margin:0 0 20px">Сайн байна уу, ' + esc(en.name) + '. ' + lead + '</p>' +
     '<div style="background:#123C8C;color:#fff;border-radius:14px;padding:20px 22px">' +
       '<div style="font-size:12px;letter-spacing:.08em;opacity:.7">БҮРТГЭЛИЙН КОД</div>' +
       '<div style="font-size:36px;font-weight:800;letter-spacing:.12em">' + id + '</div></div>' +
     '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:20px">' + rowsHtml([
-      ['Сургалт', en.courseName], ['Цаг', en.time], ['Төлсөн дүн', money((+en.price || PRICES[en.course]))]]) + '</table>' +
+      ['Сургалт', en.courseName + (en.months ? ' · ' + en.months + ' сар' : '')], ['Цаг', en.time], ['Одоо төлсөн', money(now)], ['Нийт үнэ', money(a.price)], ['Үлдэгдэл', money(balance)]]) + '</table>' +
     '<p style="color:#4A5675;font-size:13px;margin-top:24px">Хичээлийн эхлэх өдрийг бид утсаар мэдэгдэнэ. Асуух зүйл байвал ' + CONFIG.PHONE + ' руу залгаарай.</p></div>';
 }
-function ownerMail(en, id) {
-  return '<div style="font-family:Nunito,Arial,sans-serif;max-width:520px;color:#0F1B3D"><h2>Төлөгдсөн бүртгэл · ' + id + '</h2>' +
+function ownerMail(en, id, now, balance) {
+  const a = amounts(en);
+  return '<div style="font-family:Nunito,Arial,sans-serif;max-width:520px;color:#0F1B3D"><h2>' + (balance > 0 ? 'Хэсэгчилсэн төлбөр' : 'Төлөгдсөн бүртгэл') + ' · ' + id + '</h2>' +
     '<table style="width:100%;border-collapse:collapse;font-size:14px">' + rowsHtml([
-      ['Нэр', en.name], ['Утас', en.phone], ['Имэйл', en.email], ['Сургалт', en.courseName], ['Цаг', en.time],
-      ['Түвшин', en.level], ['Дүн', money((+en.price || PRICES[en.course]))], ['Тэмдэглэл', en.note || '—']]) + '</table></div>';
+      ['Нэр', en.name], ['Утас', en.phone], ['Имэйл', en.email], ['Сургалт', en.courseName], ['Хугацаа', en.months ? en.months + ' сар' : '—'], ['Цаг', en.time],
+      ['Түвшин', en.level], ['Одоо орсон', money(now)], ['Нийт үнэ', money(a.price)], ['Үлдэгдэл', money(balance)], ['Тэмдэглэл', en.note || '—']]) + '</table></div>';
 }

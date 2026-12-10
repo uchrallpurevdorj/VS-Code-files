@@ -994,3 +994,21 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 
 /* v29: «Гарах» андуурч дарагдахгүй */
 .menu [data-out] { color: #c0392b; margin-top: 18px; border-top: 2px solid var(--border); border-bottom: 0; font-size: 15px; }
+
+/* v29: хугацаа сонгох + төлбөрийн хэлбэр */
+.durs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.dur { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--r-md); cursor: pointer; background: #fff; }
+.dur input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.dur b { font-weight: 800; }
+.dur span { font-size: 14px; color: var(--ts); font-weight: 700; }
+.dur.on { border-color: var(--primary); background: var(--accent-subtle); box-shadow: 0 0 0 3px rgba(18,60,140,.12); }
+.dur.on span { color: var(--primary); }
+.fld.err .durs { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-md); }
+.ppick { display: grid; gap: 10px; margin: 18px 0 6px; text-align: left; }
+.ppick__b { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--r-md); background: #fff; font: inherit; cursor: pointer; text-align: left; }
+.ppick__b b { font-weight: 800; }
+.ppick__b span { font-size: 14px; color: var(--primary); font-weight: 800; text-align: right; }
+.ppick__b:hover, .ppick__b:focus-visible { border-color: var(--primary); background: var(--accent-subtle); }
+.pbar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 6px; min-width: 120px; }
+.pbar i { display: block; height: 100%; background: var(--primary); }
+.prcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; margin: 12px 0 18px; }

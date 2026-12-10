@@ -1,4 +1,4 @@
-import { renderPay } from './pay.js?v=3';
+import { renderPay } from './pay.js?v=4';
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
@@ -20,16 +20,17 @@ async function loadProfile() {
 async function loadEnrollments() {
   const list = ENR = await DW.myEnrollments(user.uid);
   const box = $('#enl');
-  const paid = list.filter(e => e.status === 'paid'), due = list.filter(e => e.status !== 'paid');
-  $('#paySum').innerHTML = [['Төлсөн', DW.money(paid.reduce((a, e) => a + (+e.price || 0), 0)), 'ok'], ['Төлөх үлдэгдэл', DW.money(due.reduce((a, e) => a + (+e.price || 0), 0)), due.length ? 'red' : ''], ['Бүртгэл', list.length + ' (' + paid.length + ' төлөгдсөн)', '']]
+  const paid = list.filter(e => e.status === 'paid'), owe = list.reduce((a, e) => a + DW.balance(e), 0);
+  $('#paySum').innerHTML = [['Төлсөн', DW.money(list.reduce((a, e) => a + DW.paidAmt(e), 0)), 'ok'], ['Төлөх үлдэгдэл', DW.money(owe), owe ? 'red' : ''], ['Бүртгэл', list.length + ' (' + paid.length + ' суудалтай)', '']]
     .map(r => `<div class="stile ${r[2]}"><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   if (!list.length) { box.innerHTML = '<div class="empty">Одоогоор сургалтад бүртгүүлээгүй байна.<br><a class="btn btn--accent" href="../enroll/">Сургалт сонгох →</a></div>'; return; }
   box.innerHTML = list.map(e => `
     <div class="en">
       <span class="en__ic c-${DW.esc(e.course)} kr">${KR[e.course] || '한'}</span>
-      <div><b>${DW.esc(e.courseName)}</b><small>${DW.esc(e.time)} · код <b style="display:inline;font-size:inherit;color:var(--primary)">${DW.esc(e.id)}</b> · ${DW.date(e.createdAt)}${e.status === 'paid' && e.paidAt ? ` · төлсөн ${DW.date(e.paidAt)}${e.paidBy === 'qpay' ? ' (QPay)' : e.paidBy === 'admin' ? ' (админ баталгаажуулсан)' : ''}` : ''}</small></div>
+      <div><b>${DW.esc(e.courseName)}${e.months ? ` · ${e.months} сар` : ''}</b><small>${DW.esc(e.time)} · код <b style="display:inline;font-size:inherit;color:var(--primary)">${DW.esc(e.id)}</b> · ${DW.date(e.createdAt)}${e.status === 'paid' && e.paidAt ? ` · төлсөн ${DW.date(e.paidAt)}${e.paidBy === 'qpay' ? ' (QPay)' : e.paidBy === 'admin' ? ' (админ баталгаажуулсан)' : ''}` : ''}</small></div>
       <div class="en__r">
-        ${e.status === 'paid' ? `<span class="badge badge--success">Төлөгдсөн ✓</span><small>${DW.money(e.price)}</small>`
+        ${DW.balance(e) <= 0 && e.status === 'paid' ? `<span class="badge badge--success">Бүгд төлөгдсөн ✓</span><small>${DW.money(e.price)}</small>`
+          : e.status === 'paid' ? `<span class="badge badge--success">Суудал баталгаажсан ✓</span><small>${DW.money(DW.paidAmt(e))} / ${DW.money(e.price)}</small><div class="pbar"><i style="width:${Math.round(DW.paidAmt(e) / e.price * 100)}%"></i></div><button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Үлдэгдэл төлөх · ${DW.money(DW.balance(e))}</button>`
           : `<span class="badge badge--accent">Төлөгдөөгүй</span><button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөх · ${DW.money(e.price)}</button>`}
       </div>
     </div>`).join('');
@@ -40,8 +41,8 @@ let stopPay = null;
 function openPay(en) {
   stopPay && stopPay();
   $('#paySec').classList.remove('hidden');
-  stopPay = renderPay($('#payBox'), en, async () => {
-    $('#payBox').innerHTML = '<div class="alert alert--ok" style="margin:0">Төлбөр орлоо! ' + DW.esc(en.id) + ' бүртгэл баталгаажлаа ✓</div>';
+  stopPay = renderPay($('#payBox'), en, async info => {
+    $('#payBox').innerHTML = '<div class="alert alert--ok" style="margin:0">Төлбөр орлоо! ' + DW.esc(en.id) + ' бүртгэл баталгаажлаа ✓' + (info && info.balance > 0 ? ' Үлдэгдэл ' + DW.money(info.balance) + '.' : '') + '</div>';
     await loadEnrollments(); await safe(loadLessons); await safe(loadSchedule); drawHome();
   });
   showTab('pay'); $('#paySec').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -136,13 +137,13 @@ async function loadSchedule() {
 
 // ---- Тойм ----
 function drawHome() {
-  const paid = ENR.filter(e => e.status === 'paid').length, due = ENR.length - paid;
+  const paid = ENR.filter(e => e.status === 'paid').length, due = ENR.filter(e => e.status !== 'paid' || DW.balance(e) > 0).length;
   const best = TESTS.length ? Math.round(Math.max(...TESTS.map(pctOf)) * 100) : null;
   const dn = LES ? LES.L.filter(l => LES.done.has(l.id)).length : 0, tot = LES ? LES.L.length : 0;
   const tile = (tab, k, v, sub, cls = '') => `<button class="stile stile--a ${cls}" data-go="${tab}"><small>${k}</small><b>${v}</b><span>${sub}</span></button>`;
   $('#srow').innerHTML =
     tile('tests', 'Шалгалт', TESTS.length ? TESTS.length + ' удаа' : '—', best === null ? 'Тест өгөөгүй' : `Хамгийн өндөр ${best}%`)
-    + tile('pay', 'Төлбөр', ENR.length ? `${paid} / ${ENR.length}` : '—', !ENR.length ? 'Бүртгэлгүй' : due ? `${due} төлөгдөөгүй` : 'Бүгд төлөгдсөн', due ? 'red' : 'ok')
+    + tile('pay', 'Төлбөр', ENR.length ? `${paid} / ${ENR.length}` : '—', !ENR.length ? 'Бүртгэлгүй' : due ? `${due} үлдэгдэлтэй` : 'Бүгд төлөгдсөн', due ? 'red' : 'ok')
     + tile('sch', 'Хуваарь', SCH && SCH.mine.length ? SCH.mine.length + ' анги' : '—', SCH && SCH.mine.length ? (() => { const n = SCH.mine.map(DW.nextLesson).filter(Boolean).sort()[0]; return n ? 'Дараагийн хичээл ' + n.slice(5).replace('-', '/') : 'Хуваарьтай'; })() : 'Анги оноогдоогүй')
     + tile('les', 'Хичээл', LES && LES.courses.length ? `${dn} / ${tot}` : '🔒', LES && LES.courses.length ? 'Үзсэн хичээл' : 'Төлбөрийн дараа нээгдэнэ')
     + tile('profile', 'Хувийн мэдээлэл', PROF.phone ? '✓' : '!', PROF.phone ? 'Бөглөсөн' : 'Утсаа оруулаарай', PROF.phone ? 'ok' : 'red');

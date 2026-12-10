@@ -1,15 +1,21 @@
-import { renderPay } from './pay.js?v=3';
+import { renderPay } from './pay.js?v=4';
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 
 const user = await DW.requireUser();
 const form = $('#form'), course = $('#course');
 const C = DW.courses;
-const narrow = matchMedia('(max-width: 420px)').matches; // утсан дээр үнэ таслагдахгүйн тулд (үнэ доорх «Таны сонголт»-д харагдана)
-Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}${narrow ? '' : ' · ' + DW.money(c.price)}</option>`));
+Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
 
 const pre = new URLSearchParams(location.search).get('course');
 if (pre && C[pre]) course.value = pre;
+
+const DUR = DW.durs();
+let months = +(new URLSearchParams(location.search).get('m')) || 0;
+if (!DUR.some(d => d.m === months)) months = 0;
+const drawDurs = () => { $('#durs').innerHTML = DUR.map(d => `<label class="dur${d.m === months ? ' on' : ''}"><input type="radio" name="dur" value="${d.m}"${d.m === months ? ' checked' : ''}><b>${d.m} сар</b><span>${DW.money(d.price)}</span></label>`).join(''); };
+drawDurs();
+$('#durs').addEventListener('change', e => { months = +e.target.value; drawDurs(); sync(); $('#f-dur').classList.remove('err'); });
 
 let prof = null;
 try { prof = await DW.getProfile(user.uid); } catch (e) { console.warn(e); }
@@ -21,7 +27,8 @@ $('#loading').classList.add('hidden'); form.classList.remove('hidden');
 function sync() {
   const c = C[course.value];
   $('#sCourse').textContent = c ? c.name : '—';
-  $('#sPrice').textContent = c ? DW.money(c.price) : '—';
+  $('#sDur').textContent = months ? months + ' сар' : '—';
+  $('#sPrice').textContent = months ? DW.money(DW.tier(months)) : '—';
   $('#sTime').textContent = form.time.value;
   $('#sLevel').textContent = form.level.value;
 }
@@ -34,7 +41,7 @@ const check = (id, ok) => { $('#f-' + id).classList.toggle('err', !ok); return o
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value])].every(Boolean);
+  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value]), check('dur', !!months)].every(Boolean);
   if (!ok) { const f = document.querySelector('.fld.err input, .fld.err select'); f && f.focus(); return; }
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-top-color:#fff"></span> Хадгалж байна…';
   $('#err').classList.add('hidden');
@@ -45,15 +52,16 @@ form.addEventListener('submit', async e => {
     const c = C[course.value];
     const en = await DW.createEnrollment({
       uid: user.uid, email: user.email, name, phone: phone.value,
-      course: course.value, courseName: c.name, price: c.price,
+      course: course.value, courseName: c.name, months, price: DW.tier(months),
       time: form.time.value, level: form.level.value, note: form.msg.value.trim().slice(0, 500),
     });
     form.classList.add('hidden'); $('#payStep').classList.remove('hidden'); $('#s2').classList.add('on');
     scrollTo({ top: 0, behavior: 'smooth' });
-    renderPay($('#payBox'), en, () => {
+    renderPay($('#payBox'), en, info => {
       $('#payStep').classList.add('hidden'); $('#done').classList.remove('hidden'); $('#s3').classList.add('on');
       $('#code').textContent = en.id;
-      $('#doneText').textContent = `${name}, таны «${c.name}» сургалтын суудал баталгаажлаа. Бид ${phone.value} дугаарт холбогдож хичээлийн мэдээллийг өгнө.`;
+      const rest = info && info.balance > 0 ? ` Үлдэгдэл ${DW.money(info.balance)}-ийг «Миний хуудас» → Төлбөр хэсгээс хүссэн үедээ төлнө.` : '';
+      $('#doneText').textContent = `${name}, таны «${c.name}» (${months} сар) сургалтын суудал баталгаажлаа.${rest} Бид ${phone.value} дугаарт холбогдож хичээлийн мэдээллийг өгнө.`;
       scrollTo({ top: 0, behavior: 'smooth' });
     });
   } catch (err) {

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=29">
+<link rel="stylesheet" href="../css/style.css?v=30">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -45,6 +45,8 @@
       </div>
       <div class="fld" id="f-course"><label for="course">Сургалт</label>
         <select id="course" name="course"><option value="">— Сургалт сонгох —</option></select><span class="em">Сургалтаа сонгоно уу</span></div>
+      <div class="fld" id="f-dur"><span class="lbl">Сургалтын хугацаа</span>
+        <div class="durs" id="durs"></div><span class="em">Хугацаагаа сонгоно уу</span></div>
       <div class="fld"><span class="lbl">Хичээлийн цаг</span>
         <div class="chips">
           <label class="chip"><input type="radio" name="time" value="Өглөө 08:00" checked><span>Өглөө 08:00</span></label>
@@ -84,11 +86,12 @@
     <h4>Таны сонголт</h4>
     <dl>
       <div><dt>Сургалт</dt><dd id="sCourse">—</dd></div>
+      <div><dt>Хугацаа</dt><dd id="sDur">—</dd></div>
       <div><dt>Цаг</dt><dd id="sTime">Өглөө 08:00</dd></div>
       <div><dt>Түвшин</dt><dd id="sLevel">Огт мэдэхгүй</dd></div>
       <div class="tot"><dt>Төлөх дүн</dt><dd id="sPrice">—</dd></div>
     </dl>
-    <p class="note">Бүтэн төлбөрийг QPay-ээр төлнө. Үнэ нь жишээ.</p>
+    <p class="note">QPay-ээр төлнө. Бүтнээр эсвэл 50%-ийг эхлээд төлж, үлдэгдлийг дараа нь төлж болно. Эхний төлбөр орсноор суудал баталгаажна.</p>
   </aside>
 </main>
 
@@ -97,9 +100,9 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/config.js?v=29"></script>
-<script type="module" src="../js/store.js?v=29"></script>
-<script src="../js/main.js?v=29"></script>
-<script type="module" src="../js/enroll.js?v=29"></script>
+<script src="../js/config.js?v=30"></script>
+<script type="module" src="../js/store.js?v=30"></script>
+<script src="../js/main.js?v=30"></script>
+<script type="module" src="../js/enroll.js?v=30"></script>
 </body>
 </html>

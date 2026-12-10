@@ -17,7 +17,7 @@ async function load() {
   const paid = EN.filter(e => e.status === 'paid');
   $('#stU').textContent = US.length;
   $('#stE').textContent = EN.length;
-  $('#stR').textContent = DW.money(paid.reduce((s, e) => s + (+e.price || 0), 0));
+  $('#stR').textContent = DW.money(EN.reduce((s, e) => s + DW.paidAmt(e), 0));
   $('#stP').textContent = EN.length - paid.length;
   draw();
   drawUsers();
@@ -124,11 +124,18 @@ function draw() {
     <td class="code-s">${DW.esc(e.id)}</td>
     <td><b>${DW.esc(e.name)}</b><br><small class="muted">${DW.esc(e.phone)} · ${DW.esc(e.email)}</small></td>
     <td>${DW.esc(e.courseName)}<br><small class="muted">${DW.esc(e.time)} · ${DW.esc(e.level)}</small>${e.note ? `<br><small class="muted" title="${DW.esc(e.note)}">“${DW.esc(e.note.slice(0, 40))}${e.note.length > 40 ? '…' : ''}”</small>` : ''}</td>
-    <td><b>${DW.money(e.price)}</b></td>
+    <td><b>${DW.money(e.price)}</b>${e.months ? `<br><small class="muted">${e.months} сар</small>` : ''}</td>
     <td>${DW.date(e.createdAt)}</td>
-    <td>${e.status === 'paid' ? `<span class="badge badge--success">Төлөгдсөн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span>` : '<span class="badge badge--accent">Төлөгдөөгүй</span>'}</td>
-    <td>${e.status === 'paid' ? `<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
+    <td>${e.status !== 'paid' ? '<span class="badge badge--accent">Төлөгдөөгүй</span>' : DW.balance(e) > 0 ? `<span class="badge badge--success">Хэсэгчлэн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span><br><small class="muted">${DW.money(DW.paidAmt(e))} / үлд. ${DW.money(DW.balance(e))}</small>` : `<span class="badge badge--success">Төлөгдсөн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span>`}</td>
+    <td>${e.status === 'paid' ? `${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
   </tr>`).join('') || '<tr><td colspan="7" class="muted">Бүртгэл олдсонгүй</td></tr>';
+  document.querySelectorAll('[data-addpay]').forEach(b => b.onclick = async () => {
+    const e = EN.find(x => x.id === b.dataset.addpay), bal = DW.balance(e);
+    const v = prompt(`${e.id} · ${e.name}\nҮлдэгдэл ${DW.money(bal)}. Хэдийг орсон гэж бүртгэх вэ? (₮)`, bal);
+    if (v == null) return; const amt = Math.round(+String(v).replace(/[^\d]/g, ''));
+    if (!(amt >= 1000 && amt <= bal)) return alert('Дүн 1,000₮-өөс үлдэгдэл (' + DW.money(bal) + ') хүртэл байна.');
+    b.disabled = true; try { await DW.addPayment(e.id, amt); await load(); } catch (err) { alert(DW.friendly(err)); b.disabled = false; }
+  });
   document.querySelectorAll('[data-pay],[data-unpay]').forEach(b => b.onclick = async () => {
     const id = b.dataset.pay || b.dataset.unpay, paid = !!b.dataset.pay;
     if (!paid && !confirm(`${id} бүртгэлийг «Төлөгдөөгүй» болгох уу?`)) return;
@@ -139,8 +146,8 @@ function draw() {
 ['#q', '#fStatus', '#fCourse'].forEach(s => $(s).addEventListener('input', draw));
 
 $('#csv').onclick = () => {
-  const head = ['Код', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Түвшин', 'Дүн', 'Огноо', 'Төлөв', 'Тэмдэглэл'];
-  const rows = filtered().map(e => [e.id, e.name, e.phone, e.email, e.courseName, e.time, e.level, e.price, DW.date(e.createdAt), e.status === 'paid' ? 'Төлөгдсөн' : 'Төлөгдөөгүй', e.note || '']);
+  const head = ['Код', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Түвшин', 'Дүн', 'Огноо', 'Төлөв', 'Төлсөн дүн', 'Хугацаа (сар)', 'Тэмдэглэл'];
+  const rows = filtered().map(e => [e.id, e.name, e.phone, e.email, e.courseName, e.time, e.level, e.price, DW.date(e.createdAt), e.status !== 'paid' ? 'Төлөгдөөгүй' : DW.balance(e) > 0 ? 'Хэсэгчлэн' : 'Төлөгдсөн', DW.paidAmt(e), e.months || '', e.note || '']);
   const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'dreamway-burtgel.csv'; a.click();
 };
@@ -349,7 +356,18 @@ function cform(k, c, isNew) {
       <div class="pform__act"><button class="btn btn--accent" type="submit">${isNew ? 'Сургалт нэмэх' : 'Хадгалах'}</button>${!isNew && !BASE.includes(k) ? '<button class="btn btn--line" type="button" data-cdel>Устгах</button>' : ''}</div>
     </form>`;
 }
+function drawPricing() {
+  const box = $('#prcfg'); if (!box) return;
+  box.innerHTML = DW.durs().map(d => `<div class="fld"><label>${d.m} сар (₮)</label><input name="m${d.m}" type="number" min="1000" step="1000" value="${d.price}"></div>`).join('') + '<button class="btn btn--accent" type="submit" style="height:46px">Үнэ хадгалах</button>';
+}
+$('#prform') && ($('#prform').onsubmit = async e => {
+  e.preventDefault(); const f = e.target, msg = $('#prmsg'), d = {};
+  for (const x of DW.durs()) { d['m' + x.m] = Math.round(+f.elements['m' + x.m].value); if (!(d['m' + x.m] >= 1000)) { msg.textContent = x.m + ' сарын үнэ 1,000₮-өөс их байх ёстой'; msg.style.color = 'var(--accent)'; return; } }
+  if (!confirm('Хугацааны үнийг шинэчлэх үү? Шинэ бүртгэл, QPay шинэ үнээр явна (өмнө үүссэн бүртгэлийн үнэ хэвээр).')) return;
+  try { await DW.savePricing(d); DW.pricing = d; drawPricing(); msg.textContent = 'Хадгаллаа ✓'; msg.style.color = 'var(--success)'; } catch (err) { msg.textContent = DW.friendly(err); msg.style.color = 'var(--accent)'; }
+});
 function drawCourses() {
+  drawPricing();
   $('#cgrid').innerHTML = Object.entries(DW.courses).map(([k, c]) => cform(k, c, false)).join('')
     + cform('new' + Date.now().toString(36).slice(-6), { lines: [], seats: 10 }, true);
 }
