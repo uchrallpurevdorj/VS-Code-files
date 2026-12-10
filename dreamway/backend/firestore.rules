@@ -115,6 +115,30 @@ service cloud.firestore {
       allow delete: if isAdmin() || me(uid);
     }
 
+    // Үгийн сан (админ нэмнэ) ба үгийн чэллэнжийн оноо (чансаа)
+    match /words/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['kr', 'mn', 'ex', 'order'])
+        && okStr(request.resource.data.kr, 60) && request.resource.data.kr.size() > 0
+        && okStr(request.resource.data.mn, 120) && request.resource.data.mn.size() > 0 && okStr(request.resource.data.ex, 200);
+      allow delete: if isAdmin();
+    }
+    match /vstats/{uid} {
+      allow read: if signedIn();
+      allow create, update: if verified() && me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'points', 'words', 'streak', 'days', 'lastDay', 'wk', 'wkPts', 'mo', 'moPts', 'updatedAt'])
+        && okStr(request.resource.data.name, 60)
+        && request.resource.data.points is int && request.resource.data.words is int
+        && request.resource.data.points - (resource == null ? 0 : resource.data.points) >= 0
+        && request.resource.data.points - (resource == null ? 0 : resource.data.points) <= 200
+        && request.resource.data.words - (resource == null ? 0 : resource.data.words) >= 0
+        && request.resource.data.words - (resource == null ? 0 : resource.data.words) <= 10
+        && request.resource.data.streak is int && request.resource.data.days is int
+        && request.resource.data.wkPts is int && request.resource.data.moPts is int
+        && request.resource.data.lastDay is string && request.resource.data.lastDay.size() == 10;
+      allow delete: if isAdmin();
+    }
+
     // Сургалтын карт (нэр, үнэ, хуваарь, суудал): хэн ч уншина, зөвхөн админ засна
     match /courses/{key} {
       allow read: if true;
