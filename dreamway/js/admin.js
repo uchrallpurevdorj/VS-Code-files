@@ -326,41 +326,63 @@ $('#qseed').onclick = async () => {
 loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
 // ---- Сургалтын мэдээлэл (нүүрийн карт, үнэ, суудал) ----
-function drawCourses() {
-  $('#cgrid').innerHTML = Object.entries(DW.courses).map(([k, c]) => {
-    const L = c.lines || [];
-    return `<form class="cform" data-k="${DW.esc(k)}" novalidate>
-      <h4>${DW.esc(c.name)}</h4>
-      <div class="fld"><label>Нэр (гарчиг)</label><input name="name" maxlength="80" value="${DW.esc(c.name)}"></div>
+const BASE = ['basic', 'intensive', 'online'];
+function cform(k, c, isNew) {
+  const L = (c.lines || []).slice(); while (L.length < 3) L.push('');
+  const ph = ['(хугацаа)', '(цаг)', '(онцлох зүйл)'];
+  return `<form class="cform" data-k="${DW.esc(k)}" ${isNew ? 'data-new="1"' : ''} novalidate>
+      <h4>${isNew ? 'Шинэ сургалт' : DW.esc(c.name)}${c.hidden ? ' <i class="ubadge b-none">Нуусан</i>' : ''}</h4>
+      <div class="fld"><label>Нэр (гарчиг)</label><input name="name" maxlength="80" value="${DW.esc(c.name || '')}" placeholder="Жишээ: Хэлний бэлтгэл"></div>
       <div class="row2">
         <div class="fld"><label>Түвшний шошго</label><input name="lvl" maxlength="40" value="${DW.esc(c.lvl || '')}"></div>
         <div class="fld"><label>Солонгос бичиг</label><input name="kr" maxlength="30" value="${DW.esc(c.kr || '')}"></div>
       </div>
-      ${[0, 1, 2].map(i => `<div class="fld"><label>Мөр ${i + 1} ${['(хугацаа)', '(цаг)', '(онцлох зүйл)'][i]}</label><input name="l${i}" maxlength="90" value="${DW.esc(L[i] || '')}"></div>`).join('')}
-      <div class="row2">
+      <div class="llines">${L.map((t, i) => `<div class="fld"><label>Мөр ${i + 1} ${ph[i] || ''}</label><input name="l${i}" maxlength="90" value="${DW.esc(t)}"></div>`).join('')}</div>
+      <button class="sbtn" type="button" data-addline>+ Мөр нэмэх</button>
+      <div class="row2" style="margin-top:10px">
         <div class="fld"><label>Үнэ (₮)</label><input name="price" type="number" min="1000" step="1000" value="${+c.price || ''}"></div>
-        <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${+c.seats || 0}"></div>
+        <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${c.seats ?? 10}"></div>
       </div>
       <label class="chk"><input type="checkbox" name="pop" ${c.pop ? 'checked' : ''}> «Хамгийн их сонгогддог» тэмдэг</label>
+      <label class="chk"><input type="checkbox" name="show" ${c.hidden ? '' : 'checked'}> Нүүр, бүртгэлд харуулах</label>
       <p class="em2 hidden"></p>
-      <button class="btn btn--accent" type="submit">Хадгалах</button>
+      <div class="pform__act"><button class="btn btn--accent" type="submit">${isNew ? 'Сургалт нэмэх' : 'Хадгалах'}</button>${!isNew && !BASE.includes(k) ? '<button class="btn btn--line" type="button" data-cdel>Устгах</button>' : ''}</div>
     </form>`;
-  }).join('');
 }
+function drawCourses() {
+  $('#cgrid').innerHTML = Object.entries(DW.courses).map(([k, c]) => cform(k, c, false)).join('')
+    + cform('new' + Date.now().toString(36).slice(-6), { lines: [], seats: 10 }, true);
+}
+$('#cgrid').addEventListener('click', async e => {
+  const f = e.target.closest('form'); if (!f) return;
+  if (e.target.closest('[data-addline]')) {
+    const box = f.querySelector('.llines'), n = box.children.length; if (n >= 6) return;
+    box.insertAdjacentHTML('beforeend', `<div class="fld"><label>Мөр ${n + 1}</label><input name="l${n}" maxlength="90"></div>`); box.lastChild.querySelector('input').focus();
+  }
+  if (e.target.closest('[data-cdel]')) {
+    const k = f.dataset.k;
+    if (!confirm(`«${DW.courses[k].name}» сургалтыг устгах уу? Өмнө бүртгүүлсэн хүмүүсийн бүртгэл хэвээр үлдэнэ. Түр нуух бол «Нүүр, бүртгэлд харуулах»-ыг арилгана уу.`)) return;
+    try { await DW.deleteCourse(k); delete DW.courses[k]; drawCourses(); } catch (err) { alert(DW.friendly(err)); }
+  }
+});
 $('#cgrid').addEventListener('submit', async e => {
-  e.preventDefault(); const f = e.target, k = f.dataset.k, v = n => f.elements[n].value.trim();
+  e.preventDefault(); const f = e.target, isNew = !!f.dataset.new; let k = f.dataset.k;
+  const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
   const msg = f.querySelector('.em2'), btn = f.querySelector('button[type=submit]');
   const price = Math.round(+v('price')), seats = Math.round(+v('seats'));
   const bad = !v('name') ? 'Нэрийг оруулна уу' : !(price >= 1000) ? 'Үнэ 1,000₮-өөс их байх ёстой' : !(seats >= 0 && seats <= 999) ? 'Суудал 0–999' : '';
   if (bad) { msg.textContent = bad; msg.style.color = ''; msg.classList.remove('hidden'); return; }
-  const old = DW.courses[k].price;
+  const old = isNew ? price : DW.courses[k].price;
   if (price !== old && !confirm(`«${v('name')}» сургалтын үнийг ${DW.money(old)} → ${DW.money(price)} болгох уу?\nШинэ бүртгэл, QPay нэхэмжлэх шинэ үнээр үүснэ.`)) return;
   btn.disabled = true;
   try {
-    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines: [v('l0'), v('l1'), v('l2')].filter(Boolean), price, seats, pop: f.elements.pop.checked };
-    await DW.saveCourse(k, data); Object.assign(DW.courses[k], data);
+    const lines = [...f.querySelectorAll('.llines input')].map(i => i.value.trim()).filter(Boolean);
+    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
+    if (isNew) k = 'c' + Date.now().toString(36).slice(-8);
+    await DW.saveCourse(k, data); DW.courses[k] = Object.assign(DW.courses[k] || {}, data);
+    if (isNew) { drawCourses(); const nf = $(`#cgrid [data-k="${k}"] .em2`); nf.textContent = 'Нэмлээ ✓ Нүүр хуудсанд харагдана.'; nf.style.color = 'var(--success)'; nf.classList.remove('hidden'); return; }
     msg.textContent = 'Хадгаллаа ✓ Нүүр хуудсанд шууд шинэчлэгдэнэ.'; msg.style.color = 'var(--success)'; msg.classList.remove('hidden');
-    f.querySelector('h4').textContent = data.name;
+    f.querySelector('h4').innerHTML = DW.esc(data.name) + (data.hidden ? ' <i class="ubadge b-none">Нуусан</i>' : '');
   } catch (err) { msg.textContent = DW.friendly(err); msg.style.color = ''; msg.classList.remove('hidden'); }
   btn.disabled = false;
 });

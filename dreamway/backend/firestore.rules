@@ -78,7 +78,7 @@ service cloud.firestore {
       allow read: if signedIn() && (isAdmin() || resource.data.teacherUid == request.auth.uid || request.auth.uid in resource.data.students);
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['name', 'course', 'teacherUid', 'teacherName', 'days', 'time', 'start', 'end', 'room', 'students', 'roster', 'status', 'createdAt', 'updatedAt'])
-        && okStr(request.resource.data.name, 80) && request.resource.data.course in ['basic', 'intensive', 'online']
+        && okStr(request.resource.data.name, 80) && request.resource.data.course is string && request.resource.data.course.size() <= 16
         && request.resource.data.days is list && request.resource.data.days.size() <= 7
         && request.resource.data.students is list && request.resource.data.students.size() <= 200
         && request.resource.data.status in ['active', 'done'];
@@ -103,13 +103,14 @@ service cloud.firestore {
     // Сургалтын карт (нэр, үнэ, хуваарь, суудал): хэн ч уншина, зөвхөн админ засна
     match /courses/{key} {
       allow read: if true;
-      allow create, update: if isAdmin() && key in ['basic', 'intensive', 'online']
-        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'price', 'seats', 'pop', 'updatedAt'])
-        && okStr(request.resource.data.name, 80) && okStr(request.resource.data.lvl, 40) && okStr(request.resource.data.kr, 30)
-        && request.resource.data.lines is list && request.resource.data.lines.size() <= 4
+      allow create, update: if isAdmin() && key.matches('[a-z0-9]{3,16}')
+        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'price', 'seats', 'pop', 'hidden', 'updatedAt'])
+        && okStr(request.resource.data.name, 80) && request.resource.data.name.size() > 0 && okStr(request.resource.data.lvl, 40) && okStr(request.resource.data.kr, 30)
+        && request.resource.data.lines is list && request.resource.data.lines.size() <= 6
         && request.resource.data.price is int && request.resource.data.price >= 1000 && request.resource.data.price <= 100000000
         && request.resource.data.seats is int && request.resource.data.seats >= 0 && request.resource.data.seats <= 999
-        && request.resource.data.pop is bool;
+        && request.resource.data.pop is bool && request.resource.data.hidden is bool;
+      allow delete: if isAdmin() && !(key in ['basic', 'intensive', 'online']);
     }
 
     // Багш нарын танилцуулга: нийтэлсэнийг хэн ч (нэвтрээгүй ч) уншина, зөвхөн админ бичнэ
@@ -163,7 +164,7 @@ service cloud.firestore {
         && (resource.data.course in myCourses() || (resource.data.course == 'all' && myCourses().size() > 0)));
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['course', 'chapter', 'order', 'title', 'videoId', 'body', 'pdfUrl', 'published', 'author', 'createdAt', 'updatedAt'])
-        && request.resource.data.course in ['all', 'basic', 'intensive', 'online']
+        && request.resource.data.course is string && request.resource.data.course.size() <= 16
         && okStr(request.resource.data.title, 140) && okStr(request.resource.data.chapter, 80)
         && okStr(request.resource.data.videoId, 20) && okStr(request.resource.data.body, 20000)
         && request.resource.data.published is bool;

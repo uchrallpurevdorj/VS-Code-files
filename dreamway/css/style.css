@@ -847,7 +847,7 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 @media (max-width: 520px) { .srow--3 { grid-template-columns: 1fr; } .stile b { font-size: 22px; } }
 .prof .ubadge { display: table; margin: 12px auto 0; }
 /* v24 админ: сургалтын мэдээлэл */
-.cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 .cform { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; display: grid; gap: 4px; align-content: start; background: var(--surface); }
 .cform h4 { margin: 0 0 10px; font: 900 18px var(--font); }
 .cform .fld { margin-bottom: 10px; }
