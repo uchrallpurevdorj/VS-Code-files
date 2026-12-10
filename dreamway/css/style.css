@@ -924,3 +924,20 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 .kcard .kv li span { color: var(--muted); }
 .kcard .kv li b { text-align: right; }
 .kcard .tdt { margin-top: 12px; }
+/* v26 сэтгэгдэл */
+.rvw { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; padding: 40px 0 70px; }
+.rvw__list { display: grid; gap: 16px; }
+.rvw__form { position: sticky; top: 100px; }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.rcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
+.rcard p { margin: 12px 0 0; line-height: 1.65; font-size: 15.5px; white-space: pre-line; }
+.rcard__h { display: flex; align-items: center; gap: 12px; }
+.rcard__h > div { flex: 1; min-width: 0; display: grid; }
+.rcard__h b { font: 900 16px var(--font); }
+.rcard__h small { color: var(--muted); font-size: 13px; }
+.rcard .tav { width: 42px; height: 42px; border-radius: 50%; font-size: 15px; flex: none; }
+.rstars { color: #f2a900; letter-spacing: 1px; white-space: nowrap; }
+.stars { display: flex; gap: 4px; }
+.stars button { background: none; border: 0; font-size: 32px; line-height: 1; color: #cfd4e0; cursor: pointer; padding: 2px; }
+.stars button.on { color: #f2a900; }
+@media (max-width: 900px) { .rvw { grid-template-columns: 1fr; } .rvw__form { position: static; order: -1; } }

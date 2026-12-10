@@ -451,6 +451,22 @@ $('#kform').addEventListener('submit', async e => {
 });
 drawClasses(); drawPick();
 
+// ---- Сэтгэгдэл ----
+const RST = { pending: ['Хүлээгдэж буй', 'b-wait'], approved: ['Нийтэлсэн', 'b-paid'], hidden: ['Нуусан', 'b-none'] };
+async function drawReviews() {
+  const L = await DW.listReviews(true);
+  $('#rlist2').innerHTML = L.length ? L.sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)).map(r => `<div class="pli kli"><div class="kli__b"><b>${DW.esc(r.name)} <span class="rstars" style="font-size:14px">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span> <i class="ubadge ${RST[r.status][1]}">${RST[r.status][0]}</i></b><small style="white-space:normal">${DW.esc(r.text)}</small></div>
+    <div class="kli__a">${r.status !== 'approved' ? `<button class="sbtn" data-rst="approved" data-id="${DW.esc(r.id)}">Нийтлэх</button>` : `<button class="sbtn" data-rst="hidden" data-id="${DW.esc(r.id)}">Нуух</button>`}<button class="sbtn sbtn--del" data-rdel="${DW.esc(r.id)}">Устгах</button></div></div>`).join('') : '<p class="muted">Сэтгэгдэл ирээгүй байна.</p>';
+}
+$('#rlist2').addEventListener('click', async e => {
+  const st = e.target.closest('[data-rst]'), del = e.target.closest('[data-rdel]');
+  try {
+    if (st) { await DW.setReviewStatus(st.dataset.id, st.dataset.rst); await drawReviews(); }
+    if (del && confirm('Энэ сэтгэгдлийг устгах уу?')) { await DW.deleteReview(del.dataset.rdel); await drawReviews(); }
+  } catch (err) { alert(DW.friendly(err)); }
+});
+drawReviews().catch(e => { $('#rlist2').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
+
 // ---- Багш нарын танилцуулга ----
 let TS = [], TPHOTO = '';
 const tPrev = () => { $('#tprev').classList.toggle('hidden', !TPHOTO); if (TPHOTO) $('#tprev img').src = TPHOTO; };

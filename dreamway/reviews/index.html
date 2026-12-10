@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="mn" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сэтгэгдэл — Мөрөөдлийн жим</title>
+<meta name="description" content="Суралцагч, төгссөн хүмүүсийн сэтгэгдэл.">
+<meta name="theme-color" content="#123C8C">
+<link rel="icon" href="../assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=26">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="../" aria-label="Мөрөөдлийн жим — нүүр"><img src="../assets/logo-mark.svg" alt=""><span><b>Мөрөөдлийн жим</b><small>DREAM WAY · EPS MONGOLIA</small></span></a>
+    <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Сургалтууд</a><a href="../materials/">Материал</a></nav>
+    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </div>
+  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Сургалтууд</a><a href="../materials/">Материал</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow" style="display:block">Сэтгэгдэл</span>
+      <h2>Суралцагч, төгссөн хүмүүсийн үг</h2>
+      <p class="lead">Бидэнтэй хамт суралцсан хүмүүсийн бодит сэтгэгдэл. Та ч бас үлдээгээрэй.</p>
+    </div>
+  </section>
+  <div class="wrap rvw">
+    <div class="rvw__list" id="rlist"><div class="loading" style="min-height:200px"><span class="spin"></span></div></div>
+    <aside class="panel rvw__form" id="rbox">
+      <h3 class="t">Сэтгэгдэл үлдээх</h3>
+      <div id="rin" class="hidden">
+        <form class="pform" id="rform" novalidate>
+          <div class="fld" id="f-rname" style="margin:0"><label for="rname">Нэр (сайтад харагдана)</label><input id="rname" maxlength="60"><span class="em">Нэрээ оруулна уу</span></div>
+          <div class="fld" style="margin:0"><label for="rrole">Та хэн бэ?</label><select id="rrole"><option value="student">Суралцагч</option><option value="alum">Төгссөн</option><option value="worker">Солонгост ажиллаж байгаа</option></select></div>
+          <div class="fld" style="margin:0"><label>Үнэлгээ</label><div class="stars" id="rstars" role="radiogroup" aria-label="Үнэлгээ"></div></div>
+          <div class="fld" id="f-rtext" style="margin:0"><label for="rtext">Сэтгэгдэл</label><textarea id="rtext" rows="5" maxlength="700" placeholder="Сургалт, багш нарын талаарх туршлагаа бичнэ үү"></textarea><span class="em">Дор хаяж 10 тэмдэгт бичнэ үү</span></div>
+          <p class="em2 hidden" id="rmsg"></p>
+          <button class="btn btn--accent" id="rsave" type="submit">Илгээх</button>
+          <p class="muted" style="margin:0;font-size:13.5px">Админ шалгасны дараа нийтэд харагдана.</p>
+        </form>
+      </div>
+      <div id="rout" class="hidden"><p class="muted">Сэтгэгдэл үлдээхийн тулд нэвтэрнэ үү.</p><a class="btn btn--accent" href="../login/?next=%2Fdreamway%2Freviews%2F">Нэвтрэх</a></div>
+    </aside>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
+  </div>
+</footer>
+<script src="../js/config.js?v=26"></script>
+<script type="module" src="../js/store.js?v=26"></script>
+<script src="../js/main.js?v=26"></script>
+<script type="module" src="../js/reviews.js?v=26"></script>
+</body>
+</html>
