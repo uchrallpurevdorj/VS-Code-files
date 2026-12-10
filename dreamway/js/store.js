@@ -523,7 +523,7 @@ function paintNav() {
     let o = n.querySelector('[data-out]');
     if (DW.user && !o) {
       o = document.createElement('a'); o.dataset.out = ''; o.href = '#'; o.textContent = 'Гарах'; o.className = n.classList.contains('menu') ? '' : 'nav__out';
-      o.onclick = async ev => { ev.preventDefault(); await DW.signOut(); location.replace(base()); };
+      o.onclick = async ev => { ev.preventDefault(); if (!confirm('Системээс гарах уу?')) return; await DW.signOut(); location.replace(base()); };
       const a = n.querySelector('[data-auth]'); a ? a.after(o) : n.append(o);
     }
     if (!DW.user && o) o.remove();
