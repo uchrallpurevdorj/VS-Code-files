@@ -800,7 +800,7 @@ body.t-det .nav { background: rgba(255,255,255,.94); backdrop-filter: blur(12px)
 .anav button { text-align: left; font: 800 15px var(--font); padding: 13px 16px; border-radius: var(--r-md); border: 1.5px solid transparent; background: #fff; color: var(--ts); cursor: pointer; transition: .2s; }
 .anav button:hover { border-color: var(--border); color: var(--primary); }
 .anav button.on { background: var(--primary); color: #fff; }
-.srow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.srow { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .srow--3 { grid-template-columns: repeat(3, 1fr); }
 #srow { margin-bottom: 0; }
 .stile { background: var(--surface); border-radius: var(--r-lg); padding: 16px 18px; display: grid; gap: 2px; text-align: left; border: 1.5px solid transparent; font-family: var(--font); }
