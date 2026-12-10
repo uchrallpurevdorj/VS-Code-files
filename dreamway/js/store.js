@@ -348,6 +348,16 @@ function paintNav() {
     if (DW.user && !c) { c = document.createElement('a'); c.dataset.com = ''; c.href = base() + 'community/'; c.textContent = 'Community'; const m = n.querySelector('[href$="materials/"]'); m ? m.after(c) : n.append(c); }
     if (!DW.user && c) c.remove();
   });
+  // «Гарах» — бүх хуудсанд (дээд цэс + утасны цэс), админ ч өөр данс руу сэлгэх боломжтой
+  document.querySelectorAll('.nav__cta, .menu').forEach(n => {
+    let o = n.querySelector('[data-out]');
+    if (DW.user && !o) {
+      o = document.createElement('a'); o.dataset.out = ''; o.href = '#'; o.textContent = 'Гарах'; o.className = n.classList.contains('menu') ? '' : 'nav__out';
+      o.onclick = async ev => { ev.preventDefault(); await DW.signOut(); location.replace(base()); };
+      const a = n.querySelector('[data-auth]'); a ? a.after(o) : n.append(o);
+    }
+    if (!DW.user && o) o.remove();
+  });
   document.querySelectorAll('[data-auth]').forEach(a => {
     const u = DW.user;
     if (u) { a.href = base() + (DW.isAdmin ? 'admin/' : 'account/'); a.innerHTML = a.dataset.auth === 'menu' ? (DW.isAdmin ? 'Админ' : 'Миний хуудас') : `<span class="av">${DW.esc(DW.initials(u))}</span><span>${DW.isAdmin ? 'Админ' : 'Миний хуудас'}</span>`; a.classList.add('is-in'); }

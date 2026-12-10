@@ -281,3 +281,5 @@ loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.fr
 await load().catch(async e => { if (DW.checkVerified) await DW.checkVerified().catch(() => {}); return load(); }).catch(e => {
   $('#users').innerHTML = `<tr><td colspan="8"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; $('#rows').innerHTML = `<tr><td colspan="7"><div class="alert">${DW.esc(DW.friendly(e))}</div></td></tr>`; });
 }
+
+document.querySelector('[data-out2]')?.addEventListener('click', async e => { e.preventDefault(); await DW.signOut(); location.replace(DW.base()); });
