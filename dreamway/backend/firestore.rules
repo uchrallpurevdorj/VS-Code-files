@@ -100,6 +100,21 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Сэтгэгдэл: нэвтэрсэн хүн (1 хүнд 1 сэтгэгдэл, doc id = uid) бичнэ → админ зөвшөөрсний дараа нийтэд харагдана
+    match /reviews/{uid} {
+      allow read: if resource.data.status == 'approved' || me(uid) || isAdmin();
+      allow create, update: if verified() && me(uid) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'role', 'rating', 'text', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        && okStr(request.resource.data.name, 60) && request.resource.data.name.size() > 0
+        && request.resource.data.role in ['student', 'alum', 'worker']
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && okStr(request.resource.data.text, 700) && request.resource.data.text.size() >= 10;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'approved', 'hidden'];
+      allow delete: if isAdmin() || me(uid);
+    }
+
     // Сургалтын карт (нэр, үнэ, хуваарь, суудал): хэн ч уншина, зөвхөн админ засна
     match /courses/{key} {
       allow read: if true;

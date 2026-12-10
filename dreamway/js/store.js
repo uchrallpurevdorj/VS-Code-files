@@ -79,6 +79,12 @@ function demoBackend() {
     async getTProfile(id) { return ls.get('tprof', {})[id] || null; },
     async saveTProfile(t) { const all = ls.get('tprof', {}); const id = t.id || 't' + Date.now().toString(36); all[id] = { ...all[id], ...t, id, createdAt: (all[id] && all[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('tprof', all); return id; },
     async deleteTProfile(id) { const all = ls.get('tprof', {}); delete all[id]; ls.set('tprof', all); },
+    // ---- Сэтгэгдэл ----
+    async listReviews(all) { return Object.values(ls.get('reviews', {})).filter(r => all || r.status === 'approved').sort((a, b) => b.createdAt - a.createdAt); },
+    async myReview(uid) { return ls.get('reviews', {})[uid] || null; },
+    async saveReview(uid, d) { const all = ls.get('reviews', {}); all[uid] = { ...d, id: uid, uid, status: 'pending', createdAt: Date.now() }; ls.set('reviews', all); },
+    async setReviewStatus(id, status) { const all = ls.get('reviews', {}); if (all[id]) { all[id].status = status; ls.set('reviews', all); } },
+    async deleteReview(id) { const all = ls.get('reviews', {}); delete all[id]; ls.set('reviews', all); },
     // ---- Анги, хуваарь, ирц ----
     async listClasses() { return Object.values(ls.get('classes', {})).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); },
     async myClasses(uid) { return (await this.listClasses()).filter(c => c.teacherUid === uid || (c.students || []).includes(uid)); },
@@ -215,6 +221,16 @@ async function firebaseBackend(cfg) {
       data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'tprofiles'), data); return r.id;
     },
     async deleteTProfile(id) { await F.deleteDoc(F.doc(db, 'tprofiles', id)); },
+    // ---- Сэтгэгдэл ----
+    async listReviews(all) {
+      const col = F.collection(db, 'reviews');
+      const q = all ? col : F.query(col, F.where('status', '==', 'approved'));
+      return (await F.getDocs(q)).docs.map(norm).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async myReview(uid) { const s = await F.getDoc(F.doc(db, 'reviews', uid)); return s.exists() ? norm(s) : null; },
+    async saveReview(uid, d) { await F.setDoc(F.doc(db, 'reviews', uid), { ...d, uid, status: 'pending', createdAt: F.serverTimestamp() }); },
+    async setReviewStatus(id, status) { await F.updateDoc(F.doc(db, 'reviews', id), { status }); },
+    async deleteReview(id) { await F.deleteDoc(F.doc(db, 'reviews', id)); },
     // ---- Анги, хуваарь, ирц ----
     async listClasses() { return (await F.getDocs(F.collection(db, 'classes'))).docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
     async myClasses(uid) {
