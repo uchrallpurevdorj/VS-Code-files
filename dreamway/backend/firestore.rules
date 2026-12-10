@@ -18,6 +18,16 @@ service cloud.firestore {
         ? get(/databases/$(database)/documents/courses/$(c)).data.price
         : {'basic': 450000, 'intensive': 550000, 'online': 390000}[c];
     }
+    // Хугацааны үнэ: settings/pricing (админ) эсвэл анхны үнэ
+    function defTier(m) { return m == 1 ? 300000 : m == 2 ? 550000 : m == 3 ? 750000 : 1400000; }
+    function tierPrice(m) {
+      return exists(/databases/$(database)/documents/settings/pricing)
+        ? get(/databases/$(database)/documents/settings/pricing).data.get('m' + string(m), defTier(m))
+        : defTier(m);
+    }
+    function okEnrPrice(d) {
+      return ('months' in d && d.months in [1, 2, 3, 6]) ? d.price == tierPrice(d.months) : d.price == priceOf(d.course);
+    }
     function okStr(v, n) { return v is string && v.size() <= n; }
 
     match /users/{uid} {
@@ -52,6 +62,17 @@ service cloud.firestore {
       }
     }
 
+    // Үнийн тохиргоо: хүн бүр уншина (үнэ харуулна), зөвхөн админ бичнэ
+    match /settings/{k} {
+      allow read: if true;
+      allow write: if isAdmin() && k == 'pricing'
+        && request.resource.data.keys().hasOnly(['m1', 'm2', 'm3', 'm6', 'updatedAt'])
+        && request.resource.data.get('m1', 1000) is int && request.resource.data.get('m1', 1000) >= 1000
+        && request.resource.data.get('m2', 1000) is int && request.resource.data.get('m2', 1000) >= 1000
+        && request.resource.data.get('m3', 1000) is int && request.resource.data.get('m3', 1000) >= 1000
+        && request.resource.data.get('m6', 1000) is int && request.resource.data.get('m6', 1000) >= 1000;
+    }
+
     match /enrollments/{id} {
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
       // Сурагч зөвхөн "unpaid" бүртгэл ШИНЭЭР үүсгэнэ. Төлөвийг зөвхөн админ эсвэл
@@ -59,17 +80,19 @@ service cloud.firestore {
       allow create: if verified()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'unpaid'
-        && request.resource.data.price == priceOf(request.resource.data.course)
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'price', 'time', 'level', 'note', 'status', 'createdAt'])
+        && request.resource.data.months in [1, 2, 3, 6]
+        && request.resource.data.price == tierPrice(request.resource.data.months)
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'months', 'price', 'time', 'level', 'note', 'status', 'createdAt'])
         && okStr(request.resource.data.note, 500) && okStr(request.resource.data.name, 80);
       // Админ өөр хүний нэр дээр бүртгэл үүсгэж, төлөв/сургалтыг засна
       allow create: if isAdmin()
-        && request.resource.data.price == priceOf(request.resource.data.course)
+        && okEnrPrice(request.resource.data)
         && request.resource.data.status in ['paid', 'unpaid']
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'price', 'time', 'level', 'note', 'status', 'createdAt', 'paidAt', 'paidBy']);
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'months', 'price', 'paidAmt', 'time', 'level', 'note', 'status', 'createdAt', 'paidAt', 'paidBy']);
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price'])
-        && request.resource.data.price == priceOf(request.resource.data.course);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price', 'paidAmt'])
+        && okEnrPrice(request.resource.data)
+        && request.resource.data.get('paidAmt', 0) >= 0 && request.resource.data.get('paidAmt', 0) <= request.resource.data.price;
       allow delete: if isAdmin();
     }
 
