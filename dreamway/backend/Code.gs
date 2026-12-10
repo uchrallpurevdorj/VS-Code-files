@@ -132,6 +132,8 @@ function checkPaid(id, who) {
     if (fsGet(id).status === 'paid') return { ok: true, paid: true };
     fsPatch(id, { status: 'paid', paidAt: new Date(), paidBy: 'qpay' });
   } finally { lock.releaseLock(); }
+  // Видео хичээл + Community-ийн эрхийг шууд нээнэ (админ самбар нээгдэхийг хүлээхгүй)
+  try { syncAccess(en.uid); } catch (e) { console.error('ACCESS', e); }
 
   try { const sh = sheet(); const row = findRow(sh, id); if (row) { sh.getRange(row, 3).setValue('Төлөгдсөн ✓ (QPay)'); sh.getRange(row, 11).setValue(new Date()); } } catch (e) { console.error('SHEET', e); }
   try {
@@ -142,6 +144,22 @@ function checkPaid(id, who) {
       htmlBody: ownerMail(en, id), name: 'Мөрөөдлийн жим сайт' });
   } catch (e) { console.error(e); }
   return { ok: true, paid: true };
+}
+
+// Тухайн сурагчийн төлөгдсөн бүх сургалтыг access/{uid}.courses руу бичнэ
+function syncAccess(uid) {
+  const base = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.FIREBASE_PROJECT_ID + '/databases/(default)/documents';
+  const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+  const q = UrlFetchApp.fetch(base + ':runQuery', { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+    payload: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'enrollments' }], where: { compositeFilter: { op: 'AND', filters: [
+      { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } },
+      { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'paid' } } }] } } } }) });
+  if (q.getResponseCode() >= 300) throw new Error('runQuery: ' + q.getContentText());
+  const courses = [];
+  JSON.parse(q.getContentText()).forEach(r => { const c = r.document && r.document.fields && r.document.fields.course; if (c && courses.indexOf(c.stringValue) < 0) courses.push(c.stringValue); });
+  const r = UrlFetchApp.fetch(base + '/access/' + encodeURIComponent(uid), { method: 'patch', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+    payload: JSON.stringify({ fields: { courses: { arrayValue: { values: courses.map(c => ({ stringValue: c })) } }, updatedAt: { timestampValue: new Date().toISOString() } } }) });
+  if (r.getResponseCode() >= 300) throw new Error('access patch: ' + r.getContentText());
 }
 
 // ---------- QPay ----------
