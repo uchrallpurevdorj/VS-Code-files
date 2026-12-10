@@ -79,6 +79,13 @@ function demoBackend() {
     async getTProfile(id) { return ls.get('tprof', {})[id] || null; },
     async saveTProfile(t) { const all = ls.get('tprof', {}); const id = t.id || 't' + Date.now().toString(36); all[id] = { ...all[id], ...t, id, createdAt: (all[id] && all[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('tprof', all); return id; },
     async deleteTProfile(id) { const all = ls.get('tprof', {}); delete all[id]; ls.set('tprof', all); },
+    // ---- Үгийн чэллэнж ----
+    async listWords() { return Object.values(ls.get('words', {})).sort((a, b) => a.order - b.order); },
+    async addWords(arr) { const all = ls.get('words', {}); arr.forEach((w, i) => { const id = 'w' + Date.now().toString(36) + i; all[id] = { ...w, id, order: Date.now() + i }; }); ls.set('words', all); },
+    async deleteWord(id) { const all = ls.get('words', {}); delete all[id]; ls.set('words', all); },
+    async getVStats(uid) { return ls.get('vstats', {})[uid] || null; },
+    async listVStats() { return Object.entries(ls.get('vstats', {})).map(([uid, v]) => ({ ...v, uid })); },
+    async saveVStats(uid, d) { const all = ls.get('vstats', {}); all[uid] = d; ls.set('vstats', all); },
     // ---- Сэтгэгдэл ----
     async listReviews(all) { return Object.values(ls.get('reviews', {})).filter(r => all || r.status === 'approved').sort((a, b) => b.createdAt - a.createdAt); },
     async myReview(uid) { return ls.get('reviews', {})[uid] || null; },
@@ -221,6 +228,19 @@ async function firebaseBackend(cfg) {
       data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'tprofiles'), data); return r.id;
     },
     async deleteTProfile(id) { await F.deleteDoc(F.doc(db, 'tprofiles', id)); },
+    // ---- Үгийн чэллэнж ----
+    async listWords() { return (await F.getDocs(F.collection(db, 'words'))).docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => a.order - b.order); },
+    async addWords(arr) {
+      for (let i = 0; i < arr.length; i += 400) {
+        const b = F.writeBatch(db);
+        arr.slice(i, i + 400).forEach((w, j) => b.set(F.doc(F.collection(db, 'words')), { kr: w.kr, mn: w.mn, ex: w.ex || '', order: Date.now() + i + j }));
+        await b.commit();
+      }
+    },
+    async deleteWord(id) { await F.deleteDoc(F.doc(db, 'words', id)); },
+    async getVStats(uid) { const s = await F.getDoc(F.doc(db, 'vstats', uid)); return s.exists() ? s.data() : null; },
+    async listVStats() { return (await F.getDocs(F.collection(db, 'vstats'))).docs.map(d => ({ ...d.data(), uid: d.id })); },
+    async saveVStats(uid, d) { await F.setDoc(F.doc(db, 'vstats', uid), { ...d, updatedAt: F.serverTimestamp() }); },
     // ---- Сэтгэгдэл ----
     async listReviews(all) {
       const col = F.collection(db, 'reviews');
@@ -424,6 +444,23 @@ DW.nextLesson = c => {
   const d = new Date(); const t0 = DW.today(); const st = parseYmd(c.start); if (st > d) d.setTime(st.getTime());
   for (let i = 0; i < 400; i++) { const wd = d.getDay() || 7; const k = DW.ymd(d); if (c.days.includes(wd) && (!c.end || k <= c.end) && k >= t0) return k; d.setDate(d.getDate() + 1); }
   return null;
+};
+// ---------------- Үгийн чэллэнж: өдрийн үгс, оноо, цол ----------------
+DW.dayNo = (t = DW.today()) => { const [y, m, d] = t.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+DW.dailyWords = (bank, t) => { const n = bank.length, k = Math.min(10, n); const o = []; for (let i = 0; i < k; i++) o.push(bank[(DW.dayNo(t) * 10 + i) % n]); return o; };
+DW.weekKey = (t = DW.today()) => { const d = parseYmd(t); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return DW.ymd(d); };
+DW.TITLES = [[0, 'Эхлэгч', '🌱'], [30, 'Нэвтрүүлэгч', '📘'], [100, 'Үгийн анчин', '🏹'], [250, 'Мэргэн', '🦉'], [500, 'Мастер', '🎖️'], [1000, 'Аварга', '👑']];
+DW.titleOf = w => { let i = 0; DW.TITLES.forEach((t, k) => { if (w >= t[0]) i = k; }); return { i, t: DW.TITLES[i], next: DW.TITLES[i + 1] || null }; };
+// Өдрийн чэллэнж дуусахад статистикийг шинэчилнэ. Нэг өдөрт зөвхөн нэг удаа оноо өгнө.
+DW.vocabFinish = async (uid, name, correct, total) => {
+  const today = DW.today(), y = parseYmd(today); y.setDate(y.getDate() - 1);
+  const st = (await DW.getVStats(uid)) || { points: 0, words: 0, streak: 0, days: 0, lastDay: '', wk: '', wkPts: 0, mo: '', moPts: 0 };
+  if (st.lastDay === today) return { done: true, st };
+  const streak = st.lastDay === DW.ymd(y) ? st.streak + 1 : 1;
+  const pts = correct * 10 + (correct === total && total > 0 ? 20 : 0) + Math.min(streak, 7) * 5;
+  const wk = DW.weekKey(today), mo = today.slice(0, 7);
+  const n = { name: String(name || 'Сурагч').slice(0, 60), points: st.points + pts, words: st.words + correct, streak, days: st.days + 1, lastDay: today, wk, wkPts: (st.wk === wk ? st.wkPts : 0) + pts, mo, moPts: (st.mo === mo ? st.moPts : 0) + pts };
+  await DW.saveVStats(uid, n); return { done: false, pts, st: n, streakBonus: Math.min(streak, 7) * 5 };
 };
 DW.ATT = { p: 'Ирсэн', l: 'Хоцорсон', e: 'Чөлөөтэй', a: 'Тасалсан' };
 // Ирцийн хувь: ирсэн + хоцорсон + чөлөөтэй (хүндэтгэх шалтгаантай)-г ирцэд тооцохгүй, ирсэн/хоцорсон л тооцно

@@ -467,6 +467,23 @@ $('#rlist2').addEventListener('click', async e => {
 });
 drawReviews().catch(e => { $('#rlist2').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
+// ---- Үгийн сан ----
+async function drawWords() {
+  const L = await DW.listWords();
+  $('#wcnt').textContent = L.length; $('#wdays').textContent = Math.ceil(L.length / 10);
+  $('#wlist').innerHTML = L.slice().reverse().slice(0, 80).map(w => `<div class="pli"><b><span class="kr">${DW.esc(w.kr)}</span> <small class="muted">· ${DW.esc(w.mn)}</small></b><button class="sbtn sbtn--del" data-wdel="${DW.esc(w.id)}">Устгах</button></div>`).join('') + (L.length > 80 ? `<p class="muted">Сүүлийн 80 үгийг харуулав.</p>` : '');
+}
+$('#wform').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#wmsg'); const say = (t, ok) => { m.textContent = t; m.style.color = ok ? 'var(--success)' : ''; m.classList.remove('hidden'); };
+  const arr = $('#wtext').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split(/\s+[-–—]\s+|\t|;/).map(x => x.trim()); return { kr: p[0], mn: p[1], ex: p.slice(2).join(' - ') }; });
+  const bad = arr.findIndex(w => !w.kr || !w.mn);
+  if (!arr.length) return say('Үг оруулна уу');
+  if (bad >= 0) return say(`${bad + 1}-р мөр буруу: «Солонгос үг - Монгол утга» хэлбэртэй байх ёстой`);
+  try { await DW.addWords(arr); $('#wtext').value = ''; say(`${arr.length} үг нэмлээ ✓`, true); await drawWords(); } catch (err) { say(DW.friendly(err)); }
+});
+$('#wlist').addEventListener('click', async e => { const d = e.target.closest('[data-wdel]'); if (!d || !confirm('Энэ үгийг устгах уу?')) return; await DW.deleteWord(d.dataset.wdel); await drawWords(); });
+drawWords().catch(e => { $('#wlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
+
 // ---- Багш нарын танилцуулга ----
 let TS = [], TPHOTO = '';
 const tPrev = () => { $('#tprev').classList.toggle('hidden', !TPHOTO); if (TPHOTO) $('#tprev img').src = TPHOTO; };
