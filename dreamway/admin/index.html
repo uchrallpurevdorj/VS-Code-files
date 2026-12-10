@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=23">
+<link rel="stylesheet" href="../css/style.css?v=24">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -71,6 +71,39 @@
         <select id="fCourse"><option value="">Бүх сургалт</option></select>
       </div>
       <div class="tbl"><table><thead><tr><th>Код</th><th>Сурагч</th><th>Сургалт / цаг</th><th>Дүн</th><th>Огноо</th><th>Төлөв</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <section class="panel" id="cSec">
+      <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Сургалтын мэдээлэл <a class="sbtn" href="../#courses" target="_blank">Нүүрэнд харах ↗</a></h3>
+      <p class="muted" style="margin:0 0 16px;font-size:14.5px">Нүүр хуудасны сургалтын картуудын нэр, хуваарь, үнэ, үлдсэн суудлыг энд засна. <b>Үнэ өөрчилбөл</b> шинэ бүртгэл, төлбөр, QPay бүгд шинэ үнээр явна (өмнө үүссэн бүртгэлийн үнэ хэвээр).</p>
+      <div class="cgrid" id="cgrid"></div>
+    </section>
+    <section class="panel" id="kSec">
+      <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Анги ба хичээлийн хуваарь <a class="sbtn" href="../attendance/">Ирц удирдах →</a></h3>
+      <p class="muted" style="margin:0 0 16px;font-size:14.5px">Анги үүсгээд сургалт, багш, хичээлийн өдөр/цаг, сурагчдыг сонгоно. Багш хичээл болсон өдөр бүр <b>Ирц</b> хуудсаар сурагчдын ирцийг бүртгэнэ, сурагч өөрийн хуваарь, ирцээ «Миний хуудас»-аас харна.</p>
+      <form class="pform" id="kform" novalidate>
+        <input type="hidden" id="kid">
+        <div class="fld" id="f-kname" style="margin:0"><label for="kname">Ангийн нэр</label><input id="kname" maxlength="80" placeholder="Жишээ: Өглөөний анги А"><span class="em">Ангийн нэрийг оруулна уу</span></div>
+        <div class="row2">
+          <div class="fld" style="margin:0"><label for="kcourse">Сургалт</label><select id="kcourse"></select></div>
+          <div class="fld" style="margin:0"><label for="kteacher">Багш</label><select id="kteacher"></select></div>
+        </div>
+        <div class="fld" id="f-kdays" style="margin:0"><label>Хичээлийн өдрүүд</label><div class="dchips" id="kdays"></div><span class="em">Ядаж нэг өдөр сонгоно уу</span></div>
+        <div class="row2">
+          <div class="fld" style="margin:0"><label for="ktime">Цаг</label><input id="ktime" maxlength="30" placeholder="08:00–10:00"></div>
+          <div class="fld" style="margin:0"><label for="kroom">Танхим / холбоос</label><input id="kroom" maxlength="80" placeholder="Жишээ: 3-р давхар, 302 тоот"></div>
+        </div>
+        <div class="row2">
+          <div class="fld" id="f-kstart" style="margin:0"><label for="kstart">Эхлэх өдөр</label><input id="kstart" type="date"><span class="em">Эхлэх өдрийг сонгоно уу</span></div>
+          <div class="fld" style="margin:0"><label for="kend">Дуусах өдөр (заавал биш)</label><input id="kend" type="date"></div>
+        </div>
+        <div class="fld" style="margin:0"><label>Сурагчид <b id="kcnt">0</b></label>
+          <input id="ksearch" placeholder="Нэр, имэйл, утсаар хайх" style="margin-bottom:8px">
+          <div class="spick" id="kpick"></div></div>
+        <label class="chk"><input type="checkbox" id="kdone"> Анги дууссан (архивлах)</label>
+        <p class="em2 hidden" id="kmsg"></p>
+        <div class="pform__act"><button class="btn btn--accent" id="ksave" type="submit">Анги нэмэх</button><button class="btn btn--line hidden" id="kcancel" type="button">Болих</button></div>
+      </form>
+      <div class="plist" id="klist" style="margin-top:20px"></div>
     </section>
     <section class="panel" id="tSec">
       <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Багш нарын танилцуулга <a class="sbtn" href="../teachers/" target="_blank">Нийтийн харагдац ↗</a></h3>
@@ -165,11 +198,11 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/seed-questions.js?v=23"></script>
-<script src="../js/seed-posts.js?v=23"></script>
-<script src="../js/config.js?v=23"></script>
-<script type="module" src="../js/store.js?v=23"></script>
-<script src="../js/main.js?v=23"></script>
-<script type="module" src="../js/admin.js?v=23"></script>
+<script src="../js/seed-questions.js?v=24"></script>
+<script src="../js/seed-posts.js?v=24"></script>
+<script src="../js/config.js?v=24"></script>
+<script type="module" src="../js/store.js?v=24"></script>
+<script src="../js/main.js?v=24"></script>
+<script type="module" src="../js/admin.js?v=24"></script>
 </body>
 </html>

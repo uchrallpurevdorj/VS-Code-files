@@ -21,6 +21,7 @@ async function load() {
   $('#stP').textContent = EN.length - paid.length;
   draw();
   drawUsers();
+  if (typeof drawPick === 'function') drawPick();
 }
 
 // Бүртгүүлсэн данс бүрийн сургалт, төлбөрийн төлөв
@@ -323,6 +324,110 @@ $('#qseed').onclick = async () => {
   catch (err) { alert(DW.friendly(err)); b.disabled = false; b.textContent = 'Жишээ асуулт нэмэх (40)'; }
 };
 loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
+
+// ---- Сургалтын мэдээлэл (нүүрийн карт, үнэ, суудал) ----
+function drawCourses() {
+  $('#cgrid').innerHTML = Object.entries(DW.courses).map(([k, c]) => {
+    const L = c.lines || [];
+    return `<form class="cform" data-k="${DW.esc(k)}" novalidate>
+      <h4>${DW.esc(c.name)}</h4>
+      <div class="fld"><label>Нэр (гарчиг)</label><input name="name" maxlength="80" value="${DW.esc(c.name)}"></div>
+      <div class="row2">
+        <div class="fld"><label>Түвшний шошго</label><input name="lvl" maxlength="40" value="${DW.esc(c.lvl || '')}"></div>
+        <div class="fld"><label>Солонгос бичиг</label><input name="kr" maxlength="30" value="${DW.esc(c.kr || '')}"></div>
+      </div>
+      ${[0, 1, 2].map(i => `<div class="fld"><label>Мөр ${i + 1} ${['(хугацаа)', '(цаг)', '(онцлох зүйл)'][i]}</label><input name="l${i}" maxlength="90" value="${DW.esc(L[i] || '')}"></div>`).join('')}
+      <div class="row2">
+        <div class="fld"><label>Үнэ (₮)</label><input name="price" type="number" min="1000" step="1000" value="${+c.price || ''}"></div>
+        <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${+c.seats || 0}"></div>
+      </div>
+      <label class="chk"><input type="checkbox" name="pop" ${c.pop ? 'checked' : ''}> «Хамгийн их сонгогддог» тэмдэг</label>
+      <p class="em2 hidden"></p>
+      <button class="btn btn--accent" type="submit">Хадгалах</button>
+    </form>`;
+  }).join('');
+}
+$('#cgrid').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, k = f.dataset.k, v = n => f.elements[n].value.trim();
+  const msg = f.querySelector('.em2'), btn = f.querySelector('button[type=submit]');
+  const price = Math.round(+v('price')), seats = Math.round(+v('seats'));
+  const bad = !v('name') ? 'Нэрийг оруулна уу' : !(price >= 1000) ? 'Үнэ 1,000₮-өөс их байх ёстой' : !(seats >= 0 && seats <= 999) ? 'Суудал 0–999' : '';
+  if (bad) { msg.textContent = bad; msg.style.color = ''; msg.classList.remove('hidden'); return; }
+  const old = DW.courses[k].price;
+  if (price !== old && !confirm(`«${v('name')}» сургалтын үнийг ${DW.money(old)} → ${DW.money(price)} болгох уу?\nШинэ бүртгэл, QPay нэхэмжлэх шинэ үнээр үүснэ.`)) return;
+  btn.disabled = true;
+  try {
+    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines: [v('l0'), v('l1'), v('l2')].filter(Boolean), price, seats, pop: f.elements.pop.checked };
+    await DW.saveCourse(k, data); Object.assign(DW.courses[k], data);
+    msg.textContent = 'Хадгаллаа ✓ Нүүр хуудсанд шууд шинэчлэгдэнэ.'; msg.style.color = 'var(--success)'; msg.classList.remove('hidden');
+    f.querySelector('h4').textContent = data.name;
+  } catch (err) { msg.textContent = DW.friendly(err); msg.style.color = ''; msg.classList.remove('hidden'); }
+  btn.disabled = false;
+});
+drawCourses();
+
+// ---- Анги ба хуваарь ----
+let CL = [];
+const kEls = { id: $('#kid'), name: $('#kname'), course: $('#kcourse'), teacher: $('#kteacher'), time: $('#ktime'), room: $('#kroom'), start: $('#kstart'), end: $('#kend'), done: $('#kdone') };
+let kSel = new Set();
+Object.entries(DW.courses).forEach(([k, c]) => kEls.course.insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
+$('#kdays').innerHTML = DW.DAYS.map((d, i) => `<label class="dchip"><input type="checkbox" value="${i + 1}"><span>${d.slice(0, 3)}</span></label>`).join('');
+function drawPick() {
+  const q = $('#ksearch').value.trim().toLowerCase(), course = kEls.course.value;
+  const paidC = new Set(EN.filter(e => e.status === 'paid' && e.course === course).map(e => e.uid));
+  const regC = new Set(EN.filter(e => e.course === course).map(e => e.uid));
+  const list = US.filter(u => !q || [u.name, u.email, u.phone].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (kSel.has(b.uid) - kSel.has(a.uid)) || (paidC.has(b.uid) - paidC.has(a.uid)) || (regC.has(b.uid) - regC.has(a.uid)));
+  $('#kpick').innerHTML = list.map(u => `<label class="srow2"><input type="checkbox" value="${DW.esc(u.uid)}" ${kSel.has(u.uid) ? 'checked' : ''}><span><b>${DW.esc(u.name || u.email)}</b><small>${DW.esc(u.email || '')}${u.phone ? ' · ' + DW.esc(u.phone) : ''}</small></span>${paidC.has(u.uid) ? '<i class="ubadge b-paid">Төлсөн</i>' : regC.has(u.uid) ? '<i class="ubadge b-wait">Бүртгүүлсэн</i>' : ''}</label>`).join('') || '<p class="muted" style="margin:10px">Данс олдсонгүй</p>';
+  $('#kcnt').textContent = kSel.size;
+}
+$('#kpick').addEventListener('change', e => { const c = e.target; if (c.type !== 'checkbox') return; c.checked ? kSel.add(c.value) : kSel.delete(c.value); $('#kcnt').textContent = kSel.size; });
+$('#ksearch').addEventListener('input', drawPick); kEls.course.addEventListener('change', drawPick);
+async function drawClasses() {
+  [CL, TL] = await Promise.all([DW.listClasses(), DW.listTeachers().catch(() => [])]);
+  kEls.teacher.innerHTML = '<option value="">— Багш сонгоогүй —</option>' + TL.map(t => `<option value="${DW.esc(t.uid)}">${DW.esc(t.name || t.email)}</option>`).join('');
+  if (!TL.length) kEls.teacher.insertAdjacentHTML('beforeend', '<option disabled>Багш байхгүй — данснуудаас «Багш болгох» дарна уу</option>');
+  $('#klist').innerHTML = CL.length ? CL.map(c => {
+    const nx = DW.nextLesson(c);
+    return `<div class="pli kli"><div class="kli__b"><b>${DW.esc(c.name)}</b>${c.status === 'done' ? ' <i class="ubadge b-none">Дууссан</i>' : ''}<small>${DW.esc((DW.courses[c.course] || {}).name || c.course)} · ${(c.days || []).map(d => DW.DAYS[d - 1].slice(0, 3)).join(', ')} ${DW.esc(c.time || '')} · ${(c.students || []).length} сурагч · Багш: ${DW.esc(c.teacherName || '—')}${nx ? ' · Дараагийн хичээл ' + nx : ''}</small></div>
+      <div class="kli__a"><a class="sbtn" href="../attendance/?c=${DW.esc(c.id)}">Ирц</a><button class="sbtn" data-kedit="${DW.esc(c.id)}">Засах</button><button class="sbtn sbtn--del" data-kdel="${DW.esc(c.id)}">Устгах</button></div></div>`;
+  }).join('') : '<p class="muted">Анги үүсгээгүй байна.</p>';
+}
+let TL = [];
+function kReset() {
+  $('#kform').reset(); kEls.id.value = ''; kSel = new Set(); $('#ksave').textContent = 'Анги нэмэх'; $('#kcancel').classList.add('hidden'); $('#kmsg').classList.add('hidden');
+  document.querySelectorAll('#kdays input').forEach(i => { i.checked = false; }); drawPick();
+}
+$('#kcancel').onclick = kReset;
+$('#klist').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-kedit]'), del = e.target.closest('[data-kdel]');
+  if (ed) {
+    const c = CL.find(x => x.id === ed.dataset.kedit); if (!c) return;
+    kEls.id.value = c.id; kEls.name.value = c.name; kEls.course.value = c.course; kEls.teacher.value = c.teacherUid || ''; kEls.time.value = c.time || ''; kEls.room.value = c.room || '';
+    kEls.start.value = c.start || ''; kEls.end.value = c.end || ''; kEls.done.checked = c.status === 'done'; kSel = new Set(c.students || []);
+    document.querySelectorAll('#kdays input').forEach(i => { i.checked = (c.days || []).includes(+i.value); });
+    $('#ksave').textContent = 'Хадгалах'; $('#kcancel').classList.remove('hidden'); drawPick(); $('#kform').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  if (del) {
+    const c = CL.find(x => x.id === del.dataset.kdel);
+    if (c && confirm(`«${c.name}» ангийг устгах уу? Ангийн ирцийн бүртгэл мөн харагдахаа болино.`)) { await DW.deleteClass(c.id); if (kEls.id.value === c.id) kReset(); await drawClasses(); }
+  }
+});
+$('#kform').addEventListener('submit', async e => {
+  e.preventDefault(); const msg = $('#kmsg'); msg.classList.add('hidden');
+  const days = [...document.querySelectorAll('#kdays input:checked')].map(i => +i.value);
+  const bad = { name: !kEls.name.value.trim(), days: !days.length, start: !kEls.start.value };
+  $('#f-kname').classList.toggle('err', bad.name); $('#f-kdays').classList.toggle('err', bad.days); $('#f-kstart').classList.toggle('err', bad.start);
+  if (bad.name || bad.days || bad.start) return;
+  if (kEls.end.value && kEls.end.value < kEls.start.value) { msg.textContent = 'Дуусах өдөр эхлэх өдрөөс хойш байх ёстой'; msg.style.color = ''; msg.classList.remove('hidden'); return; }
+  const t = TL.find(x => x.uid === kEls.teacher.value);
+  const data = { name: kEls.name.value.trim(), course: kEls.course.value, teacherUid: t ? t.uid : '', teacherName: t ? (t.name || t.email || '') : '', days, time: kEls.time.value.trim(), start: kEls.start.value, end: kEls.end.value, room: kEls.room.value.trim(), students: [...kSel], roster: Object.fromEntries([...kSel].map(id => { const u = US.find(x => x.uid === id) || {}; return [id, (u.name || u.email || 'Сурагч').slice(0, 60)]; })), status: kEls.done.checked ? 'done' : 'active' };
+  const b = $('#ksave'); b.disabled = true;
+  try { await DW.saveClass(kEls.id.value || null, data); msg.textContent = 'Хадгаллаа ✓'; msg.style.color = 'var(--success)'; msg.classList.remove('hidden'); kReset(); await drawClasses(); }
+  catch (err) { msg.textContent = DW.friendly(err); msg.style.color = ''; msg.classList.remove('hidden'); }
+  b.disabled = false;
+});
+drawClasses(); drawPick();
 
 // ---- Багш нарын танилцуулга ----
 let TS = [], TPHOTO = '';

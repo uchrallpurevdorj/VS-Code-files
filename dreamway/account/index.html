@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=23">
+<link rel="stylesheet" href="../css/style.css?v=24">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -45,6 +45,7 @@
       <button data-tab="tests">Шалгалт</button>
       <button data-tab="profile">Хувийн мэдээлэл</button>
       <button data-tab="pay">Төлбөр</button>
+      <button data-tab="sch">Хуваарь, ирц</button>
       <button data-tab="les">Хичээл</button>
     </nav>
   </aside>
@@ -88,6 +89,13 @@
       </section>
     </section>
 
+    <section class="atab hidden" id="tab-sch">
+      <div class="panel">
+        <h3 class="t">Миний хуваарь ба ирц <a class="btn btn--line hidden" id="attLink" href="../attendance/" style="padding:10px 16px;font-size:14px">Ирц бүртгэх →</a></h3>
+        <div id="schBox"><div class="loading" style="min-height:120px"><span class="spin"></span></div></div>
+      </div>
+    </section>
+
     <section class="atab hidden" id="tab-les">
       <div class="panel">
         <h3 class="t">Хичээлийн мэдээлэл <a class="btn btn--line" href="../lessons/" style="padding:10px 16px;font-size:14px">Хичээл үзэх</a></h3>
@@ -101,9 +109,9 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
   </div>
 </footer>
-<script src="../js/config.js?v=23"></script>
-<script type="module" src="../js/store.js?v=23"></script>
-<script src="../js/main.js?v=23"></script>
-<script type="module" src="../js/account.js?v=23"></script>
+<script src="../js/config.js?v=24"></script>
+<script type="module" src="../js/store.js?v=24"></script>
+<script src="../js/main.js?v=24"></script>
+<script type="module" src="../js/account.js?v=24"></script>
 </body>
 </html>

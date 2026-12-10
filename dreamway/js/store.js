@@ -79,6 +79,16 @@ function demoBackend() {
     async getTProfile(id) { return ls.get('tprof', {})[id] || null; },
     async saveTProfile(t) { const all = ls.get('tprof', {}); const id = t.id || 't' + Date.now().toString(36); all[id] = { ...all[id], ...t, id, createdAt: (all[id] && all[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('tprof', all); return id; },
     async deleteTProfile(id) { const all = ls.get('tprof', {}); delete all[id]; ls.set('tprof', all); },
+    // ---- Анги, хуваарь, ирц ----
+    async listClasses() { return Object.values(ls.get('classes', {})).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); },
+    async myClasses(uid) { return (await this.listClasses()).filter(c => c.teacherUid === uid || (c.students || []).includes(uid)); },
+    async saveClass(id, d) { const all = ls.get('classes', {}); const k = id || 'c' + Date.now().toString(36); all[k] = { ...(all[k] || {}), ...d, id: k, createdAt: (all[k] || {}).createdAt || Date.now() }; ls.set('classes', all); return k; },
+    async deleteClass(id) { const all = ls.get('classes', {}); delete all[id]; ls.set('classes', all); const at = ls.get('attend', {}); Object.keys(at).forEach(k => { if (at[k].classId === id) delete at[k]; }); ls.set('attend', at); },
+    async classAttendance(classId) { return Object.values(ls.get('attend', {})).filter(a => a.classId === classId); },
+    async myAttendance(uid) { return Object.values(ls.get('attend', {})).filter(a => a.uid === uid); },
+    async saveAttendance(classId, date, marks) { const at = ls.get('attend', {}); Object.entries(marks).forEach(([uid, status]) => { at[classId + '_' + date + '_' + uid] = { classId, date, uid, status, by: DW.user ? DW.user.uid : '', at: Date.now() }; }); ls.set('attend', at); },
+    async listCourses() { return ls.get('courses_cfg', {}); },
+    async saveCourse(k, d) { const all = ls.get('courses_cfg', {}); all[k] = d; ls.set('courses_cfg', all); },
     async idToken() { return null; },
     async listPosts(all) { const ps = Object.values(ls.get('posts', null) || seedDemo()); return ps.filter(p => all || p.published).sort((a, b) => b.createdAt - a.createdAt); },
     async getPost(id) { const ps = ls.get('posts', null) || seedDemo(); return ps[id] || null; },
@@ -204,6 +214,32 @@ async function firebaseBackend(cfg) {
       data.createdAt = F.serverTimestamp(); const r = await F.addDoc(F.collection(db, 'tprofiles'), data); return r.id;
     },
     async deleteTProfile(id) { await F.deleteDoc(F.doc(db, 'tprofiles', id)); },
+    // ---- Анги, хуваарь, ирц ----
+    async listClasses() { return (await F.getDocs(F.collection(db, 'classes'))).docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
+    async myClasses(uid) {
+      const [a, b] = await Promise.all([
+        F.getDocs(F.query(F.collection(db, 'classes'), F.where('teacherUid', '==', uid))),
+        F.getDocs(F.query(F.collection(db, 'classes'), F.where('students', 'array-contains', uid)))]);
+      const m = {}; [...a.docs, ...b.docs].forEach(d => { m[d.id] = norm(d); });
+      return Object.values(m).sort((x, y) => y.createdAt - x.createdAt);
+    },
+    async saveClass(id, d) {
+      if (id) { await F.setDoc(F.doc(db, 'classes', id), { ...d, updatedAt: F.serverTimestamp() }, { merge: true }); return id; }
+      return (await F.addDoc(F.collection(db, 'classes'), { ...d, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() })).id;
+    },
+    async deleteClass(id) { await F.deleteDoc(F.doc(db, 'classes', id)); },
+    async classAttendance(classId) { return (await F.getDocs(F.query(F.collection(db, 'attendance'), F.where('classId', '==', classId)))).docs.map(d => d.data()); },
+    async myAttendance(uid) { return (await F.getDocs(F.query(F.collection(db, 'attendance'), F.where('uid', '==', uid)))).docs.map(d => d.data()); },
+    async saveAttendance(classId, date, marks) {
+      const ents = Object.entries(marks);
+      for (let i = 0; i < ents.length; i += 400) {
+        const b = F.writeBatch(db);
+        ents.slice(i, i + 400).forEach(([uid, status]) => b.set(F.doc(db, 'attendance', classId + '_' + date + '_' + uid), { classId, date, uid, status, by: auth.currentUser.uid, at: F.serverTimestamp() }));
+        await b.commit();
+      }
+    },
+    async listCourses() { const o = {}; (await F.getDocs(F.collection(db, 'courses'))).docs.forEach(d => { o[d.id] = d.data(); }); return o; },
+    async saveCourse(k, d) { await F.setDoc(F.doc(db, 'courses', k), { ...d, updatedAt: F.serverTimestamp() }); },
     async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
     async listPosts(all) {
       const col = F.collection(db, 'posts');
@@ -327,6 +363,11 @@ DW.ready = (async () => {
   catch (e) { console.error('Firebase load failed, using demo', e); backend = demoBackend(); }
   DW.mode = backend.mode;
   Object.keys(backend).forEach(k => { if (typeof backend[k] === 'function' && k !== 'onAuth') DW[k] = (...a) => backend[k](...a); });
+  // Админ засварласан сургалтын мэдээллийг (үнэ, хуваарь, суудал…) default дээр давхарлана
+  try {
+    const o = await Promise.race([backend.listCourses(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
+    Object.entries(o).forEach(([k, v]) => { if (COURSES[k]) Object.assign(COURSES[k], v); });
+  } catch (e) { console.warn('courses', e.message || e); }
   await new Promise(res => { let first = true; backend.onAuth(u => { DW.user = u && { ...u, verified: u.verified !== false }; DW.isAdmin = !!u && isAdminEmail(u.email); paintNav(); document.dispatchEvent(new CustomEvent('dw:auth', { detail: u })); if (first) { first = false; res(); } }); });
   return DW;
 })();
@@ -346,6 +387,29 @@ DW.api = async body => {
   const r = await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, idToken: await DW.idToken() }) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'API error'); return j;
 };
+
+
+// ---------------- Хуваарь: хичээлийн өдрүүд ----------------
+DW.DAYS = ['Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба', 'Ням'];
+DW.ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+DW.today = () => DW.ymd(new Date());
+const parseYmd = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
+// Ангийн хичээл болох өдрүүд (эхлэх өдрөөс `to` хүртэл, days: 1=Даваа … 7=Ням)
+DW.lessonDates = (c, to, max = 400) => {
+  const out = []; if (!c.start || !(c.days || []).length) return out;
+  const end = parseYmd(to || DW.today()), stop = c.end && c.end < (to || DW.today()) ? parseYmd(c.end) : end;
+  for (let d = parseYmd(c.start); d <= stop && out.length < max; d.setDate(d.getDate() + 1)) { const wd = d.getDay() || 7; if (c.days.includes(wd)) out.push(DW.ymd(d)); }
+  return out;
+};
+DW.nextLesson = c => {
+  if (!c.start || !(c.days || []).length || c.status === 'done') return null;
+  const d = new Date(); const t0 = DW.today(); const st = parseYmd(c.start); if (st > d) d.setTime(st.getTime());
+  for (let i = 0; i < 400; i++) { const wd = d.getDay() || 7; const k = DW.ymd(d); if (c.days.includes(wd) && (!c.end || k <= c.end) && k >= t0) return k; d.setDate(d.getDate() + 1); }
+  return null;
+};
+DW.ATT = { p: 'Ирсэн', l: 'Хоцорсон', e: 'Чөлөөтэй', a: 'Тасалсан' };
+// Ирцийн хувь: ирсэн + хоцорсон + чөлөөтэй (хүндэтгэх шалтгаантай)-г ирцэд тооцохгүй, ирсэн/хоцорсон л тооцно
+DW.attPct = recs => { const n = recs.length; if (!n) return null; return Math.round(recs.filter(r => r.status === 'p' || r.status === 'l').length / n * 100); };
 
 // ---------------- helpers ----------------
 function base() { const m = location.pathname.match(/^(.*?\/dreamway\/)/); return m ? m[1] : '/dreamway/'; }

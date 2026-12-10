@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="mn" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ирц — Мөрөөдлийн жим</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123C8C">
+<link rel="icon" href="../assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=24">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="../" aria-label="Мөрөөдлийн жим — нүүр"><img src="../assets/logo-mark.svg" alt=""><span><b>Мөрөөдлийн жим</b><small>DREAM WAY · EPS MONGOLIA</small></span></a>
+    <nav class="nav__links" aria-label="Үндсэн цэс"><a href="../#about">Бидний тухай</a><a href="../#courses">Сургалтууд</a><a href="../materials/">Материал</a></nav>
+    <div class="nav__cta"><a class="nav__acc" data-auth href="../login/">Нэвтрэх</a><button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </div>
+  <div class="menu" id="menu"><a href="../#about">Бидний тухай</a><a href="../#courses">Сургалтууд</a><a href="../materials/">Материал</a><a data-auth="menu" href="../login/">Нэвтрэх</a></div>
+</header>
+
+<main class="wrap att">
+  <div class="loading" id="loading" style="min-height:50vh"><span class="spin"></span></div>
+  <div class="panel hidden" id="deny"><h3 class="t">Эрх хүрэхгүй</h3><p class="muted">Ирц бүртгэх хуудас зөвхөн багш болон админд нээлттэй. Багшаар томилуулахыг хүсвэл админтай холбогдоно уу.</p><a class="btn btn--accent" href="../account/" style="margin-top:12px">Миний хуудас руу</a></div>
+  <div class="hidden" id="app">
+    <div class="att__top">
+      <div><span class="eyebrow" style="display:block">Ирц бүртгэл</span><h2 style="margin:4px 0 0">Хичээлийн ирц</h2></div>
+      <a class="sbtn" id="admLink" href="../admin/#kSec">Анги удирдах →</a>
+    </div>
+    <div class="alert hidden" id="none">Танд оноосон анги алга. Админ анги үүсгэж, таныг багшаар сонгосны дараа энд харагдана.</div>
+    <div id="main" class="hidden">
+      <div class="att__cls" id="cls"></div>
+      <div class="att__info" id="info"></div>
+      <nav class="atabs" id="tabs"><button class="on" data-t="mark">Ирц бүртгэх</button><button data-t="rep">Тайлан</button></nav>
+      <section id="t-mark" class="panel">
+        <div class="att__date">
+          <div class="fld" style="margin:0"><label for="date">Хичээлийн өдөр</label><input type="date" id="date"></div>
+          <div class="dpills" id="dpills" aria-label="Сүүлийн хичээлийн өдрүүд"></div>
+        </div>
+        <p class="muted hidden" id="notLes" style="margin:10px 0 0;font-size:14px">Энэ өдөр ангийн хуваарьт хичээл байхгүй. Нөхөн хичээл бол үргэлжлүүлж бүртгэж болно.</p>
+        <div class="att__bar"><span id="sum" class="muted"></span><button class="sbtn" id="allP" type="button">Бүгдийг «Ирсэн» болгох</button></div>
+        <div class="att__list" id="roster"></div>
+        <p class="em2 hidden" id="msg"></p>
+        <button class="btn btn--accent" id="save" type="button">Ирц хадгалах</button>
+      </section>
+      <section id="t-rep" class="panel hidden">
+        <h3 class="t">Ирцийн тайлан <button class="btn btn--line" id="csv" style="padding:10px 16px;font-size:14px">CSV татах</button></h3>
+        <div class="tbl"><table id="repT"></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span>Demo хувилбар</span></div>
+  </div>
+</footer>
+<script src="../js/config.js?v=24"></script>
+<script type="module" src="../js/store.js?v=24"></script>
+<script src="../js/main.js?v=24"></script>
+<script type="module" src="../js/attendance.js?v=24"></script>
+</body>
+</html>
