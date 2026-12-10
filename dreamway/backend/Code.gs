@@ -86,7 +86,7 @@ function invoice(id, who) {
   const en = fsGet(id);
   if (en.uid !== who.uid) throw new Error('forbidden');
   if (en.status === 'paid') return { ok: true, paid: true };
-  const amount = PRICES[en.course];
+  const amount = (+en.price || PRICES[en.course]);
   if (!amount) throw new Error('bad course');
 
   // Нэг бүртгэлд нэг нэхэмжлэх (дахин нээхэд cache-ээс)
@@ -222,12 +222,12 @@ function paidMail(en, id) {
       '<div style="font-size:12px;letter-spacing:.08em;opacity:.7">БҮРТГЭЛИЙН КОД</div>' +
       '<div style="font-size:36px;font-weight:800;letter-spacing:.12em">' + id + '</div></div>' +
     '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:20px">' + rowsHtml([
-      ['Сургалт', en.courseName], ['Цаг', en.time], ['Төлсөн дүн', money(PRICES[en.course])]]) + '</table>' +
+      ['Сургалт', en.courseName], ['Цаг', en.time], ['Төлсөн дүн', money((+en.price || PRICES[en.course]))]]) + '</table>' +
     '<p style="color:#4A5675;font-size:13px;margin-top:24px">Хичээлийн эхлэх өдрийг бид утсаар мэдэгдэнэ. Асуух зүйл байвал ' + CONFIG.PHONE + ' руу залгаарай.</p></div>';
 }
 function ownerMail(en, id) {
   return '<div style="font-family:Nunito,Arial,sans-serif;max-width:520px;color:#0F1B3D"><h2>Төлөгдсөн бүртгэл · ' + id + '</h2>' +
     '<table style="width:100%;border-collapse:collapse;font-size:14px">' + rowsHtml([
       ['Нэр', en.name], ['Утас', en.phone], ['Имэйл', en.email], ['Сургалт', en.courseName], ['Цаг', en.time],
-      ['Түвшин', en.level], ['Дүн', money(PRICES[en.course])], ['Тэмдэглэл', en.note || '—']]) + '</table></div>';
+      ['Түвшин', en.level], ['Дүн', money((+en.price || PRICES[en.course]))], ['Тэмдэглэл', en.note || '—']]) + '</table></div>';
 }

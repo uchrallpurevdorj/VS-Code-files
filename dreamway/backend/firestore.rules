@@ -12,7 +12,12 @@ service cloud.firestore {
         && request.auth.token.email in ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'];
     }
     // Курсийн үнэ — сайтаас ирсэн үнэ үүнтэй таарахгүй бол бүртгэл үүсэхгүй
-    function priceOf(c) { return {'basic': 450000, 'intensive': 550000, 'online': 390000}[c]; }
+    // Админ засварласан үнэ (courses/{key}.price) байвал түүнийг, үгүй бол анхны үнийг ашиглана
+    function priceOf(c) {
+      return exists(/databases/$(database)/documents/courses/$(c))
+        ? get(/databases/$(database)/documents/courses/$(c)).data.price
+        : {'basic': 450000, 'intensive': 550000, 'online': 390000}[c];
+    }
     function okStr(v, n) { return v is string && v.size() <= n; }
 
     match /users/{uid} {
@@ -66,6 +71,45 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price'])
         && request.resource.data.price == priceOf(request.resource.data.course);
       allow delete: if isAdmin();
+    }
+
+    // Анги ба хуваарь: админ үүсгэнэ; багш өөрийнхөө ангийг, сурагч өөрийн ангийг уншина
+    match /classes/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.teacherUid == request.auth.uid || request.auth.uid in resource.data.students);
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'course', 'teacherUid', 'teacherName', 'days', 'time', 'start', 'end', 'room', 'students', 'roster', 'status', 'createdAt', 'updatedAt'])
+        && okStr(request.resource.data.name, 80) && request.resource.data.course in ['basic', 'intensive', 'online']
+        && request.resource.data.days is list && request.resource.data.days.size() <= 7
+        && request.resource.data.students is list && request.resource.data.students.size() <= 200
+        && request.resource.data.status in ['active', 'done'];
+      allow delete: if isAdmin();
+    }
+
+    // Ирц: сурагч бүрийн өдөр бүрийн бүртгэл (doc id = ангиID_огноо_uid). Багш өөрийн ангид бүртгэнэ, админ бүгдийг удирдана
+    match /attendance/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid
+        || (isTeacher() && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherUid == request.auth.uid));
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['classId', 'date', 'uid', 'status', 'by', 'at'])
+        && request.resource.data.status in ['p', 'l', 'e', 'a']
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.by == request.auth.uid
+        && id == request.resource.data.classId + '_' + request.resource.data.date + '_' + request.resource.data.uid
+        && (isAdmin() || (isTeacher() && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid
+          && request.resource.data.uid in get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.students));
+      allow delete: if isAdmin();
+    }
+
+    // Сургалтын карт (нэр, үнэ, хуваарь, суудал): хэн ч уншина, зөвхөн админ засна
+    match /courses/{key} {
+      allow read: if true;
+      allow create, update: if isAdmin() && key in ['basic', 'intensive', 'online']
+        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'price', 'seats', 'pop', 'updatedAt'])
+        && okStr(request.resource.data.name, 80) && okStr(request.resource.data.lvl, 40) && okStr(request.resource.data.kr, 30)
+        && request.resource.data.lines is list && request.resource.data.lines.size() <= 4
+        && request.resource.data.price is int && request.resource.data.price >= 1000 && request.resource.data.price <= 100000000
+        && request.resource.data.seats is int && request.resource.data.seats >= 0 && request.resource.data.seats <= 999
+        && request.resource.data.pop is bool;
     }
 
     // Багш нарын танилцуулга: нийтэлсэнийг хэн ч (нэвтрээгүй ч) уншина, зөвхөн админ бичнэ

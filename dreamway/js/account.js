@@ -2,7 +2,7 @@ import { renderPay } from './pay.js?v=3';
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
-let PROF = {}, ENR = [], TESTS = [], LES = null;
+let PROF = {}, ENR = [], TESTS = [], LES = null, SCH = null;
 const KR = { basic: '가나다', intensive: '시험', online: '온라인' };
 
 async function loadProfile() {
@@ -42,7 +42,7 @@ function openPay(en) {
   $('#paySec').classList.remove('hidden');
   stopPay = renderPay($('#payBox'), en, async () => {
     $('#payBox').innerHTML = '<div class="alert alert--ok" style="margin:0">Төлбөр орлоо! ' + DW.esc(en.id) + ' бүртгэл баталгаажлаа ✓</div>';
-    await loadEnrollments(); await safe(loadLessons); drawHome();
+    await loadEnrollments(); await safe(loadLessons); await safe(loadSchedule); drawHome();
   });
   showTab('pay'); $('#paySec').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -112,6 +112,28 @@ async function loadLessons() {
     ${next ? `<a class="btn btn--accent" href="../lessons/" style="margin-top:14px">Үргэлжлүүлэх: ${DW.esc(next.title)} →</a>` : (tot ? '<div class="alert alert--ok" style="margin-top:14px">Бүх хичээлээ үзсэн байна 🎉</div>' : '<div class="empty" style="margin-top:10px">Хичээл удахгүй нэмэгдэнэ.</div>')}`;
 }
 
+// ---- Хуваарь ба ирц ----
+async function loadSchedule() {
+  const staff = DW.isAdmin || (LES && LES.teacher);
+  $('#attLink').classList.toggle('hidden', !staff);
+  const CL = DW.isAdmin ? [] : (await DW.myClasses(user.uid)).filter(c => c.status !== 'done');
+  const mine = CL.filter(c => (c.students || []).includes(user.uid)), teach = CL.filter(c => c.teacherUid === user.uid);
+  const rec = (await DW.myAttendance(user.uid).catch(() => []));
+  SCH = { mine, teach, rec };
+  const box = $('#schBox');
+  if (!mine.length && !teach.length) { box.innerHTML = DW.isAdmin ? '<div class="empty">Админ: ангиудыг <a href="../admin/#kSec">удирдлагын самбараас</a> үүсгэнэ.</div>' : '<div class="empty">Танд ангийн хуваарь оноогдоогүй байна. Сургалтад бүртгүүлж төлбөрөө төлсний дараа админ таныг ангид нэмнэ.</div>'; return; }
+  const card = (c, student) => {
+    const nx = DW.nextLesson(c), r = rec.filter(x => x.classId === c.id).sort((a, b) => b.date.localeCompare(a.date)), pct = DW.attPct(r);
+    const cnt = k => r.filter(x => x.status === k).length;
+    return `<div class="kcard"><div class="kcard__h"><div><b>${DW.esc(c.name)}</b><small>${DW.esc((DW.courses[c.course] || {}).name || '')}</small></div>${student && pct !== null ? `<span class="kpct ${pct < 70 ? 'low' : ''}">${pct}%<small>ирц</small></span>` : ''}</div>
+      <div class="kwk">${DW.DAYS.map((d, i) => `<span class="${(c.days || []).includes(i + 1) ? 'on' : ''}">${d.slice(0, 2)}</span>`).join('')}</div>
+      <ul class="kv"><li><span>Цаг</span><b>${DW.esc(c.time || '—')}</b></li><li><span>Багш</span><b>${DW.esc(c.teacherName || '—')}</b></li>${c.room ? `<li><span>Танхим</span><b>${DW.esc(c.room)}</b></li>` : ''}<li><span>Эхлэх</span><b>${DW.esc(c.start || '—')}${c.end ? ' → ' + DW.esc(c.end) : ''}</b></li><li><span>Дараагийн хичээл</span><b>${nx ? nx + ' (' + DW.DAYS[((new Date(nx + 'T00:00').getDay() || 7) - 1)] + ')' : '—'}</b></li></ul>
+      ${student ? `<div class="katt"><span class="b-paid ubadge">Ирсэн ${cnt('p')}</span><span class="b-wait ubadge">Хоцорсон ${cnt('l')}</span><span class="ubadge b-adm">Чөлөөтэй ${cnt('e')}</span><span class="b-unpaid ubadge">Тасалсан ${cnt('a')}</span></div>
+      ${r.length ? `<details class="tdt"><summary>Ирцийн түүх (${r.length})</summary><div class="khist">${r.map(x => `<div><span>${DW.esc(x.date)}</span><i class="ubadge ${({ p: 'b-paid', l: 'b-wait', e: 'b-adm', a: 'b-unpaid' })[x.status]}">${DW.ATT[x.status]}</i></div>`).join('')}</div></details>` : '<p class="muted" style="margin:10px 0 0;font-size:14px">Ирц хараахан бүртгэгдээгүй байна.</p>'}` : `<a class="btn btn--accent" href="../attendance/?c=${DW.esc(c.id)}" style="margin-top:12px">Ирц бүртгэх →</a>`}</div>`;
+  };
+  box.innerHTML = (teach.length ? `<h4 class="kh">Миний заадаг анги</h4><div class="kgrid">${teach.map(c => card(c, false)).join('')}</div>` : '') + (mine.length ? `${teach.length ? '<h4 class="kh">Миний суралцдаг анги</h4>' : ''}<div class="kgrid">${mine.map(c => card(c, true)).join('')}</div>` : '');
+}
+
 // ---- Тойм ----
 function drawHome() {
   const paid = ENR.filter(e => e.status === 'paid').length, due = ENR.length - paid;
@@ -121,6 +143,7 @@ function drawHome() {
   $('#srow').innerHTML =
     tile('tests', 'Шалгалт', TESTS.length ? TESTS.length + ' удаа' : '—', best === null ? 'Тест өгөөгүй' : `Хамгийн өндөр ${best}%`)
     + tile('pay', 'Төлбөр', ENR.length ? `${paid} / ${ENR.length}` : '—', !ENR.length ? 'Бүртгэлгүй' : due ? `${due} төлөгдөөгүй` : 'Бүгд төлөгдсөн', due ? 'red' : 'ok')
+    + tile('sch', 'Хуваарь', SCH && SCH.mine.length ? SCH.mine.length + ' анги' : '—', SCH && SCH.mine.length ? (() => { const n = SCH.mine.map(DW.nextLesson).filter(Boolean).sort()[0]; return n ? 'Дараагийн хичээл ' + n.slice(5).replace('-', '/') : 'Хуваарьтай'; })() : 'Анги оноогдоогүй')
     + tile('les', 'Хичээл', LES && LES.courses.length ? `${dn} / ${tot}` : '🔒', LES && LES.courses.length ? 'Үзсэн хичээл' : 'Төлбөрийн дараа нээгдэнэ')
     + tile('profile', 'Хувийн мэдээлэл', PROF.phone ? '✓' : '!', PROF.phone ? 'Бөглөсөн' : 'Утсаа оруулаарай', PROF.phone ? 'ok' : 'red');
   const role = DW.isAdmin ? ['Админ', 'b-adm'] : LES && LES.teacher ? ['Багш', 'b-teach'] : paid ? ['Сурагч', 'b-paid'] : null;
@@ -129,7 +152,7 @@ function drawHome() {
 }
 
 // ---- Табууд ----
-const TABS = ['home', 'tests', 'profile', 'pay', 'les'];
+const TABS = ['home', 'tests', 'profile', 'pay', 'sch', 'les'];
 function showTab(t, push) {
   if (!TABS.includes(t)) t = 'home';
   TABS.forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
@@ -142,6 +165,7 @@ addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 const safe = (f, el) => f().catch(e => { console.error(e); if (el) $(el).innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 showTab(location.hash.slice(1));
 await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests'), safe(loadLessons, '#lesBox')]);
+await safe(loadSchedule, '#schBox');
 drawHome();
 const pay = new URLSearchParams(location.search).get('pay');
 if (pay) { const en = ENR.find(x => x.id === pay && x.status !== 'paid'); en && openPay(en); }
