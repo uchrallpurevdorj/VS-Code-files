@@ -14,7 +14,7 @@ window.DREAMWAY = {
 
   // Google Apps Script web app-ын /exec URL (QPay төлбөр). Хоосон бол QPay-гүй:
   // төлбөрийг админ гараар "Төлөгдсөн" болгоно.
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwJ72JDvjRnKR_viCdg2nSTVTvPeTeUKDjBjjWi9xm9PkA0QoGcX3g_4zTm4aw6rQ_X/exec',
 
   // Админ хуудсанд нэвтрэх имэйлүүд (firestore.rules доторх жагсаалттай ижил байх ёстой).
   ADMINS: ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'],
