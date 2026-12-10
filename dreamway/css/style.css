@@ -724,3 +724,8 @@ a.stat:hover { border-color: var(--primary); }
   .cbtn span { display: none; }
 }
 .b-teach { background: #E6F6EE; color: var(--success); }
+
+/* v19 Гарах */
+.nav__out { font: 800 14px var(--font); color: var(--ts); text-decoration: none; padding: 10px 12px; border-radius: var(--r-md); }
+.nav__out:hover { background: var(--accent-subtle); color: var(--accent); }
+@media (max-width: 960px) { .nav__out { display: none; } }
