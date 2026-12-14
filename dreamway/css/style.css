@@ -1012,3 +1012,8 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 .pbar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 6px; min-width: 120px; }
 .pbar i { display: block; height: 100%; background: var(--primary); }
 .prcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; margin: 12px 0 18px; }
+
+/* v33 — Concept by IVE watermark */
+.by-ive { opacity: .55; letter-spacing: .06em; font-size: 12px; white-space: nowrap; transition: opacity .2s; }
+.by-ive b { font-weight: 800; letter-spacing: .14em; color: inherit; }
+.by-ive:hover { opacity: .9; }
