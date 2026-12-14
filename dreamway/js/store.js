@@ -489,7 +489,7 @@ DW.ATT = { p: 'Ирсэн', l: 'Хоцорсон', e: 'Чөлөөтэй', a: 'Т
 DW.attPct = recs => { const n = recs.length; if (!n) return null; return Math.round(recs.filter(r => r.status === 'p' || r.status === 'l').length / n * 100); };
 
 // ---------------- helpers ----------------
-function base() { const m = location.pathname.match(/^(.*?\/dreamway\/)/); return m ? m[1] : '/dreamway/'; }
+function base() { const m = location.pathname.match(/^(.*?\/dreamway\/)/); return m ? m[1] : '/'; }
 DW.base = base;
 DW.money = n => '₮' + Math.round(+n || 0).toLocaleString('en-US');
 DW.date = t => { if (!t) return '—'; const d = new Date(t); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
