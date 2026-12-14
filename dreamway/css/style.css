@@ -1053,3 +1053,6 @@ body > footer { margin-top: auto; }
 .grid10 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .grid10 button { padding: 0; min-width: 0; }
 @media (max-width: 560px) { .grid10 { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+
+/* v39: auth сэргээгдтэл «Нэвтрэх» товч гялсахаас сэргийлнэ */
+html:not(.auth-ready) .nav__cta [data-auth],html:not(.auth-ready) .menu [data-auth]{visibility:hidden}

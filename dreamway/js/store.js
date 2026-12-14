@@ -532,7 +532,11 @@ DW.render = txt => {
 };
 
 // Nav: [data-auth] холбоосыг нэвтэрсэн эсэхээр солино
+// Нэвтрэлт сэргээгдэхээс өмнө толгой хэсэгт «Нэвтрэх» түр гялсхаад байхгүйн тулд
+// auth бэлэн болтол товчийг нуух (4 сек-д бэлэн болохгүй бол ямар ч тохиолдолд харуулна).
+setTimeout(() => document.documentElement.classList.add('auth-ready'), 4000);
 function paintNav() {
+  document.documentElement.classList.add('auth-ready');
   // Нэвтэрсэн үед дээд цэсний «Бүртгүүлэх» (сургалтад бүртгүүлэх) товчийг тохируулна: админд нууна
   document.querySelectorAll('.nav__cta .btn--accent[href$="enroll/"], .menu .btn--accent[href$="enroll/"]').forEach(a => {
     a.classList.toggle('hidden', !!DW.isAdmin);
