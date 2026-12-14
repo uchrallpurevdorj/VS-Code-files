@@ -19,6 +19,8 @@ const CONFIG = {
 };
 
 // Сервер өөрөө үнийг тооцно — сайтаас ирсэн дүнд итгэхгүй
+// Бэлэн төлбөрийг баталгаажуулах эрхтэй админууд (js/config.js ADMINS-тай ижил)
+const ADMIN_EMAILS = ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'];
 const PRICES = { basic: 450000, intensive: 550000, online: 390000 };
 const HEADERS = ['Код', 'Огноо', 'Төлөв', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Дүн', 'QPay invoice', 'Төлсөн огноо', 'Төлсөн дүн'];
 
@@ -30,6 +32,9 @@ function doPost(e) {
     const who = verifyUser(d.idToken);
     if (d.action === 'invoice') return json(invoice(id, who, d.part === 'half' ? 'half' : 'full'));
     if (d.action === 'check') return json(checkPaid(id, who));
+    if (d.action === 'cash') return json(cashRequest(id, who, d.part === 'half' ? 'half' : 'full'));
+    if (d.action === 'cashok') return json(cashDecide(id, who, true));
+    if (d.action === 'cashno') return json(cashDecide(id, who, false));
     return json({ ok: false, error: 'unknown action' });
   } catch (err) {
     console.error(err);
@@ -140,6 +145,45 @@ function invoice(id, who, part) {
   return { ok: true, paid: false, qpay: q, amount: amount, balance: a.balance - amount };
 }
 
+// ---------- Бэлнээр төлөх хүсэлт ----------
+// Сурагч «Бэлнээр төлөх» дарна → хүсэлт хадгалагдаж эзэнд имэйл очно. Админ мөнгөө авсны дараа
+// «Баталгаажуулах» дарахад QPay-тэй яг адил: эрх нээгдэнэ, Sheet шинэчлэгдэнэ, 2 имэйл явна.
+function cashRequest(id, who, part) {
+  const en = fsGet(id);
+  if (en.uid !== who.uid) throw new Error('forbidden');
+  const a = amounts(en);
+  if (!a.price) throw new Error('bad course');
+  if (a.balance <= 0) return { ok: true, paid: true, balance: 0 };
+  const half = Math.min(a.balance, Math.ceil(a.price / 2 / 1000) * 1000);
+  const amount = part === 'half' ? half : a.balance;
+  fsPatch(id, { cashPart: part, cashAmt: amount, cashAt: new Date() });
+  try {
+    const sh = sheet(); const row = findRow(sh, id);
+    const vals = [id, new Date(), 'Бэлэн төлбөр хүлээгдэж байна', en.name, "'" + en.phone, en.email, en.courseName + (en.months ? ' · ' + en.months + ' сар' : ''), en.time, a.price, '', '', a.paid];
+    if (row) sh.getRange(row, 3).setValue('Бэлэн төлбөр хүлээгдэж байна'); else sh.appendRow(vals);
+  } catch (e) { console.error('SHEET', e); }
+  try {
+    MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, subject: '💵 Бэлэн төлбөрийн хүсэлт ' + id + ' · ' + en.name + ' · ' + money(amount),
+      htmlBody: '<div style="font-family:Arial,sans-serif;max-width:520px"><h2 style="margin:0 0 6px">Бэлнээр төлөх хүсэлт</h2><table style="width:100%;border-collapse:collapse;font-size:14px">' +
+        rowsHtml([['Код', id], ['Нэр', en.name], ['Утас', en.phone], ['Сургалт', en.courseName + (en.months ? ' · ' + en.months + ' сар' : '')], ['Бэлнээр өгөх дүн', money(amount)], ['Үлдэгдэл', money(a.balance)]]) +
+        '</table><p style="color:#4A5675;font-size:13px">Мөнгийг авсны дараа админ хуудас → Бүртгэл → «💵 Баталгаажуулах» дарна. Тэгснээр сурагчийн эрх нээгдэнэ.</p></div>', name: 'Мөрөөдлийн жим сайт' });
+  } catch (e) { console.error(e); }
+  return { ok: true, requested: true, amount: amount };
+}
+function cashDecide(id, who, ok) {
+  if (ADMIN_EMAILS.indexOf(String(who.email || '').toLowerCase()) < 0) throw new Error('forbidden');
+  const en = fsGet(id);
+  if (!en.cashAmt) throw new Error('Бэлэн төлбөрийн хүсэлт олдсонгүй');
+  if (!ok) {
+    fsPatch(id, { cashPart: null, cashAmt: null, cashAt: null });
+    try { const sh = sheet(); const row = findRow(sh, id); if (row) sh.getRange(row, 3).setValue(amounts(en).paid > 0 ? 'Хэсэгчлэн ✓' : 'Төлөгдөөгүй'); } catch (e) { console.error('SHEET', e); }
+    return { ok: true, cancelled: true };
+  }
+  const res = settle(id, en, { k: 'cash_' + id + '_' + String(en.cashAt), amount: +en.cashAmt, by: 'cash' });
+  fsPatch(id, { cashPart: null, cashAmt: null, cashAt: null });
+  return res;
+}
+
 function checkPaid(id, who) {
   const en = fsGet(id);
   if (who && en.uid !== who.uid) throw new Error('forbidden');
@@ -173,7 +217,8 @@ function settle(id, en, ref) {
     now = Math.min(a.balance, Math.round(+ref.amount || a.balance));
     first = cur.status !== 'paid';
     if (now > 0) {
-      const patch = { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: 'qpay' };
+      const patch = { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: ref.by || 'qpay' };
+      if (cur.cashAmt) { patch.cashPart = null; patch.cashAmt = null; patch.cashAt = null; }
       if (!cur.startAt) patch.startAt = new Date();
       fsPatch(id, patch);
     }
@@ -185,7 +230,7 @@ function settle(id, en, ref) {
   // Видео хичээл + Community-ийн эрхийг шууд нээнэ (суудал баталгаажсан үеэс)
   try { syncAccess(en.uid); } catch (e) { console.error('ACCESS', e); }
 
-  try { const sh = sheet(); const row = findRow(sh, id); if (row) { sh.getRange(row, 3).setValue(balance > 0 ? 'Хэсэгчлэн ✓ (үлд. ' + balance + ')' : 'Төлөгдсөн ✓ (QPay)'); sh.getRange(row, 11).setValue(new Date()); sh.getRange(row, 12).setValue(a.paid + now); } } catch (e) { console.error('SHEET', e); }
+  try { const sh = sheet(); const row = findRow(sh, id); if (row) { sh.getRange(row, 3).setValue(balance > 0 ? 'Хэсэгчлэн ✓ (үлд. ' + balance + ')' : 'Төлөгдсөн ✓ (' + (ref.by === 'cash' ? 'Бэлэн' : 'QPay') + ')'); sh.getRange(row, 11).setValue(new Date()); sh.getRange(row, 12).setValue(a.paid + now); } } catch (e) { console.error('SHEET', e); }
   try {
     MailApp.sendEmail({ to: en.email, subject: 'Мөрөөдлийн жим — төлбөр орлоо ' + id, htmlBody: paidMail(en, id, now, balance, first), name: 'Мөрөөдлийн жим', replyTo: CONFIG.OWNER_EMAIL });
   } catch (e) { console.error(e); }

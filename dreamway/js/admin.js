@@ -115,7 +115,7 @@ $('#ucsv').onclick = () => {
 
 function filtered() {
   const q = $('#q').value.trim().toLowerCase(), st = $('#fStatus').value, c = $('#fCourse').value;
-  return EN.filter(e => (!st || e.status === st) && (!c || e.course === c) &&
+  return EN.filter(e => (!st || (st === 'cash' ? !!e.cashAmt : e.status === st)) && (!c || e.course === c) &&
     (!q || [e.id, e.name, e.phone, e.email].some(v => String(v || '').toLowerCase().includes(q))));
 }
 function draw() {
@@ -126,9 +126,14 @@ function draw() {
     <td>${DW.esc(e.courseName)}<br><small class="muted">${DW.esc(e.time)} · ${DW.esc(e.level)}</small>${e.note ? `<br><small class="muted" title="${DW.esc(e.note)}">“${DW.esc(e.note.slice(0, 40))}${e.note.length > 40 ? '…' : ''}”</small>` : ''}</td>
     <td><b>${DW.money(e.price)}</b>${e.months ? `<br><small class="muted">${e.months} сар</small>` : ''}${e.status === 'paid' && DW.accessUntil(e) ? `<br><small class="${DW.daysLeft(e) <= 0 ? '' : 'muted'}" style="${DW.daysLeft(e) <= 0 ? 'color:var(--accent);font-weight:800' : ''}">Эрх ${DW.date(DW.accessUntil(e))} · ${DW.daysLeft(e) <= 0 ? 'ДУУССАН' : DW.daysLeft(e) + ' өдөр'}</small>` : ''}</td>
     <td>${DW.date(e.createdAt)}</td>
-    <td>${e.status !== 'paid' ? '<span class="badge badge--accent">Төлөгдөөгүй</span>' : DW.balance(e) > 0 ? `<span class="badge badge--success">Хэсэгчлэн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span><br><small class="muted">${DW.money(DW.paidAmt(e))} / үлд. ${DW.money(DW.balance(e))}</small>` : `<span class="badge badge--success">Төлөгдсөн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span>`}</td>
-    <td>${e.status === 'paid' ? `${DW.accessUntil(e) ? `<button class="sbtn" data-ext="${DW.esc(e.id)}">± Хоног</button> ` : ''}${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
+    <td>${e.cashAmt ? `<span class="badge badge--accent" style="margin-bottom:4px">💵 Бэлэн хүсэлт · ${DW.money(e.cashAmt)}</span><br>` : ''}${e.status !== 'paid' ? '<span class="badge badge--accent">Төлөгдөөгүй</span>' : DW.balance(e) > 0 ? `<span class="badge badge--success">Хэсэгчлэн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span><br><small class="muted">${DW.money(DW.paidAmt(e))} / үлд. ${DW.money(DW.balance(e))}</small>` : `<span class="badge badge--success">Төлөгдсөн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span>`}</td>
+    <td>${e.cashAmt ? `<button class="sbtn sbtn--ok" data-cashok="${DW.esc(e.id)}">💵 Баталгаажуулах</button> <button class="sbtn" data-cashno="${DW.esc(e.id)}">Цуцлах</button> ` : ''}${e.status === 'paid' ? `${DW.accessUntil(e) ? `<button class="sbtn" data-ext="${DW.esc(e.id)}">± Хоног</button> ` : ''}${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
   </tr>`).join('') || '<tr><td colspan="7" class="muted">Бүртгэл олдсонгүй</td></tr>';
+  document.querySelectorAll('[data-cashok],[data-cashno]').forEach(b => b.onclick = async () => {
+    const ok = !!b.dataset.cashok, e = EN.find(x => x.id === (b.dataset.cashok || b.dataset.cashno));
+    if (!confirm(ok ? `${e.id} · ${e.name}\n${DW.money(e.cashAmt)} бэлнээр авсан уу? Баталгаажуулбал сурагчийн эрх нээгдэж, имэйл явна.` : `${e.id} · ${e.name}\nБэлэн төлбөрийн хүсэлтийг цуцлах уу?`)) return;
+    b.disabled = true; try { await DW.cashDecide(e.id, ok); await load(); } catch (err) { alert(DW.friendly(err)); b.disabled = false; }
+  });
   document.querySelectorAll('[data-ext]').forEach(b => b.onclick = async () => {
     const e = EN.find(x => x.id === b.dataset.ext);
     const v = prompt(`${e.id} · ${e.name}\nЭрхийг хэдэн хоногоор сунгах вэ? (хасахад сөрөг тоо, жишээ: 7 эсвэл -3)`, '7');

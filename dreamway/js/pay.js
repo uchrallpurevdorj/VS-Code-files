@@ -19,6 +19,7 @@ export const halfOf = (price, balance) => Math.min(balance, Math.ceil(price / 2 
 export const paidOf = en => en.paidAmt != null ? +en.paidAmt : (en.status === 'paid' ? +en.price : 0);
 
 export function renderPay(box, en, onPaid) {
+  const cashOk = DW.payEnabled || DW.mode === 'demo';
   const desk = matchMedia('(hover:hover) and (pointer:fine)').matches && innerWidth > 960;
   const price = +en.price, paid = paidOf(en), balance = Math.max(0, price - paid), half = halfOf(price, balance);
   let timer = null, stopped = false;
@@ -34,12 +35,46 @@ export function renderPay(box, en, onPaid) {
     box.innerHTML = `<span class="badge">${first ? 'Төлбөрийн хэлбэр' : 'Үлдэгдэл төлбөр'}</span>
       <div class="pay__amt">${DW.money(balance)}</div>${meta}
       ${paid ? `<p class="muted" style="margin:6px 0 0;font-size:14px">Нийт ${DW.money(price)} · төлсөн ${DW.money(paid)}</p>` : ''}
+      ${en.cashAmt ? `<div class="alert alert--ok" style="margin:12px 0;text-align:left">💵 Бэлэн төлбөрийн хүсэлт илгээсэн (<b>${DW.money(en.cashAmt)}</b>). Админ баталгаажуулахыг хүлээж байна. <a href="#" data-cwait>Төлөв харах →</a></div>` : ''}
       <div class="ppick">
         <button type="button" class="ppick__b" data-part="full"><b>Бүтнээр төлөх</b><span>${DW.money(balance)}</span></button>
         ${half < balance ? `<button type="button" class="ppick__b" data-part="half"><b>50% төлөх</b><span>${DW.money(half)} · үлдэгдэл ${DW.money(balance - half)}</span></button>` : ''}
+        ${cashOk ? `<button type="button" class="ppick__b" data-part="cash"><b>💵 Бэлнээр төлөх</b><span>Төвд очиж өгнө · админ баталгаажуулна</span></button>` : ''}
       </div>
       <p class="note" style="text-align:left">${first ? 'Эхний төлбөр орсноор суудал баталгаажна. Үлдэгдлийг «Миний хуудас»-наас хэзээ ч төлж болно.' : 'Үлдэгдлээ бүтнээр эсвэл хувааж төлнө.'}</p>`;
-    box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => pay(b.dataset.part));
+    box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => b.dataset.part === 'cash' ? cash() : pay(b.dataset.part));
+    const cw = box.querySelector('[data-cwait]'); if (cw) cw.onclick = e => { e.preventDefault(); sent(+en.cashAmt); };
+  };
+
+  // 1b) Бэлнээр төлөх: хүсэлт илгээнэ → админ мөнгө авсны дараа баталгаажуулна
+  const cash = () => {
+    box.className = 'pay';
+    box.innerHTML = `<span class="badge">Бэлнээр төлөх</span><div class="pay__amt">${DW.money(balance)}</div>${meta}
+      <div class="ppick">
+        <button type="button" class="ppick__b" data-cp="full"><b>Бүтнээр</b><span>${DW.money(balance)}</span></button>
+        ${half < balance ? `<button type="button" class="ppick__b" data-cp="half"><b>50%</b><span>${DW.money(half)} · үлдэгдэл ${DW.money(balance - half)}</span></button>` : ''}
+      </div>
+      <p class="note" style="text-align:left">Дүнгээ сонгоод хүсэлт илгээнэ. Дараа нь төвд очиж бэлнээр өгнө. Админ мөнгийг авсны дараа баталгаажуулмагц эрх нээгдэнэ.</p>
+      <p class="note"><a href="#" data-back>← Буцах</a></p>`;
+    box.querySelector('[data-back]').onclick = e => { e.preventDefault(); choose(); };
+    box.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => {
+      box.querySelectorAll('button').forEach(x => x.disabled = true); b.innerHTML = '<span class="spin"></span> Илгээж байна…';
+      try { const r = await DW.cashReq(en.id, b.dataset.cp); if (r && r.paid) return done({ amount: 0, balance: 0 }); en.cashAmt = r.amount; sent(r.amount); }
+      catch (err) { box.insertAdjacentHTML('afterbegin', `<div class="alert" style="margin-bottom:12px">${DW.esc(DW.friendly(err))}</div>`); box.querySelectorAll('button').forEach(x => x.disabled = false); }
+    });
+  };
+  const sent = amount => {
+    box.className = 'pay';
+    box.innerHTML = `<span class="badge badge--success">Хүсэлт илгээгдлээ ✓</span><div class="pay__amt">${DW.money(amount)}</div>${meta}
+      <p class="note" style="text-align:left">Төвд очиж <b>${DW.money(amount)}</b>-ийг бэлнээр өгнө үү${window.DREAMWAY && window.DREAMWAY.PHONE ? ` (асуух: <a href="tel:${window.DREAMWAY.PHONE.replace(/\D/g, '')}">${window.DREAMWAY.PHONE}</a>)` : ''}. Админ мөнгийг авч баталгаажуулмагц таны эрх автоматаар нээгдэнэ.</p>
+      <div class="wait"><span class="spin"></span>Админ баталгаажуулахыг хүлээж байна…</div>
+      <p class="note"><a href="#" data-back>← Төлбөрийн хэлбэр солих</a></p>`;
+    box.querySelector('[data-back]').onclick = e => { e.preventDefault(); stop(); stopped = false; choose(); };
+    clearInterval(timer);
+    timer = setInterval(async () => {
+      if (!document.body.contains(box)) return stop();
+      try { const l = await DW.myEnrollments(en.uid); const c = l.find(x => x.id === en.id); if (c && paidOf(c) > paid) done({ amount: paidOf(c) - paid, balance: Math.max(0, price - paidOf(c)) }); } catch (e) { console.warn(e); }
+    }, 10000);
   };
 
   // 2) Нэхэмжлэх / QR
@@ -91,6 +126,6 @@ export function renderPay(box, en, onPaid) {
     }
   };
 
-  if (half < balance) choose(); else pay('full');
+  if (half < balance || cashOk) choose(); else pay('full');
   return stop;
 }
