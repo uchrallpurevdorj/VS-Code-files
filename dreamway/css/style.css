@@ -1025,3 +1025,31 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 .foot .socl a:hover i { background: var(--accent, #E03A3E); transform: translateY(-2px); }
 .foot .socl span { display: grid; line-height: 1.25; font-weight: 700; color: #fff; }
 .foot .socl small { font-size: 13px; font-weight: 500; color: #9FB0D4; }
+
+/* v36 — QA: footer доод талд наалдах, товчны хэмжээ, хүрэх талбар */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body > main { flex: 1 0 auto; width: 100%; }
+body > footer { margin-top: auto; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.cta-row .btn, .hero__btns .btn { min-height: 52px; }
+.foot ul { gap: 2px; }
+.foot ul a { display: inline-block; padding: 8px 0; }
+.foot__bot a { display: inline-block; padding: 6px 2px; }
+.crumb { padding: 8px 0; margin-bottom: 10px; }
+.link { padding: 8px 4px; }
+.brand small { font-size: max(9px, .5625rem); }
+@media (max-width: 560px) {
+  .hero__btns, .cta-row { display: grid; grid-template-columns: 1fr; }
+  .hero__btns .btn, .cta-row .btn { width: 100%; }
+}
+@media (hover: none) { .btn:hover { transform: none; } }
+/* v36 — grid/flex хүүхдүүд нарийн дэлгэцэд тэлэхээс сэргийлнэ */
+.com__main > *, .com__grid > *, .cgrid > *, .srow > *, .tgrid > * { min-width: 0; }
+.cgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.cform input, .cform select, .cform textarea { min-width: 0; max-width: 100%; }
+.cform .row2 > .fld { min-width: 0; }
+#uSec > h3.t { flex-wrap: wrap; }
+#prcfg .btn { grid-column: 1 / -1; white-space: nowrap; }
+.grid10 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.grid10 button { padding: 0; min-width: 0; }
+@media (max-width: 560px) { .grid10 { grid-template-columns: repeat(10, minmax(0, 1fr)); } }

@@ -49,11 +49,13 @@
     }));
   }
 
-  // reveals
-  ScrollTrigger.batch('.rv', {
-    start: 'top 88%', once: true,
-    onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', stagger: .08, overwrite: true })
-  });
+  // reveals — хурдан гүйлгэх/холбоосоор үсрэхэд алгассан элемент нуугдаж үлдэхгүй байхаар
+  const showRv = els => gsap.to(els, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', stagger: .08, overwrite: true });
+  const snapRv = els => gsap.set(els, { opacity: 1, y: 0 });
+  ScrollTrigger.batch('.rv', { start: 'top 88%', onEnter: showRv, onEnterBack: snapRv, onLeave: snapRv });
+  const sweepRv = () => $$('.rv').forEach(e => { if (e.getBoundingClientRect().top < innerHeight * .88 && +getComputedStyle(e).opacity < .05) snapRv(e); });
+  ScrollTrigger.addEventListener('scrollEnd', sweepRv);
+  addEventListener('hashchange', () => setTimeout(sweepRv, 50));
 
   // hero image parallax (Y inset)
   const hi = $('#heroImg');
