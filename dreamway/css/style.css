@@ -1017,3 +1017,11 @@ button.stile--a:hover { border-color: var(--primary); transform: translateY(-2px
 .by-ive { opacity: .55; letter-spacing: .06em; font-size: 12px; white-space: nowrap; transition: opacity .2s; }
 .by-ive b { font-weight: 800; letter-spacing: .14em; color: inherit; }
 .by-ive:hover { opacity: .9; }
+
+/* v34 — footer social: icon + name + handle */
+.foot .socl { gap: 14px; }
+.foot .socl a { display: flex; align-items: center; gap: 14px; }
+.foot .socl i { width: 42px; height: 42px; flex: none; border-radius: 12px; background: rgba(255,255,255,.08); display: grid; place-items: center; color: #fff; transition: background .2s, transform .2s; }
+.foot .socl a:hover i { background: var(--accent, #E03A3E); transform: translateY(-2px); }
+.foot .socl span { display: grid; line-height: 1.25; font-weight: 700; color: #fff; }
+.foot .socl small { font-size: 13px; font-weight: 500; color: #9FB0D4; }
