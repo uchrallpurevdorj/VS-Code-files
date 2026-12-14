@@ -34,6 +34,7 @@ h1 { margin: 0; font: 700 clamp(2.8rem, 8vw, 6rem)/.95 var(--display); text-wrap
 }
 .card::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .9; transition: opacity .3s, transform .6s; }
 .card.joan::before { background: radial-gradient(90% 80% at 80% 10%, rgba(242, 184, 75, .55), transparent 60%), linear-gradient(160deg, #1a2a66, #070b18 70%); }
+.card.todo::before { background: linear-gradient(90deg, #c4272f 0 33%, #1f4fbf 33% 66%, #c4272f 66%) top / 100% 6px no-repeat, radial-gradient(90% 80% at 75% 10%, rgba(246, 192, 78, .5), transparent 60%), linear-gradient(160deg, #0c2a66, #0a1030 80%); }
 .card.country::before { background: linear-gradient(90deg, #fcd116 0 50%, #0033a0 50% 75%, #ce1126 75%) top / 100% 6px no-repeat, radial-gradient(90% 80% at 80% 10%, rgba(124, 196, 255, .5), transparent 60%), linear-gradient(160deg, #3a1020, #0b2350 75%); }
 .card.ubt::before { background: radial-gradient(90% 80% at 80% 10%, rgba(255, 107, 87, .45), transparent 60%), linear-gradient(160deg, #0B7A8A, #06181b 75%); }
 .card.animore::before { background: radial-gradient(90% 80% at 80% 10%, rgba(255, 0, 0, .5), transparent 60%), linear-gradient(160deg, #2a0a0a, #070b18 70%); }
@@ -82,6 +83,12 @@ h1 { margin: 0; font: 700 clamp(2.8rem, 8vw, 6rem)/.95 var(--display); text-wrap
       <span class="k">Presentation 2</span>
       <span class="t">Country Information</span>
       <span class="d">Colombia and Mongolia: land, weather, food and culture.</span>
+      <span class="go">Open &rarr;</span>
+    </a>
+    <a class="card todo" href="things-to-do-mongolia/">
+      <span class="k">Presentation 3</span>
+      <span class="t">Things to Do in Mongolia</span>
+      <span class="d">Naadam, the Gobi Desert, Lake Khövsgöl and ger life.</span>
       <span class="go">Open &rarr;</span>
     </a>
     <a class="card animore" href="https://animore.studio/">
