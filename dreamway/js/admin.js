@@ -354,6 +354,10 @@ function cform(k, c, isNew) {
       <div class="llines">${L.map((t, i) => `<div class="fld"><label>Мөр ${i + 1} ${ph[i] || ''}</label><input name="l${i}" maxlength="90" value="${DW.esc(t)}"></div>`).join('')}</div>
       <button class="sbtn" type="button" data-addline>+ Мөр нэмэх</button>
       <div class="row2" style="margin-top:10px">
+        <div class="fld"><label>Эхлэх огноо</label><input name="start" type="date" value="${DW.esc(c.start || '')}"></div>
+        <div class="fld"><label>Дуусах огноо</label><input name="end" type="date" value="${DW.esc(c.end || '')}"></div>
+      </div>
+      <div class="row2">
         <div class="fld"><label>Үнэ (₮)</label><input name="price" type="number" min="1000" step="1000" value="${+c.price || ''}"></div>
         <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${c.seats ?? 10}"></div>
       </div>
@@ -395,14 +399,14 @@ $('#cgrid').addEventListener('submit', async e => {
   const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
   const msg = f.querySelector('.em2'), btn = f.querySelector('button[type=submit]');
   const price = Math.round(+v('price')), seats = Math.round(+v('seats'));
-  const bad = !v('name') ? 'Нэрийг оруулна уу' : !(price >= 1000) ? 'Үнэ 1,000₮-өөс их байх ёстой' : !(seats >= 0 && seats <= 999) ? 'Суудал 0–999' : '';
+  const bad = !v('name') ? 'Нэрийг оруулна уу' : (v('start') && v('end') && v('end') < v('start')) ? 'Дуусах огноо эхлэхээс өмнө байна' : !(price >= 1000) ? 'Үнэ 1,000₮-өөс их байх ёстой' : !(seats >= 0 && seats <= 999) ? 'Суудал 0–999' : '';
   if (bad) { msg.textContent = bad; msg.style.color = ''; msg.classList.remove('hidden'); return; }
   const old = isNew ? price : DW.courses[k].price;
   if (price !== old && !confirm(`«${v('name')}» сургалтын үнийг ${DW.money(old)} → ${DW.money(price)} болгох уу?\nШинэ бүртгэл, QPay нэхэмжлэх шинэ үнээр үүснэ.`)) return;
   btn.disabled = true;
   try {
     const lines = [...f.querySelectorAll('.llines input')].map(i => i.value.trim()).filter(Boolean);
-    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
+    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, start: v('start'), end: v('end'), price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
     if (isNew) k = 'c' + Date.now().toString(36).slice(-8);
     await DW.saveCourse(k, data); DW.courses[k] = Object.assign(DW.courses[k] || {}, data);
     if (isNew) { drawCourses(); const nf = $(`#cgrid [data-k="${k}"] .em2`); nf.textContent = 'Нэмлээ ✓ Нүүр хуудсанд харагдана.'; nf.style.color = 'var(--success)'; nf.classList.remove('hidden'); return; }

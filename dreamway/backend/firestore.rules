@@ -167,7 +167,8 @@ service cloud.firestore {
     match /courses/{key} {
       allow read: if true;
       allow create, update: if isAdmin() && key.matches('[a-z0-9]{3,16}')
-        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'price', 'seats', 'pop', 'hidden', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'price', 'seats', 'pop', 'hidden', 'start', 'end', 'updatedAt'])
+        && (!('start' in request.resource.data) || okStr(request.resource.data.start, 10)) && (!('end' in request.resource.data) || okStr(request.resource.data.end, 10))
         && okStr(request.resource.data.name, 80) && request.resource.data.name.size() > 0 && okStr(request.resource.data.lvl, 40) && okStr(request.resource.data.kr, 30)
         && request.resource.data.lines is list && request.resource.data.lines.size() <= 6
         && request.resource.data.price is int && request.resource.data.price >= 1000 && request.resource.data.price <= 100000000
