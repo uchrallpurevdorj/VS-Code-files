@@ -91,6 +91,18 @@ function amounts(en) {
   return { price: price, paid: paid, balance: Math.max(0, price - paid) };
 }
 
+// Нэг бүртгэлд олон нэхэмжлэх үүсч болно (хагас → бүтэн сонголт солих). Бүгдийг нь хянана.
+function getInvs(id) {
+  const raw = PropertiesService.getScriptProperties().getProperty('inv_' + id);
+  if (!raw) return [];
+  try { const j = JSON.parse(raw); return Array.isArray(j) ? j : (j && j.k ? [j] : [{ k: String(raw) }]); } catch (e) { return [{ k: String(raw) }]; }
+}
+function setInvs(id, list) {
+  const p = PropertiesService.getScriptProperties();
+  if (list.length) p.setProperty('inv_' + id, JSON.stringify(list.slice(-6))); else p.deleteProperty('inv_' + id);
+}
+function addInv(id, k, amount) { setInvs(id, getInvs(id).filter(x => x.k !== k).concat([{ k: k, amount: amount }])); }
+
 function invoice(id, who, part) {
   const en = fsGet(id);
   if (en.uid !== who.uid) throw new Error('forbidden');
@@ -106,7 +118,7 @@ function invoice(id, who, part) {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('inv_' + key);
   const props = PropertiesService.getScriptProperties();
-  if (hit) { props.setProperty('inv_' + id, JSON.stringify({ k: JSON.parse(hit).invoice_id, amount: amount })); return { ok: true, paid: false, qpay: JSON.parse(hit), amount: amount, balance: a.balance - amount }; }
+  if (hit) { addInv(id, JSON.parse(hit).invoice_id, amount); return { ok: true, paid: false, qpay: JSON.parse(hit), amount: amount, balance: a.balance - amount }; }
 
   const inv = qpayFetch('/v2/invoice', {
     invoice_code: CONFIG.QPAY.INVOICE_CODE,
@@ -118,7 +130,7 @@ function invoice(id, who, part) {
   });
   const q = { invoice_id: inv.invoice_id, qr_image: inv.qr_image, urls: inv.urls };
   try { cache.put('inv_' + key, JSON.stringify(q), 3600); } catch (e) { /* хэт том бол cache-лэхгүй */ }
-  props.setProperty('inv_' + id, JSON.stringify({ k: inv.invoice_id, amount: amount }));
+  addInv(id, inv.invoice_id, amount);
 
   try {
     const sh = sheet(); const row = findRow(sh, id);
@@ -132,15 +144,24 @@ function checkPaid(id, who) {
   const en = fsGet(id);
   if (who && en.uid !== who.uid) throw new Error('forbidden');
   const a0 = amounts(en);
-  const raw = PropertiesService.getScriptProperties().getProperty('inv_' + id);
-  if (!raw) return { ok: true, paid: a0.balance <= 0 && a0.price > 0, balance: a0.balance };
-  let ref; try { ref = JSON.parse(raw); } catch (e) { ref = { k: raw, amount: a0.balance }; }  // хуучин формат: invoice id тэр чигээр
+  const list = getInvs(id);
+  if (!list.length) return { ok: true, paid: a0.balance <= 0 && a0.price > 0, balance: a0.balance };
+  const props = PropertiesService.getScriptProperties();
+  let result = null;
+  for (const ref of list) {
+    if (props.getProperty('done_' + ref.k)) { setInvs(id, getInvs(id).filter(x => x.k !== ref.k)); continue; }
+    const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } });
+    if (!(j.rows || []).some(p => p.payment_status === 'PAID')) continue;
+    const r = settle(id, en, ref);
+    if (r) result = r;
+  }
+  if (result) return result;
+  const cur = amounts(fsGet(id));
+  return { ok: true, paid: false, balance: cur.balance };
+}
 
-  const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } });
-  const paid = (j.rows || []).some(p => p.payment_status === 'PAID');
-  if (!paid) return { ok: true, paid: false, balance: a0.balance };
-
-  // Сайтын шалгалт + QPay callback зэрэг ирж болно → нэг нэхэмжлэхийг ХОЁР удаа тооцохгүй, давхар имэйл явуулахгүй
+// Төлөгдсөн нэг нэхэмжлэхийг ХОЁР удаа тооцохгүй, давхар имэйл явуулахгүй
+function settle(id, en, ref) {
   const props = PropertiesService.getScriptProperties();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -151,12 +172,15 @@ function checkPaid(id, who) {
     if (props.getProperty('done_' + ref.k)) return { ok: true, paid: true, amount: ref.amount, balance: a.balance };
     now = Math.min(a.balance, Math.round(+ref.amount || a.balance));
     first = cur.status !== 'paid';
-    const patch = { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: 'qpay' };
-    if (!cur.startAt) patch.startAt = new Date();
-    fsPatch(id, patch);
+    if (now > 0) {
+      const patch = { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: 'qpay' };
+      if (!cur.startAt) patch.startAt = new Date();
+      fsPatch(id, patch);
+    }
     props.setProperty('done_' + ref.k, '1');
-    props.deleteProperty('inv_' + id);
+    setInvs(id, getInvs(id).filter(x => x.k !== ref.k));
   } finally { lock.releaseLock(); }
+  if (!(now > 0)) { console.error('OVERPAID (үлдэгдэлгүй бүртгэлд төлбөр орсон)', id, ref.k); return { ok: true, paid: true, amount: 0, balance: 0 }; }
   const balance = a.balance - now;
   // Видео хичээл + Community-ийн эрхийг шууд нээнэ (суудал баталгаажсан үеэс)
   try { syncAccess(en.uid); } catch (e) { console.error('ACCESS', e); }
@@ -272,7 +296,7 @@ function qpayToken() {
   const r = UrlFetchApp.fetch(CONFIG.QPAY.BASE + '/v2/auth/token', {
     method: 'post', muteHttpExceptions: true,
     headers: { Authorization: 'Basic ' + Utilities.base64Encode(CONFIG.QPAY.USERNAME + ':' + CONFIG.QPAY.PASSWORD) } });
-  const j = JSON.parse(r.getContentText());
+  let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { /* JSON биш хариу */ }
   if (!j.access_token) throw new Error('QPay auth: ' + r.getContentText());
   const ttl = Math.max(60, Math.min(21600, (j.expires_in ? (j.expires_in > 1e9 ? j.expires_in - Date.now() / 1000 : j.expires_in) : 3600) - 60));
   cache.put('qpay_token', j.access_token, Math.floor(ttl));
