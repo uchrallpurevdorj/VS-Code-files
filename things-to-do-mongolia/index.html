@@ -4,356 +4,278 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Things to Do in Mongolia: a 2-minute presentation about Naadam, the Gobi Desert, Lake Khövsgöl and ger life.">
+<meta name="description" content="Things to Do in Mongolia: Naadam, the Gobi Desert, Lake Khövsgöl and ger life.">
 <title>Things to Do in Mongolia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root { --ink: #070b18; --linen: #f4f6fb; --muted: #c9d3ea; --gold: #f6c04e; --red: #e8452e; --blue: #2f7df0; --display: 'Cormorant Garamond', Georgia, serif; --body: 'Alegreya Sans', system-ui, sans-serif; color-scheme: dark; }
+:root { --ink: #0a0d16; --paper: #f6f1e7; --gold: #f2b84b; --red: #d9432b; --blue: #2c63d6; --display: 'Fraunces', Georgia, serif; --body: 'Inter', system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
-body { margin: 0; background: var(--ink); color: var(--linen); font-family: var(--body); overflow: hidden; }
-#app { position: fixed; inset: 0; --mx: 0; --my: 0; --acc: #f6c04e; overflow: hidden; }
-
-/* ---------- scenes ---------- */
-.scene { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
-.scene.on { opacity: 1; }
-.ly { position: absolute; inset: -6%; will-change: transform; transform: translate3d(calc(var(--mx) * var(--d) * -1px), calc(var(--my) * var(--d) * -.6px), 0); }
-.ly svg { display: block; width: 100%; height: 100%; }
-.grade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, rgba(4, 8, 22, .58) 0%, rgba(4, 8, 22, .2) 48%, rgba(4, 8, 22, 0) 72%), radial-gradient(120% 100% at 60% 50%, transparent 58%, rgba(0, 0, 8, .4) 100%); }
-.tw { animation: tw 3.4s ease-in-out infinite alternate; }
-@keyframes tw { from { opacity: .25; } to { opacity: 1; } }
-.tw2 { animation: tw2 3s ease-in-out infinite; }
-@keyframes tw2 { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
-.drift { animation: drift 70s ease-in-out infinite alternate; }
-@keyframes drift { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
-.spin { animation: spin 140s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.fly { animation: fly 38s linear infinite; }
-@keyframes fly { from { transform: translateX(-260px); } to { transform: translateX(1900px); } }
-.flap { animation: flap .9s ease-in-out infinite alternate; transform-origin: 0 0; }
-@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
-.sway2 { animation: sway2 5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-@keyframes sway2 { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
-.smoke { animation: smoke 4s ease-in-out infinite; }
-@keyframes smoke { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
-.dash { animation: dash 2.4s linear infinite; }
-@keyframes dash { to { stroke-dashoffset: -80; } }
-.gallop { animation: gallop .7s ease-in-out infinite alternate; }
-@keyframes gallop { from { transform: translateY(0); } to { transform: translateY(-9px); } }
-.pen { animation: pen 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
-@keyframes pen { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
-.ripple { animation: dash 5s linear infinite; }
-.shoot { animation: shoot 9s ease-in infinite; opacity: 0; }
-@keyframes shoot { 0%, 80% { opacity: 0; transform: translate(0, 0); } 83% { opacity: 1; } 100% { opacity: 0; transform: translate(-380px, 190px); } }
-
-/* ---------- slides ---------- */
-.slide { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: 4vw; padding: 8vh 6vw 13vh; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
-.slide.on { opacity: 1; pointer-events: auto; }
-.slide.center { grid-template-columns: minmax(0, 52rem); justify-content: center; text-align: center; }
-.panel { position: relative; padding: clamp(1.3rem, 2.6vw, 2.5rem); border-radius: 10px; background: rgba(7, 12, 30, .56); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 24px 70px rgba(0, 0, 0, .38); }
-.panel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, var(--acc), transparent 85%); }
-.k { margin: 0 0 .7rem; font: 700 clamp(.78rem, 1vw, .95rem)/1 var(--body); letter-spacing: .26em; text-transform: uppercase; color: var(--acc); }
-h1, h2 { margin: 0 0 clamp(.8rem, 1.8vh, 1.3rem); font: 700 clamp(2.5rem, 5.4vw, 5rem)/.98 var(--display); text-wrap: balance; }
-.sub { margin: 0 0 1rem; font-size: clamp(1.1rem, 1.8vw, 1.6rem); color: var(--muted); }
-ul.pts { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(.5rem, 1.2vh, .8rem); }
-ul.pts li { position: relative; padding: .7rem 1rem .7rem 2.5rem; font-size: clamp(1.15rem, 1.9vw, 1.75rem); line-height: 1.25; border-radius: 8px; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .14); }
-ul.pts li::before { content: ''; position: absolute; left: 1rem; top: 1.2em; width: .55em; height: .55em; background: var(--acc); transform: rotate(45deg); }
-.chips { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.1rem; }
-.chip { padding: .5rem .95rem; border-radius: 99px; font: 700 clamp(.8rem, 1.05vw, .98rem)/1 var(--body); letter-spacing: .08em; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.story { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: 8px; border-left: 5px solid var(--acc); background: rgba(246, 192, 78, .14); font-size: clamp(1.1rem, 1.75vw, 1.6rem); line-height: 1.3; }
-.story b { display: block; margin-bottom: .3rem; font: 700 .78rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--acc); }
-.slide.on .panel { animation: panelin .9s cubic-bezier(.2, .8, .2, 1) both; }
-.slide.on .panel li, .slide.on .story, .slide.on .chips, .slide.on .sub { animation: rise .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .14s); }
-@keyframes panelin { from { opacity: 0; translate: -28px 0; } }
-@keyframes rise { from { opacity: 0; translate: 0 18px; } }
-
-/* ---------- pictures ---------- */
-.pics { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; }
-.pic { --rot: 0deg; position: relative; height: min(68vh, 44vw); aspect-ratio: var(--ar, 4/5); max-width: 100%; rotate: var(--rot); }
-.pic.wide { height: auto; width: min(100%, 52vw); }
-.pic.b { position: absolute; right: 0; bottom: -4vh; height: min(44vh, 30vw); --rot: 5deg; }
-.pic.a { margin-right: 9vw; }
-.tilt { position: absolute; inset: 0; transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
-.frame { position: absolute; inset: 0; padding: .7rem; border-radius: 22px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 30px 80px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .15); }
-.ph { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 15px; background: #111; }
-.ph img, .ph > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: kb 22s ease-in-out infinite alternate; }
-@keyframes kb { from { scale: 1; } to { scale: 1.1; } }
-.ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .28) 50%, transparent 62%); translate: -120% 0; animation: sheen 6s ease-in-out infinite 1.6s; pointer-events: none; }
-@keyframes sheen { 0% { translate: -120% 0; } 38%, 100% { translate: 120% 0; } }
-.slide.on .pic { animation: unveil 1.2s cubic-bezier(.2, .8, .2, 1) both .25s; }
-.slide.on .pic.b { animation-delay: .6s; }
-@keyframes unveil { from { clip-path: inset(0 0 100% 0 round 22px); opacity: 0; } to { clip-path: inset(0 0 0 0 round 22px); opacity: 1; } }
-.pic .tag { position: absolute; z-index: 2; left: 1.1rem; bottom: 2rem; padding: .6rem 1rem; border-radius: 99px; font: 700 clamp(.85rem, 1.2vw, 1.05rem)/1 var(--body); letter-spacing: .1em; background: rgba(7, 12, 30, .66); border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: float 5s ease-in-out infinite alternate; }
-@keyframes float { to { translate: 0 -8px; } }
-
-/* ---------- big center slides ---------- */
-.huge { font: 700 clamp(3rem, 9vw, 8rem)/.95 var(--display); margin: 0 0 1rem; text-wrap: balance; }
-.slide.center .panel { padding: clamp(1.6rem, 4vw, 3.4rem); }
-.slide.center ul.pts { text-align: left; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
 
 /* ---------- chrome ---------- */
-.bar { position: absolute; left: 0; top: 0; height: 4px; width: 100%; background: rgba(255, 255, 255, .12); z-index: 20; }
-.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--gold)); transition: width .6s ease; }
-.tools { position: absolute; z-index: 20; top: 14px; right: 16px; display: flex; gap: .5rem; transition: opacity .5s; }
-.tools button, .nav button { font: 700 .82rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--linen); padding: .65rem .95rem; border-radius: 99px; cursor: pointer; background: rgba(7, 12, 30, .6); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.tools button:hover, .nav button:hover { border-color: var(--gold); }
+.top { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px clamp(14px, 3vw, 32px); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font: 700 .82rem/1 var(--body); letter-spacing: .2em; text-transform: uppercase; padding: .7rem 1rem; border-radius: 99px; background: rgba(10, 13, 22, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .18); }
+.brand i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--gold); }
+.tools { display: flex; gap: .5rem; }
+.tools button { font: 600 .78rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); padding: .7rem 1rem; border-radius: 99px; cursor: pointer; background: rgba(10, 13, 22, .5); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.tools button:hover { border-color: var(--gold); }
 .tools button[aria-pressed='true'] { background: var(--gold); color: #111; border-color: var(--gold); }
-#timer { min-width: 6.6rem; font-variant-numeric: tabular-nums; }
+#timer { min-width: 6.2rem; font-variant-numeric: tabular-nums; }
 #timer.warn { background: #f2a21c; color: #111; border-color: #f2a21c; }
-#timer.over { background: #e8452e; color: #fff; border-color: #e8452e; }
-.home { position: absolute; z-index: 20; top: 14px; left: 16px; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; color: var(--linen); text-decoration: none; font-size: 1.2rem; background: rgba(7, 12, 30, .6); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.bottom { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 14px 20px; }
-.dots { display: flex; gap: .55rem; align-items: center; }
-.dots button { width: .8rem; height: .8rem; padding: 0; border-radius: 50%; cursor: pointer; background: transparent; border: 1.5px solid rgba(255, 255, 255, .7); transition: all .3s; }
-.dots button.on { width: 2rem; border-radius: 99px; background: var(--gold); border-color: var(--gold); }
-.nav { display: flex; gap: .5rem; align-items: center; }
-.nav span { font: 700 .85rem/1 var(--body); letter-spacing: .12em; color: var(--muted); margin-right: .4rem; }
-.nav button { width: 2.8rem; padding: .65rem 0; font-size: 1.3rem; line-height: .8; }
-.idle .tools, .idle .home { opacity: 0; }
+#timer.over { background: var(--red); border-color: var(--red); }
+.prog { position: fixed; z-index: 60; left: 0; top: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--red), var(--gold)); }
+.rail { position: fixed; z-index: 50; right: clamp(10px, 2vw, 26px); top: 50%; translate: 0 -50%; display: grid; gap: .9rem; }
+.rail a { position: relative; width: .7rem; height: .7rem; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); transition: all .3s; background: transparent; }
+.rail a.on { background: var(--gold); border-color: var(--gold); scale: 1.35; }
+.rail a span { position: absolute; right: 1.5rem; top: 50%; translate: 0 -50%; white-space: nowrap; font: 600 .72rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase; padding: .45rem .7rem; border-radius: 99px; background: rgba(10, 13, 22, .75); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.rail a:hover span { opacity: 1; }
+
+/* ---------- sections ---------- */
+section { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; isolation: isolate; }
+.bg { position: absolute; inset: -12% 0; z-index: -2; background-size: cover; background-position: center; will-change: transform; }
+.bg.blur { filter: blur(34px) saturate(1.3) brightness(.65); scale: 1.2; }
+.shade { position: absolute; inset: 0; z-index: -1; }
+.wrap { width: min(74rem, 100% - clamp(2rem, 8vw, 8rem)); margin: 0 auto; padding: 9rem 0 6rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .8rem; margin: 0 0 1.2rem; font: 700 .8rem/1 var(--body); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.eyebrow::before { content: ''; width: 2.4rem; height: 2px; background: currentColor; }
+h1, h2 { margin: 0 0 1.4rem; font: 900 clamp(3rem, 8.5vw, 8.2rem)/.92 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: clamp(2.6rem, 6.6vw, 6rem); }
+.lead { margin: 0 0 2rem; max-width: 34rem; font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.5; color: rgba(246, 241, 231, .9); }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; max-width: 34rem; }
+.facts li { display: flex; gap: 1rem; align-items: baseline; padding-bottom: .9rem; border-bottom: 1px solid rgba(255, 255, 255, .22); font-size: clamp(1.1rem, 1.55vw, 1.4rem); line-height: 1.35; }
+.facts li b { flex: none; width: 2.4rem; font: 900 1.5rem/1 var(--display); color: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.8rem; }
+.chip { padding: .6rem 1.1rem; border-radius: 99px; font: 600 .85rem/1 var(--body); letter-spacing: .06em; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.split.rev .text { order: 2; }
+.photo { position: relative; border-radius: 6px; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, .55); aspect-ratio: var(--ar, 4/5); max-height: 78svh; margin-inline: auto; width: 100%; max-width: calc(78svh * var(--arn, .8)); background: #1a1f2e; }
+.photo img { width: 100%; height: 100%; object-fit: cover; scale: 1.12; will-change: transform; }
+.photo .cap { position: absolute; left: 1rem; bottom: 1rem; padding: .55rem .95rem; border-radius: 99px; font: 600 .78rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase; background: rgba(10, 13, 22, .6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .25); }
+.photo.pair { aspect-ratio: auto; max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; background: none; box-shadow: none; max-height: none; overflow: visible; }
+.photo.pair figure { position: relative; margin: 0; border-radius: 6px; overflow: hidden; aspect-ratio: 3/4.4; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); }
+.photo.pair figure:nth-child(2) { margin-top: 3rem; }
+.photo.pair img { width: 100%; height: 100%; object-fit: cover; }
+.story { margin-top: 2rem; max-width: 34rem; padding: 1.2rem 1.4rem 1.3rem; border-left: 4px solid var(--gold); background: rgba(10, 13, 22, .5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 0 8px 8px 0; font: 500 clamp(1.15rem, 1.6vw, 1.45rem)/1.5 var(--display); }
+.story b { display: block; margin-bottom: .5rem; font: 700 .72rem/1 var(--body); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.story u { text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.center { text-align: center; }
+.center .wrap { display: grid; justify-items: center; }
+.center .lead { margin-inline: auto; }
+.center .facts { text-align: left; margin-inline: auto; }
+.center .eyebrow::after { content: ''; width: 2.4rem; height: 2px; background: currentColor; }
+.hero h1 { font-size: clamp(3.4rem, 11vw, 10.5rem); }
+.hero .hi { font: 500 clamp(1.1rem, 1.8vw, 1.6rem)/1.3 var(--body); margin-bottom: 1.6rem; color: var(--paper); }
+.scroll { position: absolute; left: 50%; bottom: 1.6rem; translate: -50% 0; display: grid; justify-items: center; gap: .5rem; font: 600 .7rem/1 var(--body); letter-spacing: .3em; text-transform: uppercase; color: rgba(255, 255, 255, .8); text-decoration: none; }
+.scroll::after { content: ''; width: 1px; height: 2.6rem; background: linear-gradient(var(--gold), transparent); animation: sc 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes sc { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
+
+/* gradient fallbacks, used until a real photo is placed in img/ */
+.fb-gobi { background: linear-gradient(180deg, #2a1857 0%, #c64a6e 38%, #f5a24b 62%, #c8692c 100%); }
+.fb-lake { background: linear-gradient(180deg, #08334a 0%, #1d7f91 45%, #6cc8c8 70%, #0b3b55 100%); }
+
+/* reveal */
+.rv { opacity: 0; translate: 0 36px; transition: opacity .9s cubic-bezier(.2, .8, .2, 1), translate .9s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * .09s); }
+.in .rv { opacity: 1; translate: 0 0; }
 
 /* ---------- notecard ---------- */
-.note { position: absolute; z-index: 25; left: 20px; bottom: 64px; width: min(30rem, calc(100vw - 40px)); padding: 1.1rem 1.3rem 1.2rem; border-radius: 6px; color: #2a2113; background: repeating-linear-gradient(#fff8e0 0 1.7rem, #f1d98c 1.7rem calc(1.7rem + 1px)); border-top: 4px solid #d9483b; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); rotate: -1.4deg; translate: 0 30px; opacity: 0; pointer-events: none; transition: opacity .4s, translate .5s cubic-bezier(.2, .8, .2, 1); }
-.note.on { opacity: 1; translate: 0 0; pointer-events: auto; }
-.note h4 { margin: 0 0 .5rem; font: 700 .78rem/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #a3321f; }
-.note p { margin: 0; font: 500 1.12rem/1.7rem var(--body); }
-.note p b { color: #a3321f; }
+.note { position: fixed; z-index: 70; left: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); width: min(25rem, calc(100vw - 24px)); padding: 1.1rem 1.3rem 1.2rem; border-radius: 6px; color: #2a2113; background: repeating-linear-gradient(#fff8e0 0 1.7rem, #f1d98c 1.7rem calc(1.7rem + 1px)); border-top: 4px solid var(--red); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); rotate: -1.2deg; translate: 0 30px; opacity: 0; pointer-events: none; transition: opacity .35s, translate .45s cubic-bezier(.2, .8, .2, 1); }
+.note.on { opacity: 1; translate: 0 0; }
+.note h4 { margin: 0 0 .5rem; font: 700 .72rem/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #a3321f; }
+.note p { margin: 0; font: 500 1.02rem/1.7rem var(--body); }
+.note b { color: #a3321f; }
 
-/* ---------- small screens ---------- */
-@media (max-width: 900px) {
-  .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: 2vh; padding: 64px 16px 76px; overflow: hidden; }
-  .slide.center { grid-template-rows: none; align-content: center; }
-  .pics { order: -1; height: 24vh; }
-  .pic { height: 24vh; --ar: 4/3 !important; }
-  .pic.wide { width: auto; }
-  .pic.b { display: none; }
-  .pic.a { margin-right: 0; }
-  .pic .tag { left: .5rem; bottom: 1rem; }
-  h1, h2 { font-size: clamp(2rem, 9vw, 3rem); }
-  ul.pts li { font-size: 1.05rem; padding: .55rem .8rem .55rem 2.1rem; }
-  ul.pts li::before { left: .8rem; }
-  .story { font-size: 1rem; }
-  .panel { padding: 1rem; }
-  .tools { top: 10px; right: 10px; gap: .3rem; }
-  .tools button { padding: .5rem .6rem; font-size: .7rem; }
-  #timer { min-width: 4.8rem; }
-  .home { top: 10px; left: 10px; width: 2.2rem; height: 2.2rem; }
-  .note { bottom: 60px; }
-  .nav span { display: none; }
+@media (max-width: 860px) {
+  .split, .split.rev { grid-template-columns: 1fr; }
+  .split.rev .text { order: 0; }
+  .wrap { padding: 6.5rem 0 4.5rem; }
+  .photo { max-height: 52svh; }
+  .tools button { padding: .6rem .7rem; font-size: .68rem; }
+  #fsBtn { display: none; }
+  .brand span { display: none; }
+  .rail { display: none; }
+  section { align-items: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .ly { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { transition: none; opacity: 1; translate: 0 0; } .scroll::after { animation: none; } }
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="scenes"></div>
-  <div class="grade"></div>
-  <div id="slides"></div>
-  <div class="bar"><i id="prog"></i></div>
-  <a class="home" href="../" aria-label="Back to all presentations">&#8592;</a>
+<div class="prog" id="prog"></div>
+<header class="top">
+  <a class="brand" href="../"><i></i><span>Uchral · Mongolia</span></a>
   <div class="tools">
     <button id="timer" aria-label="Start or pause the 2 minute timer">&#9201; 2:00</button>
-    <button id="notesBtn" aria-pressed="false" aria-label="Show notecards">Notecards</button>
-    <button id="fsBtn" aria-label="Full screen">Full screen</button>
+    <button id="notesBtn" aria-pressed="false">Notecards</button>
+    <button id="fsBtn">Full screen</button>
   </div>
-  <aside class="note" id="note" aria-live="polite"></aside>
-  <footer class="bottom">
-    <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
-    <div class="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">&#8249;</button><button id="next" aria-label="Next slide">&#8250;</button></div>
-  </footer>
-</div>
-<noscript><p style="position:relative;z-index:9;padding:2rem">This presentation needs JavaScript. Topic: Things to do in Mongolia: Naadam Festival, the Gobi Desert, Lake Khövsgöl and a stay in a ger.</p></noscript>
+</header>
+<nav class="rail" id="rail" aria-label="Sections">
+  <a href="#intro"><span>Introduction</span></a><a href="#naadam"><span>Naadam</span></a><a href="#gobi"><span>Gobi Desert</span></a><a href="#lake"><span>Lake Khövsgöl</span></a><a href="#ger"><span>Ger &amp; food</span></a><a href="#end"><span>Conclusion</span></a>
+</nav>
+<aside class="note" id="note" aria-live="polite"></aside>
+
+<main>
+<!-- 1 INTRO -->
+<section id="intro" class="hero" data-note="<h4>Notecard 1 · 20 sec</h4><p>Hello! I am <b>Uchral</b>. I am from <b>Mongolia</b>.<br>Big country <b>between Russia and China</b>.<br><b>3.5 million people</b>, <b>60 million animals</b>!<br>Today: <b>4 things to do</b>.</p>">
+  <div class="bg" data-speed=".22" style="background-image:url(img/flagmn.webp); background-position:50% 55%"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(8,12,28,.82) 0%, rgba(8,12,28,.35) 55%, rgba(8,12,28,.05) 100%), linear-gradient(0deg, rgba(8,12,28,.7), transparent 40%)"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">Introduction</p>
+    <p class="hi rv" style="--i:1">Hello! I am Uchral and I am from Mongolia.</p>
+    <h1 class="rv" style="--i:2">Things to Do<br>in Mongolia</h1>
+    <ul class="facts rv" style="--i:3">
+      <li><b>01</b>Mongolia is a big country between Russia and China.</li>
+      <li><b>02</b>About 3.5 million people live here.</li>
+      <li><b>03</b>We have more than 60 million animals!</li>
+    </ul>
+    <div class="chips rv" style="--i:4"><span class="chip">Naadam Festival</span><span class="chip">Gobi Desert</span><span class="chip">Lake Khövsgöl</span><span class="chip">Ger Camp</span></div>
+  </div>
+  <a class="scroll" href="#naadam">Scroll</a>
+</section>
+
+<!-- 2 NAADAM -->
+<section id="naadam" data-note="<h4>Notecard 2 · 20 sec</h4><p>First: <b>Naadam Festival</b>.<br>Every <b>July</b>, Ulaanbaatar.<br><b>Wrestling, horse racing, archery</b>.<br>Colorful <b>traditional clothes</b>.</p>">
+  <div class="bg blur" data-speed=".12" style="background-image:url(img/ridersmn.webp)"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(60,12,10,.55), rgba(10,18,50,.5))"></div>
+  <div class="wrap"><div class="split rev">
+    <div class="text">
+      <p class="eyebrow rv">Place 1 · Culture</p>
+      <h2 class="rv" style="--i:1">Naadam<br>Festival</h2>
+      <ul class="facts rv" style="--i:2">
+        <li><b>01</b>Naadam happens every July in Ulaanbaatar.</li>
+        <li><b>02</b>People watch wrestling, horse racing and archery.</li>
+        <li><b>03</b>Everyone wears colorful traditional clothes.</li>
+      </ul>
+    </div>
+    <figure class="photo rv" style="margin:0; --ar:4/5; --arn:.8"><img data-par=".06" src="img/ridersmn.webp" alt="Naadam horse riders with flags" loading="lazy"><figcaption class="cap">Naadam horse riders</figcaption></figure>
+  </div></div>
+</section>
+
+<!-- 3 GOBI -->
+<section id="gobi" data-note="<h4>Notecard 3 · 20 sec</h4><p>Second: the <b>Gobi Desert</b>.<br><b>South</b> Mongolia. <b>Huge dunes, red cliffs</b>.<br>Dunes <b>sing</b> in the wind!<br><b>Camel ride</b> + <b>millions of stars</b>.</p>">
+  <div class="bg fb-gobi" data-speed=".2" data-photo="gobi"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(30,10,10,.78) 0%, rgba(30,10,10,.25) 60%, rgba(30,10,10,.05) 100%), linear-gradient(0deg, rgba(30,10,10,.55), transparent 45%)"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">Place 2 · Adventure</p>
+    <h2 class="rv" style="--i:1">Gobi<br>Desert</h2>
+    <ul class="facts rv" style="--i:2">
+      <li><b>01</b>The Gobi is in southern Mongolia.</li>
+      <li><b>02</b>It has huge sand dunes and red cliffs.</li>
+      <li><b>03</b>You can ride a camel and see millions of stars.</li>
+    </ul>
+    <div class="chips rv" style="--i:3"><span class="chip">Khongoryn Els · singing dunes</span><span class="chip">Flaming Cliffs</span></div>
+  </div>
+</section>
+
+<!-- 4 LAKE -->
+<section id="lake" data-note="<h4>Notecard 4 · 25 sec</h4><p>Third: <b>Lake Khövsgöl</b>. <b>North</b>. “<b>Blue Pearl</b>”.<br>Very <b>clear</b>, very <b>cold</b>. <b>70%</b> of fresh water.<br><b>MY STORY (past):</b> Last summer I <b>went</b> there with friends. We <b>stayed</b> in a ger, <b>rode</b> horses, <b>swam</b>. It <b>was</b> amazing!</p>">
+  <div class="bg fb-lake" data-speed=".2" data-photo="khovsgol"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(4,24,40,.82) 0%, rgba(4,24,40,.3) 60%, rgba(4,24,40,.05) 100%), linear-gradient(0deg, rgba(4,24,40,.55), transparent 45%)"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">Place 3 · Nature</p>
+    <h2 class="rv" style="--i:1">Lake<br>Khövsgöl</h2>
+    <ul class="facts rv" style="--i:2">
+      <li><b>01</b>It is in northern Mongolia. People call it the Blue Pearl.</li>
+      <li><b>02</b>The water is very clear and very cold.</li>
+      <li><b>03</b>It has about 70% of Mongolia’s fresh water.</li>
+    </ul>
+    <div class="story rv" style="--i:3"><b>My story · Past Simple</b>Last summer, I <u>went</u> to Lake Khövsgöl with my friends. We <u>stayed</u> in a ger, <u>rode</u> horses and <u>swam</u> in the cold water. It <u>was</u> amazing!</div>
+  </div>
+</section>
+
+<!-- 5 GER -->
+<section id="ger" data-note="<h4>Notecard 5 · 20 sec</h4><p>Fourth: <b>stay in a ger</b>.<br>Round <b>traditional home</b>.<br><b>Warm</b> in winter, <b>cool</b> in summer.<br>Try <b>buuz</b> (dumplings), <b>suutei tsai</b> (milk tea), <b>airag</b>.</p>">
+  <div class="bg blur" data-speed=".12" style="background-image:url(img/gerinside.webp)"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(40,16,4,.6), rgba(30,12,4,.35))"></div>
+  <div class="wrap"><div class="split">
+    <div class="text">
+      <p class="eyebrow rv">Place 4 · Culture &amp; Food</p>
+      <h2 class="rv" style="--i:1">Stay in a Ger,<br>Try Our Food</h2>
+      <ul class="facts rv" style="--i:2">
+        <li><b>01</b>A ger is a round traditional home.</li>
+        <li><b>02</b>It is warm in winter and cool in summer.</li>
+        <li><b>03</b>Try buuz, salty milk tea and airag.</li>
+      </ul>
+      <div class="chips rv" style="--i:3"><span class="chip">Buuz · steamed dumplings</span><span class="chip">Suutei tsai · milk tea</span><span class="chip">Airag · fermented mare’s milk</span></div>
+    </div>
+    <div class="photo pair rv">
+      <figure><img data-par=".05" src="img/gerinside.webp" alt="Inside a Mongolian ger" loading="lazy"><figcaption class="cap">Inside a ger</figcaption></figure>
+      <figure><img data-par=".05" src="img/mnrestaurant.webp" alt="Mongolian restaurant" loading="lazy"><figcaption class="cap">Mongolian table</figcaption></figure>
+    </div>
+  </div></div>
+</section>
+
+<!-- 6 CONCLUSION -->
+<section id="end" class="center" data-note="<h4>Notecard 6 · 15 sec</h4><p>In conclusion: <b>Land of the Eternal Blue Sky</b>.<br><b>Nature, culture, adventure</b>.<br><b>Least crowded</b> country in the world.<br><b>I hope you visit one day!</b><br><b>Thank you! Any questions?</b></p>">
+  <div class="bg" data-speed=".2" style="background-image:url(img/ulaanbaatar.webp); background-position:50% 40%"></div>
+  <div class="shade" style="background:linear-gradient(180deg, rgba(8,12,32,.78), rgba(8,12,32,.62) 50%, rgba(8,12,32,.9))"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">Conclusion</p>
+    <h2 class="rv" style="--i:1">Land of the<br>Eternal Blue Sky</h2>
+    <ul class="facts rv" style="--i:2">
+      <li><b>01</b>Mongolia has amazing nature, culture and adventure.</li>
+      <li><b>02</b>It is the least crowded country in the world.</li>
+      <li><b>03</b>I hope you visit one day!</li>
+    </ul>
+    <p class="lead rv" style="--i:3; margin-top:3rem; font: 900 clamp(2.2rem,5vw,4.4rem)/1 var(--display)">Thank you!</p>
+    <p class="lead rv" style="--i:4">Do you have any questions?</p>
+  </div>
+</section>
+</main>
 
 <script>
-/* ================= tiny SVG art kit ================= */
-let U = 0; const uid = () => 'g' + (++U);
-function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const svg = i => `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${i}</svg>`;
-const L = (d, i, c = '') => `<div class="ly ${c}" style="--d:${d}">${svg(i)}</div>`;
-const sky = (a, b, c) => { const i = uid(); return `<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#${i})"/>`; };
-const sun = (x, y, r, c) => { const i = uid(); return `<defs><radialGradient id="${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".22" stop-color="${c}" stop-opacity=".4"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${r * 5}" fill="url(#${i})"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`; };
-const rd = (seed, base, amp, jag) => {
-  const r = rng(seed), step = jag ? 55 : 30; let p = [];
-  for (let x = -100; x <= 1700; x += step) { const n = Math.sin(x * .0042 + seed) * .5 + Math.sin(x * .011 + seed * 2) * .3 + (r() - .5) * (jag ? .75 : .06); p.push(`${x} ${(base - amp * Math.max(.04, (.5 + n) / 1.65)).toFixed(0)}`); }
-  return `M-100 920 L${p.join(' L')} L1700 920Z`;
-};
-const peaks = (seed, base, amp, rock, snow = '#fff') => { const i = uid(), d = rd(seed, base, amp, 1); return `<defs><linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${base - amp}" x2="0" y2="${base - amp * .55}"><stop offset="0" stop-color="${snow}"/><stop offset="1" stop-color="${snow}" stop-opacity="0"/></linearGradient></defs><path d="${d}" fill="${rock}"/><path d="${d}" fill="url(#${i})"/>`; };
-const clouds = (seed, n, y0, y1, fill, op = .8) => { const r = rng(seed); let s = ''; for (let k = 0; k < n; k++) { const x = r() * 1800 - 100, y = y0 + r() * (y1 - y0), w = 110 + r() * 170; s += `<g transform="translate(${x | 0} ${y | 0})" fill="${fill}" opacity="${op}"><ellipse rx="${w}" ry="${w * .18}"/><ellipse cx="${w * .3}" cy="${-w * .1}" rx="${w * .5}" ry="${w * .2}"/><ellipse cx="${-w * .3}" cy="${-w * .06}" rx="${w * .4}" ry="${w * .16}"/></g>`; } return `<g class="drift">${s}</g>`; };
-const stars = (seed, n, ymax = 520) => { const r = rng(seed); let s = ''; for (let k = 0; k < n; k++) s += `<circle class="tw" style="animation-delay:${(r() * 4).toFixed(1)}s" cx="${r() * 1600 | 0}" cy="${r() * ymax | 0}" r="${(r() * 1.6 + .4).toFixed(1)}" fill="#fff"/>`; return s; };
-const ger = (x, y, s, wall = '#f3efe6', roof = '#ffffff', trim = '#c0392b', lit = false) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-70" y="-50" width="140" height="50" fill="${wall}"/><path d="M-82 -50 Q0 -128 82 -50Z" fill="${roof}"/><path d="M-82 -50H82" stroke="${trim}" stroke-width="5"/><rect x="-14" y="-38" width="28" height="38" rx="2" fill="${lit ? '#ffb347' : trim}"/><circle cx="0" cy="-95" r="5" fill="${trim}"/><path class="smoke" d="M0 -100 q12 -18 0 -34 t0 -34" stroke="rgba(235,235,245,.55)" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
-const crest = (seed, base, amp, jag, fill, rim, rw = 3) => { const d = rd(seed, base, amp, jag); return `<path d="${d}" fill="${fill}"/><path d="${d}" fill="none" stroke="${rim}" stroke-width="${rw}" stroke-linejoin="round" opacity=".85"/>`; };
-const rays = (x, y, c, n = 14, op = .16) => { let t = ''; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, w = .07; t += `<path d="M${x} ${y} L${(x + Math.cos(a - w) * 2400) | 0} ${(y + Math.sin(a - w) * 2400) | 0} L${(x + Math.cos(a + w) * 2400) | 0} ${(y + Math.sin(a + w) * 2400) | 0}Z"/>`; } return `<g class="spin" style="transform-origin:${x}px ${y}px" fill="${c}" opacity="${op}">${t}</g>`; };
-const spark = (seed, n, y0, y1, c) => { const r = rng(seed); let t = ''; for (let k = 0; k < n; k++) t += `<circle class="tw2" cx="${r() * 1600 | 0}" cy="${(y0 + r() * (y1 - y0)) | 0}" r="${(1.4 + r() * 2.6).toFixed(1)}" fill="${c}" style="animation-delay:${(-r() * 4).toFixed(2)}s"/>`; return t; };
-const blades = (seed, n, y0, y1, c) => { const r = rng(seed); let t = ''; for (let k = 0; k < n; k++) { const x = r() * 1700 | 0, y = (y0 + r() * (y1 - y0)) | 0, h = 14 + r() * 26; t += `<path d="M${x} ${y} q${(r() * 8 - 4).toFixed(0)} ${(-h / 2) | 0} ${(r() * 10 - 5).toFixed(0)} ${-h | 0}" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>`; } return `<g class="sway2">${t}</g>`; };
-const horse = (x, y, s, c, cls = '') => `<g class="${cls}"><g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-34 -30 q-4 -26 18 -28 l8 -24 l7 22 q22 -2 36 6 l20 -10 l-6 16 q-6 18 -8 36 l-6 0 l2 -24 q-16 4 -34 2 l-2 22 l-7 0 l-2 -22 q-8 2 -14 4 l-3 20 l-7 0 z"/><path d="M38 -52 l22 -6 l8 8 l-6 12 q-14 2 -24 -6z"/></g></g>`;
-const eagle = (x, y, s, c) => `<g class="fly" style="animation-duration:60s"><g transform="translate(${x} ${y}) scale(${s})"><path class="flap" d="M-60 6 Q-30 -22 0 -2 Q30 -22 60 6 Q30 -6 0 8 Q-30 -6 -60 6Z" fill="${c}"/></g></g>`;
-const flock = (x, y, n, c, sc = 1) => { const r = rng(x + y); let t = ''; for (let k = 0; k < n; k++) { const dx = k * 46 + r() * 20, dy = (k % 2 ? 1 : -1) * k * 11 + r() * 14, s = (.6 + r() * .7) * sc; t += `<g transform="translate(${dx | 0} ${dy | 0}) scale(${s.toFixed(2)})"><path class="flap" d="M-18 0 Q-9 -14 0 0 Q9 -14 18 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" style="animation-delay:${(-r() * 2).toFixed(2)}s"/></g>`; } return `<g class="fly"><g transform="translate(${x} ${y})">${t}</g></g>`; };
-const sheep = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="14" ry="9" fill="#f4efe6"/><circle cx="13" cy="-3" r="5" fill="#3a3a3a"/><rect x="-8" y="6" width="3" height="8" fill="#3a3a3a"/><rect x="5" y="6" width="3" height="8" fill="#3a3a3a"/></g>`;
-const camel = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><ellipse cx="0" cy="-70" rx="70" ry="27"/><ellipse cx="-26" cy="-102" rx="17" ry="24"/><ellipse cx="22" cy="-102" rx="17" ry="24"/><path d="M52 -80 Q82 -90 86 -140 L102 -144 Q108 -128 100 -118 Q96 -90 70 -60Z"/><ellipse cx="108" cy="-143" rx="21" ry="9" transform="rotate(14 108 -143)"/><rect x="-58" y="-60" width="9" height="62" rx="4"/><rect x="-36" y="-60" width="9" height="62" rx="4"/><rect x="28" y="-60" width="9" height="62" rx="4"/><rect x="50" y="-60" width="9" height="62" rx="4"/><path d="M-68 -78 q-14 14 -10 40" stroke="${c}" stroke-width="6" fill="none"/></g>`;
-const pine = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -130 L30 -76 L13 -76 L38 -30 L15 -30 L44 18 L-44 18 L-15 -30 L-38 -30 L-13 -76 L-30 -76Z" fill="${c}"/>`;
-const pennants = (y0, y1, sag, n, cols) => { let s = '', pts = []; for (let k = 0; k <= n; k++) { const t = k / n, x = -40 + t * 1680, y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag; pts.push([x, y]); } s += `<path d="M${pts.map(p => p[0].toFixed(0) + ' ' + p[1].toFixed(0)).join(' L')}" stroke="#2b2b3a" stroke-width="3" fill="none"/>`; for (let k = 0; k < n; k++) { const [x, y] = pts[k]; s += `<path class="pen" style="animation-delay:${(-k * .21).toFixed(2)}s" d="M${x.toFixed(0)} ${y.toFixed(0)} l34 0 l-17 54z" fill="${cols[k % cols.length]}"/>`; } return `<g>${s}</g>`; };
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const secs = $$('main > section'), rail = $$('#rail a');
 
-/* ================= scenes ================= */
-const SCENES = {
-  intro: () => [
-    L(0, sky('#1f6fd0', '#7fb9f2', '#fff0cc') + rays(260, 300, '#fff', 14, .12) + sun(260, 300, 52, '#fffbe0') + clouds(3, 7, 90, 340, '#fff', .92) + eagle(900, 250, 1.1, '#1a2438')),
-    L(8, peaks(71, 610, 380, '#5d7099', '#fff') + spark(43, 12, 240, 520, '#fff')),
-    L(16, crest(72, 735, 200, 0, '#8fae5a', '#eaf7a8', 3) + blades(31, 40, 640, 740, '#cfe38a')),
-    L(28, crest(73, 825, 150, 0, '#d7b25e', '#fff0b0', 3) + ger(1180, 770, .8) + ger(1290, 790, .6, '#f3efe6', '#fff', '#c0392b', true) + horse(760, 800, .75, '#3b2a1c') + horse(850, 808, .6, '#5a3a22')),
-    L(44, crest(74, 915, 175, 0, '#e8bb6c', '#fff3c4', 3) + crest(75, 945, 120, 0, '#c98f45', '#ffe2a0', 3) + blades(37, 90, 760, 900, '#8b6a2b'))
-  ],
-  naadam: () => [
-    L(0, sky('#0f56d6', '#69b0ff', '#ffe6a8') + sun(1320, 250, 46, '#fff7d0') + clouds(8, 6, 80, 300, '#fff', .95) + pennants(120, 90, 70, 28, ['#e8452e', '#2f7df0', '#f6c04e', '#e8452e', '#2f7df0']) + pennants(260, 230, 60, 24, ['#2f7df0', '#f6c04e', '#e8452e'])),
-    L(10, crest(81, 700, 190, 0, '#4fae5a', '#d7ff9e', 3) + blades(15, 40, 640, 720, '#b9f08a')),
-    L(26, crest(82, 800, 130, 0, '#2f9a4a', '#c8ff9a', 3) + horse(420, 785, .8, '#2a1a10', 'gallop') + horse(560, 790, .72, '#6b4226', 'gallop') + horse(690, 782, .8, '#c9a266', 'gallop') + horse(820, 788, .7, '#8a8a8a', 'gallop')),
-    L(42, crest(83, 915, 140, 0, '#1f7d38', '#aef08a', 3) + blades(19, 90, 780, 900, '#bff59a'))
-  ],
-  gobi: () => [
-    L(0, sky('#2a1857', '#e0527a', '#ffb347') + stars(5, 80, 300) + sun(1180, 560, 80, '#fff1b8')),
-    L(8, `<path d="M-100 620 C200 520 420 600 700 540 S1200 500 1700 580 V920H-100Z" fill="#e9843b"/>` + spark(9, 14, 540, 700, '#ffe3a0')),
-    L(20, `<path d="M-100 720 C250 600 520 760 820 650 S1300 620 1700 700 V920H-100Z" fill="#cf6a2c"/><path d="M-100 720 C250 600 520 760 820 650 S1300 620 1700 700" stroke="#ffd08a" stroke-width="3" fill="none"/>` + camel(330, 700, .62, '#3d1a10') + camel(470, 722, .6, '#3d1a10') + camel(610, 718, .58, '#3d1a10')),
-    L(36, `<path d="M-100 860 C300 760 620 900 980 800 S1400 790 1700 840 V920H-100Z" fill="#a54820"/><path d="M-100 860 C300 760 620 900 980 800 S1400 790 1700 840" stroke="#ffb06a" stroke-width="3" fill="none"/>`)
-  ],
-  lake: () => [
-    L(0, sky('#0a4a66', '#57c0c6', '#fff1c8') + sun(1250, 230, 46, '#fffbe0') + clouds(12, 5, 90, 300, '#fff', .85) + flock(300, 220, 6, '#1b2a3a')),
-    L(8, peaks(91, 560, 330, '#2f6f86', '#fff')),
-    L(18, crest(92, 640, 150, 0, '#1f5f4d', '#8ee0b0', 3) + [60, 150, 240, 1320, 1410, 1500].map((x, k) => pine(x, 560 + (k % 2) * 30, 1 + (k % 3) * .25, '#0d3b2e')).join('')),
-    L(26, `<defs><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb0c4"/><stop offset="1" stop-color="#0a4a66"/></linearGradient></defs><rect y="640" width="1600" height="280" fill="url(#lk)"/>` + [680, 730, 790, 850].map((y, k) => `<path class="ripple" d="M${100 + k * 60} ${y} q80 -14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0" stroke="rgba(255,255,255,${.5 - k * .08})" stroke-width="3" fill="none" stroke-dasharray="40 30"/>`).join('') + spark(21, 26, 650, 880, '#fff')),
-    L(40, `<path d="M-100 920 L-100 800 C100 770 250 820 420 760 S700 800 760 920Z" fill="#14503f"/><path d="M1000 920 C1100 820 1300 790 1700 770 V920Z" fill="#14503f"/>` + ger(230, 790, .8, '#f3efe6', '#fff', '#c0392b', true) + [60, 330, 1180, 1330, 1500].map((x, k) => pine(x, 850 + (k % 2) * 25, 1.5 + (k % 2) * .4, '#0b3326')).join(''))
-  ],
-  ger: () => [
-    L(0, sky('#ff8f3c', '#ffcc7a', '#fff1c9') + rays(800, 560, '#fff4c8', 18, .14) + sun(800, 560, 74, '#fff3c4') + clouds(14, 4, 120, 300, '#fff', .7)),
-    L(10, crest(101, 700, 170, 0, '#c7a84e', '#fff0a8', 3) + ger(1050, 700, .6, '#f3efe6', '#fff', '#c0392b', true)),
-    L(24, crest(102, 810, 140, 0, '#8fae4a', '#e8ff9a', 3) + ger(300, 760, .95, '#f3efe6', '#fff', '#c0392b', true) + ger(450, 780, .72, '#f3efe6', '#fff', '#2b5fc0', true) + ger(1250, 785, .85, '#f3efe6', '#fff', '#c0392b', true) + [880, 920, 960, 1010, 1060].map((x, k) => sheep(x, 790 + (k % 2) * 14, 1.1)).join('')),
-    L(40, crest(103, 920, 140, 0, '#5f8a2e', '#d2f58a', 3) + horse(1400, 880, 1, '#2a1a10') + blades(41, 80, 800, 900, '#d9ff9c'))
-  ],
-  night: () => [
-    L(0, sky('#040818', '#10206b', '#3b4fa8') + stars(6, 200, 640) + `<circle cx="1260" cy="190" r="44" fill="#fff8dc"/><circle cx="1260" cy="190" r="120" fill="#fff8dc" opacity=".08"/>` + `<path class="shoot" d="M1100 120 L1180 160" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
-    L(10, crest(111, 720, 260, 1, '#17245c', '#4a62c9', 3)),
-    L(24, crest(112, 840, 150, 0, '#0c1a3f', '#3550b8', 3) + ger(360, 800, .8, '#e8e6f0', '#fff', '#c0392b', true) + ger(1180, 800, .7, '#e8e6f0', '#fff', '#c0392b', true) + spark(61, 30, 300, 700, '#cfe0ff')),
-    L(40, crest(113, 925, 120, 0, '#060d24', '#2a3f95', 3))
-  ],
-  thanks: () => [
-    L(0, sky('#241a63', '#e0527a', '#ffcf70') + rays(800, 520, '#ffe9b0', 18, .16) + sun(800, 520, 80, '#fff1b8') + clouds(17, 5, 100, 320, '#ffd9e8', .5) + flock(240, 230, 7, '#2a1a40')),
-    L(10, peaks(121, 640, 330, '#4a2f7a', '#ffd9c8')),
-    L(22, crest(122, 780, 150, 0, '#3b2f7a', '#ff9fb4', 3) + ger(1180, 770, .8, '#f3efe6', '#fff', '#c0392b', true) + ger(1290, 790, .6, '#f3efe6', '#fff', '#2b5fc0', true)),
-    L(38, crest(123, 920, 150, 0, '#1b1445', '#ff8fa8', 3) + horse(520, 870, .9, '#0c0a24') + horse(640, 880, .7, '#0c0a24'))
-  ]
-};
-
-/* ================= picture-card illustrations (shown until a real photo is added) ================= */
-const cardGobi = () => `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2370"/><stop offset=".5" stop-color="#e0527a"/><stop offset="1" stop-color="#ffb347"/></linearGradient><radialGradient id="cg2"><stop offset="0" stop-color="#fff1b8" stop-opacity=".9"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient></defs><rect width="800" height="1000" fill="url(#cg1)"/>${stars(3, 40, 300).replace(/cx="(\d+)"/g, (m, v) => `cx="${v / 2}"`)}<circle cx="560" cy="420" r="230" fill="url(#cg2)"/><circle cx="560" cy="420" r="84" fill="#fff4c4"/><path d="M0 560 C150 500 300 560 450 520 S700 480 800 530 V1000H0Z" fill="#e9843b"/><path d="M0 680 C180 590 360 720 560 640 S760 610 800 650 V1000H0Z" fill="#cf6a2c"/><path d="M0 680 C180 590 360 720 560 640 S760 610 800 650" stroke="#ffd08a" stroke-width="3" fill="none"/>${camel(190, 652, .5, '#3d1a10')}${camel(300, 668, .48, '#3d1a10')}${camel(410, 664, .46, '#3d1a10')}<path d="M0 840 C200 740 440 900 660 790 S780 780 800 800 V1000H0Z" fill="#a54820"/><path d="M0 840 C200 740 440 900 660 790 S780 780 800 800" stroke="#ffb06a" stroke-width="3" fill="none"/>${camel(210, 905, 1.1, '#2a0f08')}${spark(33, 12, 560, 900, '#ffe3a0').replace(/cx="(\d+)"/g, (m, v) => `cx="${v / 2}"`)}</svg>`;
-const cardLake = () => { const up = `<path d="M0 430 L140 250 L260 380 L400 190 L560 360 L680 280 L800 400 V520H0Z" fill="#2c6d88"/><path d="M400 190 L360 250 L400 240 L440 265 Z M140 250 L110 295 L150 285 L180 300Z" fill="#fff" opacity=".9"/><path d="M0 500 C150 470 300 520 480 490 S720 480 800 500 V560H0Z" fill="#1f5a4b"/>${[40, 110, 700, 760].map((x, k) => pine(x, 540, .8 + (k % 2) * .2, '#0d3b2e')).join('')}`; return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b4f6c"/><stop offset=".6" stop-color="#58c1c7"/><stop offset="1" stop-color="#f6f0cf"/></linearGradient><linearGradient id="cl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb0c4"/><stop offset="1" stop-color="#0a4a66"/></linearGradient><clipPath id="cl3"><rect y="560" width="800" height="440"/></clipPath></defs><rect width="800" height="1000" fill="url(#cl1)"/><circle cx="600" cy="190" r="42" fill="#fffbe0"/><circle cx="600" cy="190" r="110" fill="#fffbe0" opacity=".18"/>${up}<rect y="560" width="800" height="440" fill="url(#cl2)"/><g clip-path="url(#cl3)"><g transform="translate(0 1120) scale(1 -1)" opacity=".38">${up}</g></g>${[640, 700, 770, 850, 940].map((y, k) => `<path class="ripple" d="M${40 + k * 30} ${y} q60 -12 120 0 t120 0 t120 0 t120 0 t120 0 t120 0" stroke="rgba(255,255,255,${.55 - k * .07})" stroke-width="3" fill="none" stroke-dasharray="30 24"/>`).join('')}${ger(170, 600, .55, '#f3efe6', '#fff', '#c0392b', true)}${spark(8, 16, 580, 960, '#fff').replace(/cx="(\d+)"/g, (m, v) => `cx="${v / 2}"`)}</svg>`; };
-
-/* ================= slides ================= */
-const ACC = { intro: '#f6c04e', naadam: '#ff6a4d', gobi: '#ffb347', lake: '#5fe0d6', ger: '#ffc65c', night: '#8fb0ff', thanks: '#ffcf70' };
-const SLIDES = [
-  { id: 'intro', scene: 'intro', secs: 20, k: 'Introduction', title: 'Things to Do in Mongolia', sub: 'Hello! I am Uchral and I am from Mongolia.',
-    pts: ['Mongolia is a big country between Russia and China.', 'About 3.5 million people live here.', 'We have more than 60 million animals!'],
-    chips: ['Naadam Festival', 'Gobi Desert', 'Lake Khövsgöl', 'Ger Camp'],
-    pics: [{ img: 'flagmn', ar: '4/3', wide: 1, tag: 'Mongolia', pos: '50% 55%' }],
-    notes: 'Hello! I am <b>Uchral</b>. I am from <b>Mongolia</b>.<br>Big country: <b>between Russia and China</b>.<br>Only <b>3.5 million people</b>, but <b>60 million animals</b>!<br>Today: <b>4 things to do</b>.' },
-  { id: 'naadam', scene: 'naadam', secs: 20, k: 'Place 1 · Culture', title: 'Naadam Festival', sub: '',
-    pts: ['Naadam happens every July in Ulaanbaatar.', 'People watch wrestling, horse racing and archery.', 'Everyone wears colorful traditional clothes.'],
-    chips: ['July 11–13', 'The Three Manly Games'],
-    pics: [{ img: 'ridersmn', ar: '4/5', tag: 'Horse riders', pos: '50% 50%' }],
-    notes: 'First: <b>Naadam Festival</b>.<br>Every <b>July</b>, in Ulaanbaatar.<br><b>Wrestling, horse racing, archery</b>.<br>Colorful <b>traditional clothes</b>.' },
-  { id: 'gobi', scene: 'gobi', secs: 20, k: 'Place 2 · Adventure', title: 'Gobi Desert', sub: '',
-    pts: ['The Gobi is in southern Mongolia.', 'It has huge sand dunes and red cliffs.', 'You can ride a camel and see millions of stars.'],
-    chips: ['Khongoryn Els', 'Flaming Cliffs'],
-    pics: [{ card: 'gobi', photo: 'gobi', ar: '4/5', tag: 'Singing dunes' }],
-    notes: 'Second: the <b>Gobi Desert</b>.<br><b>South</b> Mongolia. <b>Huge dunes, red cliffs</b>.<br>The dunes <b>sing</b> in the wind!<br><b>Camel ride</b> + <b>millions of stars</b>.' },
-  { id: 'lake', scene: 'lake', secs: 25, k: 'Place 3 · Nature', title: 'Lake Khövsgöl', sub: '',
-    pts: ['It is in northern Mongolia and people call it the Blue Pearl.', 'The water is very clear and very cold.', 'It has about 70% of Mongolia’s fresh water.'],
-    story: 'Last summer, I <u>went</u> to Lake Khövsgöl with my friends. We <u>stayed</u> in a ger, <u>rode</u> horses and <u>swam</u> in the cold water. It <u>was</u> amazing!',
-    chips: [],
-    pics: [{ card: 'lake', photo: 'khovsgol', ar: '4/5', tag: 'The Blue Pearl' }],
-    notes: 'Third: <b>Lake Khövsgöl</b>. <b>North</b>. “<b>Blue Pearl</b>”.<br>Very <b>clear</b>, very <b>cold</b>. <b>70%</b> of fresh water.<br><b>MY STORY (past):</b> Last summer I <b>went</b> there with friends. We <b>stayed</b> in a ger, <b>rode</b> horses, <b>swam</b>. It <b>was</b> amazing!' },
-  { id: 'ger', scene: 'ger', secs: 20, k: 'Place 4 · Culture & Food', title: 'Stay in a Ger and Try Our Food', sub: '',
-    pts: ['A ger is a round traditional home.', 'It is warm in winter and cool in summer.', 'Try buuz, salty milk tea and airag.'],
-    chips: ['Buuz · steamed dumplings', 'Suutei tsai · milk tea', 'Airag · fermented mare’s milk'],
-    pics: [{ img: 'gerinside', ar: '4/5', tag: 'Inside a ger', pos: '50% 50%', cls: 'a' }, { img: 'mnrestaurant', ar: '4/5', tag: 'Mongolian food', pos: '50% 40%', cls: 'b' }],
-    notes: 'Fourth: <b>stay in a ger</b>.<br>Round <b>traditional home</b>.<br><b>Warm</b> in winter, <b>cool</b> in summer.<br>Try <b>buuz</b> (dumplings), <b>suutei tsai</b> (milk tea), <b>airag</b>.' },
-  { id: 'end', scene: 'night', secs: 15, center: 1, k: 'Conclusion', title: 'Land of the Eternal Blue Sky', sub: '',
-    pts: ['Mongolia has amazing nature, culture and adventure.', 'It is the least crowded country in the world.', 'I hope you visit one day!'],
-    notes: 'In conclusion: Mongolia = <b>Land of the Eternal Blue Sky</b>.<br><b>Nature, culture, adventure</b>.<br>The <b>least crowded</b> country in the world.<br><b>I hope you visit one day!</b>' },
-  { id: 'thanks', scene: 'thanks', secs: 0, center: 1, big: 1, k: 'Thank you', title: 'Thank You!', sub: 'Do you have any questions?',
-    notes: '<b>Thank you!</b><br>Any <b>questions</b>?' }
-];
-const TOTAL = SLIDES.reduce((a, s) => a + s.secs, 0);
-
-/* ================= build ================= */
-const $ = s => document.querySelector(s), app = $('#app'), scenesEl = $('#scenes'), slidesEl = $('#slides'), dots = $('#dots');
-const nameOf = s => s.id;
-const picHTML = (p, i) => {
-  const media = p.img ? `<img src="img/${p.img}.webp" alt="${p.tag}" style="object-position:${p.pos || '50% 50%'}" decoding="async">` : (p.card === 'gobi' ? cardGobi() : cardLake());
-  return `<figure class="pic ${p.wide ? 'wide' : ''} ${p.cls || ''}" style="--ar:${p.ar}"${p.photo ? ` data-photo="${p.photo}"` : ''}><div class="tilt"><div class="frame"><div class="ph">${media}</div></div><span class="tag">${p.tag}</span></div></figure>`;
-};
-SLIDES.forEach((s, n) => {
-  const sc = document.createElement('div'); sc.className = 'scene'; sc.innerHTML = SCENES[s.scene]().join(''); scenesEl.appendChild(sc);
-  const el = document.createElement('section'); el.className = 'slide' + (s.center ? ' center' : ''); el.setAttribute('aria-label', s.title);
-  let panel;
-  if (s.big) panel = `<div class="panel"><p class="k">${s.k}</p><h2 class="huge">${s.title}</h2><p class="sub" style="--i:2">${s.sub}</p></div>`;
-  else {
-    const pts = (s.pts || []).map((t, i) => `<li style="--i:${i + 1}">${t}</li>`).join('');
-    panel = `<div class="panel"><p class="k">${s.k}</p>${n === 0 ? '<h1>' + s.title + '</h1>' : '<h2>' + s.title + '</h2>'}${s.sub ? `<p class="sub" style="--i:1">${s.sub}</p>` : ''}<ul class="pts">${pts}</ul>${s.story ? `<div class="story" style="--i:4"><b>My story · Past Simple</b>${s.story}</div>` : ''}${s.chips && s.chips.length ? `<div class="chips" style="--i:4">${s.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>` : ''}</div>`;
-  }
-  el.innerHTML = panel + (s.pics ? `<div class="pics">${s.pics.map(picHTML).join('')}</div>` : '');
-  slidesEl.appendChild(el);
-  const d = document.createElement('button'); d.setAttribute('role', 'tab'); d.setAttribute('aria-label', `Slide ${n + 1}: ${s.title}`); d.onclick = () => go(n); dots.appendChild(d);
-});
-/* real photos: put gobi.jpg / khovsgol.jpg (or .jpeg .png .webp) in img/ and they replace the illustrations */
-document.querySelectorAll('.pic[data-photo]').forEach(card => {
-  const base = card.dataset.photo, exts = ['jpg', 'jpeg', 'png', 'webp'];
-  (function tryNext(i) { if (i >= exts.length) return; const im = new Image(); im.onload = () => { const ph = card.querySelector('.ph'); ph.innerHTML = ''; im.alt = card.querySelector('.tag').textContent; ph.appendChild(im); }; im.onerror = () => tryNext(i + 1); im.src = `img/${base}.${exts[i]}`; })(0);
+/* real photos: img/gobi.jpg, img/khovsgol.jpg (jpg, jpeg, png or webp) replace the gradient */
+$$('[data-photo]').forEach(el => {
+  const exts = ['jpg', 'jpeg', 'png', 'webp'];
+  (function t(i) { if (i >= exts.length) return; const im = new Image(); const u = `img/${el.dataset.photo}.${exts[i]}`; im.onload = () => { el.style.backgroundImage = `url(${u})`; el.classList.remove('fb-gobi', 'fb-lake'); }; im.onerror = () => t(i + 1); im.src = u; })(0);
 });
 
-/* ================= navigation ================= */
-const scenes = [...document.querySelectorAll('.scene')], slides = [...document.querySelectorAll('.slide')], dotEls = [...dots.children];
-let cur = -1;
-function go(n) {
-  n = Math.max(0, Math.min(SLIDES.length - 1, n)); if (n === cur) return; cur = n; const s = SLIDES[n];
-  scenes.forEach((e, i) => e.classList.toggle('on', i === n)); slides.forEach((e, i) => e.classList.toggle('on', i === n)); dotEls.forEach((e, i) => { e.classList.toggle('on', i === n); e.setAttribute('aria-selected', i === n); });
-  app.style.setProperty('--acc', ACC[s.scene] || '#f6c04e'); $('#prog').style.width = ((n + 1) / SLIDES.length * 100) + '%'; $('#count').textContent = `${n + 1} / ${SLIDES.length}`;
-  $('#note').innerHTML = `<h4>Notecard ${n + 1}${s.secs ? ' · about ' + s.secs + ' sec' : ''}</h4><p>${s.notes}</p>`;
-  $('#prev').disabled = n === 0; $('#next').disabled = n === SLIDES.length - 1; $('#prev').style.opacity = n === 0 ? .4 : 1; $('#next').style.opacity = n === SLIDES.length - 1 ? .4 : 1;
-  if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', '#' + (n + 1));
+/* reveal + active section + notecard */
+const note = $('#note');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .25 });
+secs.forEach(s => io.observe(s));
+let active = -1;
+function setActive(i) { if (i === active) return; active = i; rail.forEach((a, k) => a.classList.toggle('on', k === i)); note.innerHTML = secs[i].dataset.note; }
+
+/* parallax + progress */
+const bgs = $$('.bg'), pars = $$('[data-par]'), prog = $('#prog');
+function onScroll() {
+  const vh = innerHeight, y = scrollY, mid = vh / 2;
+  bgs.forEach(b => { const s = b.parentElement, r = s.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; b.style.transform = `translate3d(0, ${((r.top + r.height / 2 - mid) * -(+b.dataset.speed)).toFixed(1)}px, 0)`; });
+  pars.forEach(p => { const r = p.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; p.style.transform = `translate3d(0, ${((r.top + r.height / 2 - mid) * -(+p.dataset.par)).toFixed(1)}px, 0)`; });
+  prog.style.width = (y / (document.documentElement.scrollHeight - vh) * 100) + '%';
+  let a = 0; secs.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= vh * .5) a = i; }); setActive(a);
 }
-$('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true }); addEventListener('resize', onScroll); }
+else { addEventListener('scroll', () => setActive(Math.max(0, secs.findIndex(s => s.getBoundingClientRect().bottom > innerHeight * .5))), { passive: true }); }
+onScroll();
+
+/* notecards, timer, full screen, keys */
+function toggleNotes() { const on = note.classList.toggle('on'); $('#notesBtn').setAttribute('aria-pressed', on); }
+$('#notesBtn').onclick = toggleNotes;
+const TOTAL = 120; let tSec = TOTAL, tRun = false, tId = 0; const tEl = $('#timer');
+const fmt = s => { const a = Math.abs(s); return (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); };
+function paint() { tEl.textContent = (tRun ? '⏸ ' : '⏱ ') + fmt(tSec); tEl.classList.toggle('warn', tSec <= 20 && tSec >= 0); tEl.classList.toggle('over', tSec < 0); }
+function toggleTimer() { tRun = !tRun; if (tRun) tId = setInterval(() => { tSec--; paint(); }, 1000); else clearInterval(tId); paint(); }
+function resetTimer() { clearInterval(tId); tRun = false; tSec = TOTAL; paint(); }
+tEl.onclick = toggleTimer; tEl.ondblclick = resetTimer; paint();
+const toggleFS = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+$('#fsBtn').onclick = toggleFS;
+function step(d) { const i = Math.max(0, Math.min(secs.length - 1, Math.max(active, 0) + d)); secs[i].scrollIntoView({ behavior: 'smooth' }); }
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.target.tagName === 'BUTTON') return;
   const k = e.key;
-  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); go(cur + 1); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(cur - 1); }
-  else if (k === 'Home') go(0); else if (k === 'End') go(SLIDES.length - 1);
+  if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); step(1); } else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); step(-1); }
   else if (k === 'n' || k === 'N') toggleNotes(); else if (k === 't' || k === 'T') toggleTimer(); else if (k === 'r' || k === 'R') resetTimer(); else if (k === 'f' || k === 'F') toggleFS();
 });
-let sx = 0, sy = 0; addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
-
-/* notecards, timer, full screen */
-function toggleNotes() { const on = $('#note').classList.toggle('on'); $('#notesBtn').setAttribute('aria-pressed', on); }
-$('#notesBtn').onclick = toggleNotes;
-let tSec = TOTAL, tRun = false, tId = 0; const tEl = $('#timer');
-const fmt = s => { const a = Math.abs(s), m = Math.floor(a / 60), r = a % 60; return (s < 0 ? '+' : '') + m + ':' + String(r).padStart(2, '0'); };
-function paintTimer() { tEl.textContent = (tRun ? '⏸ ' : '⏱ ') + fmt(tSec); tEl.classList.toggle('warn', tSec <= 20 && tSec >= 0); tEl.classList.toggle('over', tSec < 0); }
-function toggleTimer() { tRun = !tRun; if (tRun) tId = setInterval(() => { tSec--; paintTimer(); }, 1000); else clearInterval(tId); paintTimer(); }
-function resetTimer() { clearInterval(tId); tRun = false; tSec = TOTAL; paintTimer(); }
-tEl.onclick = toggleTimer; tEl.ondblclick = resetTimer; paintTimer();
-function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
-$('#fsBtn').onclick = toggleFS;
-
-/* mouse parallax + picture tilt + idle chrome */
-let tx = 0, ty = 0, mx = 0, my = 0, last = 0, idleT = 0;
-addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2; last = performance.now(); app.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => app.classList.add('idle'), 3500); });
-document.addEventListener('pointermove', e => { document.querySelectorAll('.slide.on .pic').forEach(p => { const b = p.getBoundingClientRect(), ox = (e.clientX - b.left) / b.width - .5, oy = (e.clientY - b.top) / b.height - .5; if (Math.abs(ox) < 1.2 && Math.abs(oy) < 1.2) { p.style.setProperty('--ry', (ox * 9).toFixed(1) + 'deg'); p.style.setProperty('--rx', (-oy * 9).toFixed(1) + 'deg'); } }); });
-function frame(t) {
-  if (t - last > 2500 || last === 0) { tx = Math.sin(t * .00018) * .55; ty = Math.cos(t * .00013) * .3; }
-  mx += (tx - mx) * .055; my += (ty - my) * .055; app.style.setProperty('--mx', mx.toFixed(4)); app.style.setProperty('--my', my.toFixed(4)); requestAnimationFrame(frame);
-}
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(frame);
-go(Math.max(0, Math.min(SLIDES.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1)));
 </script>
 </body>
 </html>
