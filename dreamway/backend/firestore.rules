@@ -291,6 +291,14 @@ service cloud.firestore {
       }
     }
 
+    // Community гишүүдийн нийтийн жагсаалт: гишүүн өөрийн нэр, дүрийг бичнэ
+    match /cmembers/{uid} {
+      allow read: if member();
+      allow create, update: if me(uid) && member()
+        && request.resource.data.keys().hasOnly(['name', 'role', 'at'])
+        && okStr(request.resource.data.name, 80) && roleOk(request.resource.data.role);
+    }
+
     // Хувийн чат: зөвхөн 2 оролцогч. id = хоёр uid-г цагаан толгойн дарааллаар «_»-ээр холбосон
     match /chats/{cid} {
       allow get: if member() && (resource == null || request.auth.uid in resource.data.members);

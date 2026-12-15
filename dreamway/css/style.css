@@ -1116,3 +1116,6 @@ html:not(.auth-ready) .nav__cta [data-auth],html:not(.auth-ready) .menu [data-au
 .msgr__f input:focus{outline:0;border-color:var(--primary)}
 .msgr__e{margin:auto;text-align:center;color:var(--ts);padding:24px;font-size:14px}
 @media(max-width:700px){.msgr{grid-template-columns:1fr}.msgr.thread .msgr__l{display:none}.msgr:not(.thread) .msgr__r{display:none}.msgr__back{display:block}.ovl{padding:0}.msgr{border-radius:0;height:100vh;height:100dvh;width:100%}}
+
+.gsearch{width:100%;border:1.5px solid var(--border);border-radius:99px;padding:10px 16px;font:inherit;margin-bottom:10px}.gsearch:focus{outline:0;border-color:var(--primary)}
+.grow{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px}.grow:hover{background:var(--subtle)}.grow b{font:800 14.5px var(--font);flex:1;min-width:0}

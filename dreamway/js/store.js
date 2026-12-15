@@ -148,6 +148,8 @@ function demoBackend() {
     async cVote(pid, uid, opt) { const a = ls.get('cvotes', {}); a[pid] = a[pid] || {}; if (opt === null) delete a[pid][uid]; else a[pid][uid] = opt; ls.set('cvotes', a); },
     async cComments(pid) { return (ls.get('ccom', {})[pid] || []).slice().sort((a, b) => a.createdAt - b.createdAt); },
     async cComment(pid, c) { const a = ls.get('ccom', {}); (a[pid] = a[pid] || []).push({ ...c, id: 'm' + Date.now().toString(36), createdAt: Date.now() }); ls.set('ccom', a); },
+    async cJoin(me) { const m = ls.get('cmembers', {}); m[me.uid] = { name: me.name, role: me.role, at: (m[me.uid] || {}).at || Date.now() }; ls.set('cmembers', m); },
+    async cMembers() { const m = ls.get('cmembers', {}); return Object.keys(m).map(uid => ({ uid, ...m[uid] })); },
     async cUserPosts(uid) { return Object.values(ls.get('cposts', {})).filter(p => p.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
     // ---- Хувийн чат (demo) ----
     chatId(a, b) { return [a, b].sort().join('_'); },
@@ -391,6 +393,12 @@ async function firebaseBackend(cfg) {
     },
     async cComment(pid, c) { await F.addDoc(F.collection(db, 'cposts', pid, 'comments'), { ...c, uid: auth.currentUser.uid, createdAt: F.serverTimestamp() }); },
     async cDelComment(pid, cid) { await F.deleteDoc(F.doc(db, 'cposts', pid, 'comments', cid)); },
+    async cJoin(me) {
+      const r = F.doc(db, 'cmembers', me.uid), old = await F.getDoc(r);
+      if (old.exists() && old.data().name === me.name && old.data().role === me.role) return;
+      await F.setDoc(r, { name: me.name, role: me.role, at: old.exists() ? old.data().at : F.serverTimestamp() });
+    },
+    async cMembers() { return (await F.getDocs(F.collection(db, 'cmembers'))).docs.map(d => ({ ...d.data(), uid: d.id })); },
     async cUserPosts(uid) {
       const q = await F.getDocs(F.query(F.collection(db, 'cposts'), F.where('uid', '==', uid)));
       return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt) || Date.now() })).sort((a, b) => b.createdAt - a.createdAt);

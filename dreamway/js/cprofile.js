@@ -4,10 +4,10 @@ const $ = s => document.querySelector(s);
 const esc = DW.esc;
 export function init(ME) {
   const root = document.createElement('div');
-  root.innerHTML = `<div class="ovl hidden" id="pOvl"><div class="pmod" id="pMod"></div></div><div class="ovl hidden" id="mOvl"><div class="msgr" id="msgr">
+  root.innerHTML = `<div class="ovl hidden" id="pOvl"><div class="pmod" id="pMod"></div></div><div class="ovl hidden" id="gOvl"><div class="pmod" id="gMod"><button class="x" data-close aria-label="Хаах">×</button><h4 style="margin:0 0 12px;font:900 18px var(--font)">👥 Гишүүд <small class="muted" id="gN"></small></h4><input class="gsearch" id="gQ" placeholder="Нэрээр хайх…"><div id="gList"></div></div></div><div class="ovl hidden" id="mOvl"><div class="msgr" id="msgr">
     <div class="msgr__l"><h4>💬 Мессеж</h4><div class="msgr__list" id="mList"></div></div>
     <div class="msgr__r" id="mR"></div><button class="x" id="mX" aria-label="Хаах">×</button></div></div>`;
-  document.body.append(...root.children);
+  document.body.append(...root.children); document.body.append($('#pOvl'));
   const pOvl = $('#pOvl'), mOvl = $('#mOvl'), msgr = $('#msgr');
   let CH = [], cur = null, timer = null, listTimer = null;
   const roleB = r => (r && r !== 'student' && DW.ROLES[r]) ? `<span class="rbadge rb-${esc(r)}">${DW.ROLES[r]}</span>` : '';
@@ -39,6 +39,23 @@ export function init(ME) {
     const a = e.target.closest('[data-u]'); if (!a || !a.dataset.u) return;
     openProfile({ uid: a.dataset.u, name: a.dataset.n, role: a.dataset.r });
   });
+
+  // ---------- Гишүүдийн жагсаалт ----------
+  const gOvl = $('#gOvl'); let MEM = [];
+  const ord = { admin: 0, teacher: 1, student: 2 };
+  function paintMem() {
+    const q = $('#gQ').value.trim().toLowerCase();
+    const L = MEM.filter(m => !q || (m.name || '').toLowerCase().includes(q));
+    $('#gList').innerHTML = L.map(m => `<div class="grow ulink" data-u="${esc(m.uid)}" data-n="${esc(m.name || '')}" data-r="${esc(m.role || '')}"><span class="cav cav--sm cav--${esc(m.role || 'student')}">${esc(DW.initials(m))}</span><b>${esc(m.name || 'Гишүүн')}${m.uid === ME.uid ? ' <small class="muted">(та)</small>' : ''}</b>${roleB(m.role)}</div>`).join('') || '<p class="muted" style="margin:8px 0">Олдсонгүй.</p>';
+  }
+  async function loadMem() {
+    try { MEM = (await DW.cMembers()).sort((a, b) => (ord[a.role] ?? 3) - (ord[b.role] ?? 3) || (a.name || '').localeCompare(b.name || '')); } catch (e) { console.warn(e); }
+    $('#memCnt').textContent = MEM.length ? `${MEM.length} гишүүн` : 'Бүх гишүүдийг харах'; $('#gN').textContent = MEM.length ? '· ' + MEM.length : ''; paintMem();
+  }
+  $('#memBtn').onclick = () => { gOvl.classList.remove('hidden'); loadMem(); $('#gQ').focus(); };
+  $('#gQ').oninput = paintMem;
+  gOvl.addEventListener('click', e => { if (e.target === gOvl || e.target.closest('[data-close]')) gOvl.classList.add('hidden'); });
+  DW.cJoin(ME).then(loadMem).catch(e => { console.warn(e); loadMem(); });
 
   // ---------- Мессенжер ----------
   async function loadList() {
@@ -92,7 +109,7 @@ export function init(ME) {
   function closeMsgr() { mOvl.classList.add('hidden'); document.body.style.overflow = ''; clearInterval(timer); cur = null; msgr.classList.remove('thread'); }
   $('#mX').onclick = closeMsgr;
   mOvl.addEventListener('click', e => { if (e.target === mOvl) closeMsgr(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { closeMsgr(); pOvl.classList.add('hidden'); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeMsgr(); gOvl.classList.add('hidden'); pOvl.classList.add('hidden'); } });
   $('#msgBtn').onclick = () => openMsgr(null);
   loadList(); listTimer = setInterval(() => { if (!document.hidden && mOvl.classList.contains('hidden')) loadList(); }, 20000);
 }
