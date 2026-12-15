@@ -619,6 +619,15 @@ DW.render = txt => {
   String(txt || '').split('\n').forEach(raw => {
     const l = raw.trimEnd();
     if (!l.trim()) return flush();
+    // Тусдаа мөрөнд бичсэн холбоосыг шууд оруулна: YouTube → видео, Drive видео/PDF → iframe, зураг → зураг
+    const solo = l.trim().match(/^(https?:\/\/\S+)$/);
+    if (solo) {
+      const u = solo[1], id = /youtu/.test(u) ? ytId(u) : '', dr = /drive\.google\.com\/(?:file\/d\/|open\?id=)/.test(u);
+      const media = id ? `<div class="video emb"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
+        : dr ? `<div class="video emb"><iframe src="${DW.esc(DW.embedUrl(u))}" title="Drive" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
+        : /\.(png|jpe?g|webp|gif)(\?\S*)?$/i.test(u) ? `<img class="emb-img" src="${DW.esc(u)}" alt="" loading="lazy">` : '';
+      if (media) { flush(); out.push(media); return; }
+    }
     if (/^##\s/.test(l)) { flush(); out.push('<h3>' + inl(l.replace(/^##\s+/, '')) + '</h3>'); return; }
     if (/^[-•]\s/.test(l)) { if (para.length || table) flush(); (list = list || []).push('<li>' + inl(l.replace(/^[-•]\s+/, '')) + '</li>'); return; }
     if (/^\|.*\|$/.test(l)) { if (para.length || list) flush(); if (/^\|[\s:-]+\|/.test(l) && /^[|\s:-]+$/.test(l)) return; (table = table || []).push(l.slice(1, -1).split('|').map(c => c.trim())); return; }
