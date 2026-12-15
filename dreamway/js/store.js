@@ -477,6 +477,18 @@ DW.dailyWords = (bank, t) => { const n = bank.length, k = Math.min(10, n); const
 DW.weekKey = (t = DW.today()) => { const d = parseYmd(t); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return DW.ymd(d); };
 DW.TITLES = [[0, 'Эхлэгч', '🌱'], [30, 'Нэвтрүүлэгч', '📘'], [100, 'Үгийн анчин', '🏹'], [250, 'Мэргэн', '🦉'], [500, 'Мастер', '🎖️'], [1000, 'Аварга', '👑']];
 DW.titleOf = w => { let i = 0; DW.TITLES.forEach((t, k) => { if (w >= t[0]) i = k; }); return { i, t: DW.TITLES[i], next: DW.TITLES[i + 1] || null }; };
+// Тэмдэг (badge): статистикаас шууд тооцоолно, тусдаа өгөгдөл хадгалахгүй
+DW.BADGES = [
+  { ic: '🚀', n: 'Эхний алхам', d: 'Эхний чэллэнжээ дуусгах', f: s => s.days >= 1 },
+  { ic: '🔥', n: '3 өдөр дараалсан', d: '3 өдөр дараалан цээжлэх', f: s => s.streak >= 3 },
+  { ic: '⚡', n: '7 өдөр дараалсан', d: '7 өдөр дараалан цээжлэх', f: s => s.streak >= 7 },
+  { ic: '📚', n: '10 өдөр', d: 'Нийт 10 өдөр цээжлэх', f: s => s.days >= 10 },
+  { ic: '🏅', n: '100 оноо', d: '100 оноо цуглуулах', f: s => s.points >= 100 },
+  { ic: '💎', n: '500 оноо', d: '500 оноо цуглуулах', f: s => s.points >= 500 }
+];
+DW.badgesOf = s => DW.BADGES.map(b => ({ ic: b.ic, n: b.n, d: b.d, got: !!s && !!b.f(s) }));
+DW.curStreak = s => { if (!s) return 0; const y = new Date(); y.setDate(y.getDate() - 1); return (s.lastDay === DW.today() || s.lastDay === DW.ymd(y)) ? s.streak : 0; };
+DW.badgeRow = s => `<div class="bdg">${DW.badgesOf(s).map(b => `<span class="bdg__i ${b.got ? 'got' : ''}" title="${DW.esc(b.n + ' — ' + b.d)}"><i>${b.ic}</i><small>${DW.esc(b.n)}</small></span>`).join('')}</div>`;
 // Өдрийн чэллэнж дуусахад статистикийг шинэчилнэ. Нэг өдөрт зөвхөн нэг удаа оноо өгнө.
 DW.vocabFinish = async (uid, name, correct, total) => {
   const today = DW.today(), y = parseYmd(today); y.setDate(y.getDate() - 1);

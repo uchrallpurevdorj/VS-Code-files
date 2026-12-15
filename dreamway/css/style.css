@@ -1056,3 +1056,21 @@ body > footer { margin-top: auto; }
 
 /* v39: auth сэргээгдтэл «Нэвтрэх» товч гялсахаас сэргийлнэ */
 html:not(.auth-ready) .nav__cta [data-auth],html:not(.auth-ready) .menu [data-auth]{visibility:hidden}
+
+/* v41: цол, чансаа, тэмдэг */
+.rk{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:10px 12px;border-radius:14px;background:#eef3ff;text-decoration:none;color:inherit;text-align:left}
+.rk.hidden{display:none}
+.rk__ic{font-size:26px;line-height:1}.rk__b{display:grid;gap:2px;min-width:0;flex:1}.rk__b b{font:900 14px var(--font)}.rk__b small{color:var(--muted);font-size:12px}
+.rk__bar{display:block;height:6px;border-radius:99px;background:#d9e2f7;overflow:hidden;margin-top:4px}
+.rk__bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),#4d7be0);text-decoration:none}
+.rk__bar--l{height:9px;margin:12px 0 8px}
+.rkc{display:block;text-decoration:none;color:inherit;padding:20px;border-radius:20px;border:1px solid var(--border);background:linear-gradient(135deg,#f4f7ff,#fff);margin-bottom:16px}
+.rkc__h{display:flex;gap:14px;align-items:center}.rkc__h>div{flex:1;min-width:0}
+.rkc__ic{font-size:40px;line-height:1}.rkc__h small{display:block;color:var(--muted);font-size:12.5px}.rkc__h b{font:900 20px var(--font)}
+.rkc__pl{text-align:right;flex:none!important}.rkc__pl b{font-size:22px}.rkc__pl em{font-style:normal;color:var(--muted);font-size:13px;font-weight:700}
+.rkc__n{margin:0 0 12px;color:var(--muted);font-size:14px}.rkc__n b{color:var(--ink)}
+.bdg{display:flex;flex-wrap:wrap;gap:8px}
+.bdg__i{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;padding:8px 4px;border-radius:14px;border:1px solid var(--border);background:#f3f5fa;filter:grayscale(1);opacity:.5;text-align:center}
+.bdg__i i{font-style:normal;font-size:22px}.bdg__i small{font-size:11px;line-height:1.2;font-weight:700}
+.bdg__i.got{filter:none;opacity:1;background:#fff8e6;border-color:#f3d98b}
+@media(max-width:560px){.bdg__i{width:calc(33.33% - 6px)}.rkc{padding:16px}}

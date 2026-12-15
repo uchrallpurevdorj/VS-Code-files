@@ -105,6 +105,7 @@ async function board(p) {
 function drawTitles() {
   const w = MY ? MY.words : 0, c = DW.titleOf(w);
   $('#titles').innerHTML = `<div class="ttl">${DW.TITLES.map((t, i) => `<div class="${i === c.i ? 'cur' : ''} ${w >= t[0] ? 'got' : ''}"><span>${t[2]}</span><b>${t[1]}</b><small>${t[0]} үг</small></div>`).join('')}</div>
+    <h4 class="t" style="margin:22px 0 10px;font-size:16px">Тэмдгүүд</h4>${DW.badgeRow(MY)}
     <p class="muted" style="margin:14px 0 0">${c.next ? `Дараагийн цол «${c.next[1]}» хүртэл ${c.next[0] - w} үг үлдсэн.` : 'Та хамгийн дээд цолтой боллоо! 👑'}</p>`;
 }
 await init();

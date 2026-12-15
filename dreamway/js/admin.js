@@ -548,6 +548,12 @@ $('#wform').addEventListener('submit', async e => {
   btn.disabled = false;
 });
 $('#wlist').addEventListener('click', async e => { const d = e.target.closest('[data-wdel]'); if (!d || !confirm('Энэ үгийг устгах уу?')) return; await DW.deleteWord(d.dataset.wdel); await drawWords(); });
+async function drawVS() {
+  const L = (await DW.listVStats()).filter(v => v.points > 0).sort((a, b) => b.points - a.points || b.words - a.words);
+  $('#vscnt').textContent = L.length ? `· ${L.length} сурагч` : '';
+  $('#vslist').innerHTML = L.length ? L.slice(0, 100).map((v, i) => { const t = DW.titleOf(v.words).t, sk = DW.curStreak(v); return `<div class="pli"><b>${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)} ${DW.esc(v.name || 'Сурагч')} <small class="muted">· ${t[2]} ${t[1]}</small></b><span class="muted">${v.words} үг · ${v.points} оноо · 🔥 ${sk} · ${v.days} өдөр${v.lastDay ? ' · сүүлд ' + DW.esc(v.lastDay) : ''}</span></div>`; }).join('') : '<p class="muted">Одоогоор чэллэнж хийсэн сурагч алга.</p>';
+}
+drawVS().catch(e => { $('#vslist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 drawWords().catch(e => { $('#wlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
 // ---- Багш нарын танилцуулга ----

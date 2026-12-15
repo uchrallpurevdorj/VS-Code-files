@@ -106,6 +106,26 @@ $('#pform').addEventListener('submit', async e => {
 });
 $('#out').onclick = async () => { if (!confirm('Системээс гарах уу?')) return; await DW.signOut(); location.replace(DW.base()); };
 
+
+// ---- Цол, чансаа, тэмдэг (үгийн чэллэнж) ----
+async function loadRank() {
+  let st = null, L = [];
+  try { [st, L] = await Promise.all([DW.getVStats(user.uid), DW.listVStats()]); } catch (e) { console.warn('rank', e); }
+  const w = st ? st.words : 0, pts = st ? st.points : 0, c = DW.titleOf(w), sk = DW.curStreak(st);
+  const pct = c.next ? Math.max(4, Math.round((w - c.t[0]) / (c.next[0] - c.t[0]) * 100)) : 100;
+  const board = L.filter(v => v.points > 0), place = st && pts > 0 ? 1 + board.filter(v => v.points > pts).length : 0;
+  const wk = DW.weekKey(), wkPts = st && st.wk === wk ? st.wkPts : 0;
+  $('#pRank').classList.remove('hidden');
+  $('#pRank').innerHTML = `<span class="rk__ic">${c.t[2]}</span><span class="rk__b"><b>${c.t[1]}</b><small>${w} үг · ${pts} оноо${place ? ' · #' + place : ''}</small><i class="rk__bar"><u style="width:${pct}%"></u></i></span>`;
+  $('#rankCard').innerHTML = st ? `
+    <div class="rkc__h"><span class="rkc__ic">${c.t[2]}</span><div><small>Миний цол</small><b>${c.t[1]}</b></div>${place ? `<div class="rkc__pl"><small>Чансаа</small><b>#${place}<em> / ${board.length}</em></b></div>` : ''}</div>
+    <div class="rk__bar rk__bar--l"><u style="width:${pct}%"></u></div>
+    <p class="rkc__n">${c.next ? `«${c.next[1]}» хүртэл <b>${c.next[0] - w}</b> үг үлдсэн` : 'Хамгийн дээд цолтой боллоо! 👑'} · 🔥 ${sk} өдөр · энэ 7 хоногт ${wkPts} оноо</p>
+    ${DW.badgeRow(st)}` : `
+    <div class="rkc__h"><span class="rkc__ic">🌱</span><div><small>Үгийн чэллэнж</small><b>Цол авч эхлээрэй</b></div></div>
+    <p class="rkc__n">Өдөрт 10 үг цээжилж оноо, цол, тэмдэг цуглуул. Эхний чэллэнжээ өнөөдөр хий →</p>${DW.badgeRow(null)}`;
+}
+
 // ---- Хичээлийн мэдээлэл ----
 async function loadLessons() {
   const teacher = !DW.isAdmin && await DW.isTeacher(user.uid);
@@ -176,7 +196,7 @@ addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 const safe = (f, el) => f().catch(e => { console.error(e); if (el) $(el).innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 showTab(location.hash.slice(1));
-await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests'), safe(loadLessons, '#lesBox')]);
+await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests'), safe(loadLessons, '#lesBox'), safe(loadRank)]);
 await safe(loadSchedule, '#schBox');
 drawHome();
 const pay = new URLSearchParams(location.search).get('pay');
