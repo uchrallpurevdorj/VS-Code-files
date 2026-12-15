@@ -118,6 +118,7 @@ body{background:#0a0e18;color:var(--bone);font:13px/1.55 var(--mono);-webkit-fon
 <script type="importmap">{"imports":{"three":"./js/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {EffectComposer,RenderPass,UnrealBloomPass,ShaderPass,OutputPass} from './js/post.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const stops=$$('.stop'),N=stops.length;
 
@@ -177,8 +178,8 @@ let terrainMesh;
  const p=g.attributes.position,col=new Float32Array(p.count*3);
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)-150,h=height(x,z);p.setY(i,h);p.setZ(i,z);col.set(colorAt(x,z,h),i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
- terrainMesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.96,metalness:0}));scene.add(terrainMesh)}
-const lake=new THREE.Mesh(new THREE.PlaneGeometry(110,100,48,44),new THREE.MeshStandardMaterial({color:0x2aa9c4,roughness:.08,metalness:.25,transparent:true,opacity:.9}));
+ terrainMesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:.97,metalness:0}));scene.add(terrainMesh)}
+const lake=new THREE.Mesh(new THREE.PlaneGeometry(110,100,48,44),new THREE.MeshPhysicalMaterial({color:0x2a8aa6,roughness:.05,metalness:.1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.3,transparent:true,opacity:.92}));
 lake.rotation.x=-Math.PI/2;lake.position.set(0,WATER,-182);scene.add(lake);
 const lakeBase=lake.geometry.attributes.position.array.slice();
 
@@ -342,13 +343,44 @@ const END=.94;                                   // stop 6 is reached at 94% of 
 const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
 addEventListener('scroll',()=>{target=scrollY/maxScroll()},{passive:true});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<860?66:52;camera.updateProjectionMatrix()}
+/* ---------------- cinematic post-processing ---------------- */
+const pr=renderer.getPixelRatio();
+const postRT=new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,postRT);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.3,.6,.9);composer.addPass(bloom);
+const gradeU={uT:{value:0},uTint:{value:new THREE.Color(1,1,1)},uSun:{value:new THREE.Vector2(.5,.7)},uSunK:{value:.0}};
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},...gradeU},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uSunK;uniform vec3 uTint;uniform vec2 uSun;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 c=vUv-.5;float d=dot(c,c);
+  vec2 off=c*d*.012;
+  vec3 col=vec3(texture2D(tDiffuse,vUv+off).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-off).b);
+  // light shafts toward sun
+  vec2 dir=(uSun-vUv)*.045;vec2 uv=vUv;vec3 sh=vec3(0.);float w=1.;
+  for(int i=0;i<10;i++){uv+=dir;vec3 s=texture2D(tDiffuse,uv).rgb;float l=max(0.,dot(s,vec3(.33))-.78);sh+=s*l*w;w*=.88;}
+  col+=sh*.16*uSunK;
+  // grade: lift contrast, tint shadows teal / highlights warm
+  float l=dot(col,vec3(.299,.587,.114));
+  col=mix(col,col*uTint,.55);
+  col=mix(vec3(l),col,1.12);
+  col=(col-.5)*1.12+.5;
+  col*=1.-smoothstep(.18,.78,d)*.58;
+  col+=(h(vUv*vec2(1920.,1080.)+uT)-.5)*.035;
+  gl_FragColor=vec4(max(col,0.),1.);}`});
+composer.addPass(grade);composer.addPass(new OutputPass());
+function resize(){renderer.setSize(innerWidth,innerHeight,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<860?66:52;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
+// image based lighting from the sky
+const pmrem=new THREE.PMREMGenerator(renderer),envScene=new THREE.Scene();envScene.add(new THREE.Mesh(sky.geometry,sky.material));
+let envRT=null;function updEnv(){const n=pmrem.fromScene(envScene,0,.1,1000);if(envRT)envRT.dispose();envRT=n;scene.environment=n.texture;scene.environmentIntensity=.55}
+updEnv();
 
 const hudL=$('#hudL'),hudR=$('#hudR'),note=$('#note'),photo=$('#photo'),bar=$('#bar'),dots=$('#dots');
 stops.forEach((s,i)=>{const a=document.createElement('a');a.onclick=()=>go(i);dots.appendChild(a);
  if(s.dataset.wm)s.dataset.photo='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(s.dataset.wm)+'?width=700'});
-let cur=-1;
+let cur=-1,envStop=-1;
 function setCur(i){if(i===cur)return;cur=i;const s=stops[i];
  stops.forEach((x,k)=>x.classList.toggle('on',k===i));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
  hudL.textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0')+' — '+s.dataset.name;hudR.textContent=s.dataset.credit||'';
@@ -364,7 +396,7 @@ function frame(){
  camC.getPoint(u,tmp);lookC.getPoint(u,tmp2);
  const gy=height(tmp.x,tmp.z)+3.2;if(tmp.y<gy)tmp.y=gy;
  camera.position.set(tmp.x-mx*3,tmp.y-my*1.5+Math.sin(t*.4)*.25,tmp.z);
- camera.lookAt(tmp2.x+mx*4,tmp2.y-my*2,tmp2.z);
+ camera.lookAt(tmp2.x+mx*4,tmp2.y-my*2,tmp2.z);camera.rotation.z+=Math.sin(t*.23)*.012+mx*-.02;
  const i0=Math.floor(f),i1=Math.min(N-1,i0+1),k=f-i0,A=theme[Math.min(i0,N-1)],B=theme[i1];
  skyU.top.value.copy(A.top).lerp(B.top,k);skyU.hor.value.copy(A.hor).lerp(B.hor,k);scene.fog.color.copy(skyU.hor.value);
  tmpC.copy(A.sun).lerp(B.sun,k);dir.color.copy(tmpC);sun.material.color.copy(tmpC);dir.intensity=A.dir+(B.dir-A.dir)*k;
@@ -387,7 +419,11 @@ function frame(){
  {const lp=lake.geometry.attributes.position;for(let i=0;i<lp.count;i++){const x=lakeBase[i*3],y=lakeBase[i*3+1];lp.array[i*3+2]=Math.sin(x*.3+t*1.1)*.12+Math.cos(y*.35+t*.9)*.1}lp.needsUpdate=true;lake.geometry.computeVertexNormals()}
  {const pa=pg.attributes.position.array;for(let i=0;i<PN;i++){pa[i*3+1]-=.012+(i%5)*.002;pa[i*3]+=Math.sin(t*.3+i)*.01;if(pa[i*3+1]<0)pa[i*3+1]=30}pg.attributes.position.needsUpdate=true;pts.position.set(camera.position.x,camera.position.y-8,camera.position.z-20)}
  setCur(Math.max(0,Math.min(N-1,Math.round(f))));bar.style.transform='scaleX('+prog+')';
- renderer.render(scene,camera);requestAnimationFrame(frame)}
+ gradeU.uT.value=t%10;
+ {const sp=sun.position.clone().project(camera);gradeU.uSun.value.set(sp.x*.5+.5,sp.y*.5+.5);gradeU.uSunK.value=sp.z<1?Math.max(0,1-Math.hypot(sp.x,sp.y)*.7):0;
+  gradeU.uTint.value.copy(tmpC).lerp(white,.55)}
+ if(cur!==envStop){envStop=cur;setTimeout(updEnv,1200)}
+ composer.render();requestAnimationFrame(frame)}
 frame();setTimeout(()=>$('#load').classList.add('off'),900);
 
 /* ---------------- controls ---------------- */
