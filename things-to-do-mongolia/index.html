@@ -161,10 +161,21 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFi
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xaec6e8,40,230);
 const camera=new THREE.PerspectiveCamera(52,1,.5,900);
 
-const skyU={top:{value:new THREE.Color('#2f66c8')},hor:{value:new THREE.Color('#bcd4f2')}};
-const sky=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
+const skyU={top:{value:new THREE.Color('#2f66c8')},hor:{value:new THREE.Color('#bcd4f2')},sun:{value:new THREE.Vector3(0,.5,-.8)},sc:{value:new THREE.Color('#fff0c8')},t:{value:0}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(500,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top;uniform vec3 hor;varying vec3 p;void main(){float h=clamp(normalize(p).y,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'}));
+ fragmentShader:`uniform vec3 top;uniform vec3 hor;uniform vec3 sun;uniform vec3 sc;uniform float t;varying vec3 p;
+float hs(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float nz(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 q){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*nz(q);q=q*2.03+vec2(11.3,7.1);a*=.5;}return s;}
+void main(){vec3 d=normalize(p);float h=clamp(d.y,0.,1.);
+ vec3 col=mix(hor,top,pow(h,.5));col=mix(col,top*.75,smoothstep(.5,1.,h)*.55);
+ float sd=max(dot(d,sun),0.);col+=sc*(pow(sd,6.)*.22+pow(sd,80.)*.55);
+ if(d.y>.015){vec2 uv=d.xz/(d.y+.2)*1.5+vec2(t*.010,t*.004);
+  float c=fbm(uv),c2=fbm(uv*2.4+5.);float dens=smoothstep(.46,.8,c*.72+c2*.38);dens*=smoothstep(.015,.2,d.y);
+  float lit=pow(sd,3.)*.7;vec3 shade=vec3(.58,.65,.78)*mix(hor,vec3(1.),.45);vec3 bright=mix(vec3(1.),sc,.3);
+  vec3 cc=mix(shade,bright,clamp(.5+lit+(1.-c)*.45,0.,1.));col=mix(col,cc,dens*.9);}
+ gl_FragColor=vec4(col,1.);}`}));
 scene.add(sky);
 const sun=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xfff2c8,fog:false}));
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(.3,'rgba(255,220,160,.35)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
@@ -179,9 +190,35 @@ let terrainMesh;
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)-150,h=height(x,z);p.setY(i,h);p.setZ(i,z);col.set(colorAt(x,z,h),i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
  terrainMesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:.97,metalness:0}));scene.add(terrainMesh)}
-const lake=new THREE.Mesh(new THREE.PlaneGeometry(110,100,48,44),new THREE.MeshPhysicalMaterial({color:0x2a8aa6,roughness:.05,metalness:.1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.3,transparent:true,opacity:.92}));
-lake.rotation.x=-Math.PI/2;lake.position.set(0,WATER,-182);scene.add(lake);
-const lakeBase=lake.geometry.attributes.position.array.slice();
+const LW=110,LD=100,LX=0,LZ=-182,DW=330,DH=300,dd=new Uint8Array(DW*DH);
+for(let r=0;r<DH;r++)for(let c=0;c<DW;c++){const x=LX-LW/2+c/(DW-1)*LW,z=LZ-LD/2+r/(DH-1)*LD;dd[r*DW+c]=Math.max(0,Math.min(255,(WATER-height(x,z))/14*255))}
+const depTex=new THREE.DataTexture(dd,DW,DH,THREE.RedFormat);depTex.magFilter=depTex.minFilter=THREE.LinearFilter;depTex.needsUpdate=true;
+const LK=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{t:{value:0},dep:{value:depTex},deep:{value:new THREE.Color('#0a4468')},shal:{value:new THREE.Color('#3fbfb4')},skyH:{value:new THREE.Color('#bcd4f2')},skyT:{value:new THREE.Color('#2f66c8')},sun:{value:new THREE.Vector3(0,.5,-.8)},sunC:{value:new THREE.Color('#fff0c8')}}]);
+const lake=new THREE.Mesh(new THREE.PlaneGeometry(LW,LD,1,1),new THREE.ShaderMaterial({transparent:true,fog:true,uniforms:LK,
+ vertexShader:`varying vec3 wp;varying vec2 uvv;
+#include <fog_pars_vertex>
+void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;uvv=uv;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+ fragmentShader:`uniform float t;uniform sampler2D dep;uniform vec3 deep,shal,skyH,skyT,sun,sunC;varying vec3 wp;varying vec2 uvv;
+#include <fog_pars_fragment>
+float hs(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float nz(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+float wave(vec2 q){return sin(q.x*.55+t*.9+sin(q.y*.4+t*.5)*1.6)*.5+nz(q*1.1+vec2(t*.35,-t*.2))*.7+nz(q*2.9-vec2(t*.5,t*.3))*.35+nz(q*7.+t*.8)*.12;}
+void main(){vec2 q=wp.xz;float e=.12;float h0=wave(q),hx=wave(q+vec2(e,0.)),hz=wave(q+vec2(0.,e));
+ vec3 n=normalize(vec3((h0-hx)*3.2,1.,(h0-hz)*3.2));vec3 v=normalize(cameraPosition-wp);
+ float fr=.04+.9*pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);
+ vec3 skyc=mix(skyH,skyT,pow(clamp(r.y,0.,1.),.45));
+ float sd=max(dot(r,sun),0.);float glit=pow(sd,500.)*3.5+pow(sd,40.)*.22;
+ float d=texture2D(dep,uvv).r*14.;
+ vec3 base=mix(shal,deep,smoothstep(.2,5.5,d));base*=.85+.25*nz(q*.12+t*.02);
+ vec3 col=mix(base,skyc,fr)+sunC*glit;
+ float fo=smoothstep(.75,.0,d+(nz(q*2.2+t*.6)-.5)*.7)*(.55+.45*sin(t*1.4+q.x*.8+q.y*.6));col=mix(col,vec3(.95,.98,1.),clamp(fo,0.,1.)*.75);
+ float a=mix(.3,.95,smoothstep(0.,2.2,d))*smoothstep(.0,.2,d);
+ gl_FragColor=vec4(col,a);
+#include <fog_fragment>
+}`}));
+lake.rotation.x=-Math.PI/2;lake.position.set(LX,WATER,LZ);scene.add(lake);
 
 /* ---------------- props (hand-built 3D models) ---------------- */
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true,...o});
@@ -315,7 +352,7 @@ const smokeTex=tex((g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w
 const smoke=new THREE.Points(sg,new THREE.PointsMaterial({map:smokeTex,color:0xdad6d0,size:2.4,transparent:true,opacity:.6,depthWrite:false}));smoke.frustumCulled=false;scene.add(smoke);
 // clouds
 const cloudTex=tex((g,w,h)=>{for(let i=0;i<22;i++){const x=w*(.2+rnd()*.6),y=h*(.35+rnd()*.3),r=w*(.1+rnd()*.14),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}},256,128);
-const clouds=[];for(let i=0;i<34;i++){const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,opacity:.75,depthWrite:false,fog:false}));
+const clouds=[];for(let i=0;i<34;i++){const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,opacity:.32,depthWrite:false,fog:false}));
  c.position.set((rnd()-.5)*520,70+rnd()*70,60-rnd()*430);const k=70+rnd()*90;c.scale.set(k*2,k,1);scene.add(c);clouds.push(c)}
 // shadows
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -376,6 +413,19 @@ const place=(m,x,z,r,sc=1)=>{m.position.set(x,height(x,z),z);m.rotation.y=r;m.sc
   spots([[24,-92]],26,(x,z)=>place(pick().clone(true),x,z,rnd()*6.28,.7+rnd()*.8));
   spots([[-92,-160]],8,(x,z)=>place(pick().clone(true),x,z,rnd()*6.28,.5+rnd()*.5));
   spots([[-168,-215]],24,(x,z)=>place(pick().clone(true),x,z,rnd()*6.28,.7+rnd()*.8))}
+})();
+
+/* ---- lake props (Higgsfield Rodin): boat, reeds, swans ---- */
+const lakeAnim=[];
+(async()=>{
+ const CDN3='https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_0449';
+ const L=u=>new Promise(r=>new GLTFLoader().load(CDN3+u,g=>r(g.scene),undefined,()=>r(null)));
+ const [bt,rd,sw]=await Promise.all([L('40_d8391946-bd7d-4676-941a-6118045a1740.glb'),L('42_2e4fefee-3e99-4449-b43b-1f64f871d383.glb'),L('44_c8c3d4fb-da92-4012-9e68-190b153ff02a.glb')]);
+ const vx=-8,vz=-190,dep=(x,z)=>WATER-height(x,z);
+ const spot=(n,dmin,dmax,maxd,fn)=>{let k=0,g=0;while(k<n&&g++<n*80){const x=LX+(rnd()-.5)*LW,z=LZ+(rnd()-.5)*LD,d=dep(x,z);if(d<dmin||d>dmax||Math.hypot(x-vx,z-vz)>maxd)continue;fn(x,z);k++}};
+ if(bt){const P=norm(bt,5.0,0,true);spot(2,2.5,9,30,(x,z)=>{const m=P.clone(true);m.position.set(x,WATER-.1,z);m.rotation.y=rnd()*6.28;scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:0})})}
+ if(rd){const P=norm(rd,3.0,0,false,true);spot(70,.15,1.3,60,(x,z)=>{const m=P.clone(true);m.position.set(x,WATER-.3,z);m.rotation.y=rnd()*6.28;m.scale.setScalar(.7+rnd()*.8);scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:1})})}
+ if(sw){const P=norm(sw,1.4,0,true);spot(4,3,9,26,(x,z)=>{const m=P.clone(true);scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:2,cx:x,cz:z,r:2+rnd()*2.5,sp:.06+rnd()*.04})})}
 })();
 
 /* ---------------- camera path ---------------- */
@@ -455,6 +505,8 @@ function frame(){
  skyU.top.value.copy(A.top).lerp(B.top,k);skyU.hor.value.copy(A.hor).lerp(B.hor,k);scene.fog.color.copy(skyU.hor.value);
  tmpC.copy(A.sun).lerp(B.sun,k);dir.color.copy(tmpC);sun.material.color.copy(tmpC);dir.intensity=A.dir+(B.dir-A.dir)*k;
  tmp.copy(A.sd).lerp(B.sd,k).normalize();
+ skyU.sun.value.copy(tmp);skyU.sc.value.copy(tmpC);skyU.t.value=t;LK.sun.value.copy(tmp);LK.sunC.value.copy(tmpC);LK.skyH.value.copy(skyU.hor.value);LK.skyT.value.copy(skyU.top.value);LK.t.value=t;
+ lakeAnim.forEach(o=>{const m=o.m;if(o.k===0){m.position.y=WATER-.1+Math.sin(t*1.1+o.ph)*.05;m.rotation.z=Math.sin(t*.9+o.ph)*.03;m.rotation.x=Math.sin(t*.7+o.ph)*.02}else if(o.k===1){m.rotation.z=Math.sin(t*1.2+o.ph)*.035}else{const a=t*o.sp+o.ph,x=o.cx+Math.cos(a)*o.r,z=o.cz+Math.sin(a)*o.r;m.position.set(x,WATER-.04+Math.sin(t*2+o.ph)*.015,z);m.rotation.y=-a+Math.PI;m.rotation.z=Math.sin(t*1.6+o.ph)*.02}});
  sky.position.copy(camera.position);sun.position.copy(camera.position).addScaledVector(tmp,430);halo.position.copy(sun.position);
  dir.position.copy(camera.position).add(V(-40,65,45));dir.target.position.copy(camera.position).add(V(0,-10,-25));
  hemi.color.copy(skyU.top.value).lerp(white,.4);
@@ -470,7 +522,6 @@ function frame(){
  clouds.forEach((c,i)=>{c.position.x+=.012+(i%4)*.004;if(c.position.x>300)c.position.x=-300;c.material.color.copy(skyU.hor.value).lerp(white,.55)});
  dir.position.copy(camera.position).add(V(-40,65,45));
  {const fw=tmp2.clone().sub(camera.position).normalize();dir.target.position.copy(camera.position).addScaledVector(fw,32);dir.target.updateMatrixWorld()}
- {const lp=lake.geometry.attributes.position;for(let i=0;i<lp.count;i++){const x=lakeBase[i*3],y=lakeBase[i*3+1];lp.array[i*3+2]=Math.sin(x*.3+t*1.1)*.12+Math.cos(y*.35+t*.9)*.1}lp.needsUpdate=true;lake.geometry.computeVertexNormals()}
  {const pa=pg.attributes.position.array;for(let i=0;i<PN;i++){pa[i*3+1]-=.012+(i%5)*.002;pa[i*3]+=Math.sin(t*.3+i)*.01;if(pa[i*3+1]<0)pa[i*3+1]=30}pg.attributes.position.needsUpdate=true;pts.position.set(camera.position.x,camera.position.y-8,camera.position.z-20)}
  setCur(Math.max(0,Math.min(N-1,Math.round(f))));bar.style.transform='scaleX('+prog+')';
  gradeU.uT.value=t%10;
