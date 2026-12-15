@@ -8,7 +8,7 @@ const W=innerWidth/5,H=innerHeight;const r=new THREE.WebGLRenderer({antialias:tr
 const scenes=[];
 L.forEach(([n,u],i)=>{const s=new THREE.Scene();s.background=new THREE.Color(0xbcd0e6);s.add(new THREE.HemisphereLight(0xffffff,0x887766,2.2));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(3,5,4);s.add(d);
 new GLTFLoader().load(u,g=>{const o=g.scene;const bb=new THREE.Box3().setFromObject(o);const sz=bb.getSize(new THREE.Vector3());const c=bb.getCenter(new THREE.Vector3());const k=2.4/Math.max(sz.x,sz.y,sz.z);o.scale.setScalar(k);o.position.sub(c.multiplyScalar(k));const w=new THREE.Group();w.add(o);w.rotation.y=Math.PI/2;w.userData.keep=1;s.add(w);window['m_'+n]=[sz.x.toFixed(2),sz.y.toFixed(2),sz.z.toFixed(2)]},undefined,e=>console.error(n,e));
-const cam=new THREE.PerspectiveCamera(35,W/H,.1,50);cam.position.set(0,.5,6);scenes.push([s,cam,i])});
+const cam=new THREE.PerspectiveCamera(35,W/H,.1,50);cam.position.set(0,.3,13);scenes.push([s,cam,i])});
 function loop(t){requestAnimationFrame(loop);scenes.forEach(([s,c,i])=>{s.children.forEach(o=>{if(!o.userData.keep)0});r.setViewport(i*W,0,W,H);r.setScissor(i*W,0,W,H);r.render(s,c)})}
 loop();
 </script>
