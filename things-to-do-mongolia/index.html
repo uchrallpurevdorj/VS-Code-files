@@ -231,20 +231,41 @@ const doorTex=tex((g,w,h)=>{g.fillStyle='#c4361f';g.fillRect(0,0,w,h);g.strokeSt
  for(let k=0;k<3;k++){const cy=h*(.22+.28*k);g.beginPath();g.moveTo(w*.5,cy-30);g.lineTo(w*.5+30,cy);g.lineTo(w*.5,cy+30);g.lineTo(w*.5-30,cy);g.closePath();g.stroke();g.beginPath();g.arc(w*.5,cy,9,0,7);g.stroke()}
  g.beginPath();g.moveTo(w*.5,26);g.lineTo(w*.5,h-26);g.stroke()},256,384);
 const smokeSrc=[],gerList=[];
+const khee=(g,x0,y0,x1,y1,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;const h=y1-y0,st=h*1.15;for(let x=x0;x<x1;x+=st){g.beginPath();g.moveTo(x,y1);g.lineTo(x,y0);g.lineTo(x+h*.8,y0);g.lineTo(x+h*.8,y0+h*.65);g.lineTo(x+h*.3,y0+h*.65);g.lineTo(x+h*.3,y0+h*.35);g.lineTo(x+h*.55,y0+h*.35);g.stroke()}};
+const gerWallTex=tex((g,w,h)=>{g.fillStyle='#f4ecd8';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){g.fillStyle='rgba('+(140+Math.random()*70|0)+','+(125+Math.random()*60|0)+',95,'+Math.random()*.11+')';g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+ g.fillStyle='rgba(120,98,66,.22)';for(let k=0;k<6;k++)g.fillRect(k*w/6-1,0,3,h);
+ const bh=h*.17;g.fillStyle='#1b4aa0';g.fillRect(0,0,w,bh);g.fillStyle='#c4361f';g.fillRect(0,bh,w,6);g.fillStyle='#f2c14e';g.fillRect(0,bh+6,w,3);khee(g,6,bh*.2,w,bh*.82,'#f2c14e',4);
+ const sg=g.createLinearGradient(0,h*.8,0,h);sg.addColorStop(0,'rgba(80,60,35,0)');sg.addColorStop(1,'rgba(80,60,35,.45)');g.fillStyle=sg;g.fillRect(0,h*.8,w,h*.2)},1024,256);
+gerWallTex.wrapS=THREE.RepeatWrapping;
+const gerRoofTex=tex((g,w,h)=>{g.fillStyle='#efe5cb';g.fillRect(0,0,w,h);for(let i=0;i<8000;i++){g.fillStyle='rgba('+(140+Math.random()*70|0)+','+(125+Math.random()*60|0)+',95,'+Math.random()*.12+')';g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+ g.fillStyle='rgba(110,86,55,.5)';for(let k=0;k<12;k++)g.fillRect(k*w/12-1.5,0,4,h);
+ g.fillStyle='rgba(110,86,55,.3)';for(let k=0;k<3;k++)g.fillRect(0,h*(.25+.22*k),w,3);
+ g.fillStyle='#c4361f';g.fillRect(0,h-16,w,10);g.fillStyle='#1b4aa0';g.fillRect(0,h-6,w,6);g.fillStyle='#f2c14e';g.fillRect(0,h-20,w,4)},1024,256);
+const gerDoorTex=tex((g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#b22d1a');gr.addColorStop(1,'#8f2012');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.strokeStyle='#f2c14e';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.strokeStyle='#1b4aa0';g.lineWidth=6;g.strokeRect(26,26,w-52,h-52);
+ g.strokeStyle='#f2c14e';g.lineWidth=4;g.strokeRect(40,40,w-80,h-80);
+ g.beginPath();g.moveTo(w/2,40);g.lineTo(w/2,h-40);g.stroke();
+ for(let sx=0;sx<2;sx++){const cx=w*(sx?.75:.25);for(let k=0;k<3;k++){const cy=h*(.2+.3*k);g.strokeStyle='#f2c14e';g.lineWidth=4;g.beginPath();g.arc(cx,cy,22,0,7);g.stroke();g.strokeStyle='#1b4aa0';g.beginPath();for(let q=0;q<4;q++){const an=q*Math.PI/2;g.moveTo(cx,cy);g.quadraticCurveTo(cx+Math.cos(an)*30,cy+Math.sin(an)*30,cx+Math.cos(an+.7)*34,cy+Math.sin(an+.7)*34)}g.stroke()}}
+ g.fillStyle='#f2c14e';g.beginPath();g.arc(w/2-14,h*.55,6,0,7);g.arc(w/2+14,h*.55,6,0,7);g.fill()},256,384);
 function ger(s=1,smoke=false){const g=new THREE.Group();
- const wall=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.3,36),std(0xffffff,{map:feltTex}));wall.position.y=1.15;
- const roof=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.85,36,1,true),std(0xffffff,{map:roofTex,side:THREE.DoubleSide}));roof.position.y=2.3+.925;
- const rope1=new THREE.Mesh(new THREE.TorusGeometry(3.03,.05,6,40),std(0x7a2a1a));rope1.rotation.x=Math.PI/2;rope1.position.y=1.25;
- const rope2=new THREE.Mesh(new THREE.TorusGeometry(3.04,.07,6,40),std(0x1d4fa8));rope2.rotation.x=Math.PI/2;rope2.position.y=2.25;
- const eave=new THREE.Mesh(new THREE.TorusGeometry(3.55,.07,6,40),std(0xd8c9a4));eave.rotation.x=Math.PI/2;eave.position.y=2.32;
- const crown=new THREE.Mesh(new THREE.CylinderGeometry(.62,.8,.26,20),std(0x6e4526));crown.position.y=4.2;
- const crownR=new THREE.Mesh(new THREE.TorusGeometry(.62,.07,6,20),std(0xd1332a));crownR.rotation.x=Math.PI/2;crownR.position.y=4.34;
- const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,1.5,8),std(0x2b2724,{metalness:.4}));pipe.position.set(.9,4.1,0);pipe.rotation.z=-.06;
- const cap=new THREE.Mesh(new THREE.ConeGeometry(.2,.18,8),std(0x2b2724));cap.position.set(.87,4.92,0);
- const frame=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.95,.18),std(0x6e4526));frame.position.set(0,.98,2.98);
- const door=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.7),std(0xffffff,{map:doorTex}));door.position.set(0,.93,3.09);
- g.add(wall,roof,rope1,rope2,eave,crown,crownR,pipe,cap,frame,door);g.scale.setScalar(s);
- const sr=smoke?{g,p:new THREE.Vector3(.85,5,0)}:null;if(sr)smokeSrc.push(sr);gerList.push({g,sr});return g}
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(3,3.04,2.35,48),std(0xffffff,{map:gerWallTex}));wall.position.y=1.175;
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(3.62,1.8,48,1,true),std(0xffffff,{map:gerRoofTex,side:THREE.DoubleSide}));roof.position.y=2.3+.9;
+ const mk=(r,t,y,c)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,64),std(c));m.rotation.x=Math.PI/2;m.position.y=y;return m};
+ const ropes=[mk(3.04,.045,.55,0xf2eadb),mk(3.05,.06,1.15,0x1b4aa0),mk(3.05,.045,1.65,0xc4361f),mk(3.57,.085,2.3,0x6e4526)];
+ const ringM=std(0x6a4020);const ring=new THREE.Mesh(new THREE.TorusGeometry(.6,.1,8,28),ringM);ring.rotation.x=Math.PI/2;ring.position.y=4.16;
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(.58,24),new THREE.MeshBasicMaterial({color:0x120c08,side:THREE.DoubleSide}));disc.rotation.x=-Math.PI/2;disc.position.y=4.1;
+ const spokes=[];for(let k=0;k<4;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.07,.07),ringM);sp.position.y=4.16;sp.rotation.y=k*Math.PI/4;spokes.push(sp)}
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.72,.04,6,28),std(0xc4361f));rim.rotation.x=Math.PI/2;rim.position.y=4.02;
+ const poles=[];for(let k=0;k<16;k++){const a=k/16*6.283;const L=3.62;const pl=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.5,5),ringM);pl.position.set(Math.cos(a)*3.62,2.2,Math.sin(a)*3.62);pl.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);poles.push(pl)}
+ const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,1.5,8),std(0x2b2724,{metalness:.4}));pipe.position.set(.9,4.2,0);pipe.rotation.z=-.06;
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.2,.18,8),std(0x2b2724));cap.position.set(.87,5.02,0);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.0,.2),std(0x5c3a1c));frame.position.set(0,1.0,2.99);
+ const lint=new THREE.Mesh(new THREE.BoxGeometry(1.7,.14,.3),std(0xc4361f));lint.position.set(0,2.07,3.0);
+ const lint2=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.34),std(0xf2c14e));lint2.position.set(0,1.98,3.0);
+ const door=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.75),std(0xffffff,{map:gerDoorTex}));door.position.set(0,.95,3.1);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,.5),std(0x5c3a1c));step.position.set(0,.05,3.3);
+ g.add(wall,roof,...ropes,ring,disc,...spokes,rim,...poles,pipe,cap,frame,lint,lint2,door,step);g.scale.setScalar(s);
+ const sr=smoke?{g,p:new THREE.Vector3(.87,5.05,0)}:null;if(sr)smokeSrc.push(sr);gerList.push({g,sr});return g}
 const flagMats=[0xd1332a,0x1d4fa8,0xf2c14e],flags=[];
 const flagTex=tex((g,w,h)=>{const R='#c4272f',B='#015197',Y='#f9cf02';g.fillStyle=R;g.fillRect(0,0,w/3,h);g.fillStyle=B;g.fillRect(w/3,0,w/3,h);g.fillStyle=R;g.fillRect(2*w/3,0,w/3,h);
  const cx=w/6,u=h/100;g.fillStyle=Y;g.strokeStyle=Y;
@@ -392,7 +413,7 @@ const swap=(grp,proto)=>{grp.children.forEach(c=>{if(!c.userData.rider)c.visible
 (async()=>{
  const loadJR=()=>new Promise(r=>new GLTFLoader().load('https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_152613_77664407-a4d9-4ef8-9e2b-a17352cc40f0.glb',g=>r(g.scene),undefined,()=>r(null)));
  const [pg,ph,pc,ps,pe,pj]=await Promise.all(['ger','horse','camel','sheep','eagle'].map(loadGLB).concat([loadJR()]));
- if(pg){const P=norm(pg,7.4,GYAW.ger,false);gerList.forEach(({g,sr})=>{swap(g,P);if(sr)sr.p.set(.3,P.userData.h*.98,0)})}
+ if(false&&pg){const P=norm(pg,7.4,GYAW.ger,false);gerList.forEach(({g,sr})=>{swap(g,P);if(sr)sr.p.set(.3,P.userData.h*.98,0)})}
  if(ps){const P=norm(ps,1.5,GYAW.sheep,true);sheep.forEach(o=>swap(o.g,P))}
  if(false&&pj){const P=norm(pj,3.7,0,true);horses.forEach(({h})=>{swap(h,P);h.children.forEach(c=>{if(c.userData.rider)c.visible=false})})}
  else if(ph){const P=norm(ph,3.0,GYAW.horse,true);horses.forEach(({h})=>{swap(h,P);const dy=P.userData.h*.64+.35-(1.95+1.05);h.children.forEach(c=>{if(c.userData.rider){c.position.y+=dy}})})}
