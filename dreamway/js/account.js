@@ -2,7 +2,7 @@ import { renderPay } from './pay.js?v=4';
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
-let PROF = {}, ENR = [], TESTS = [], LES = null, SCH = null;
+let PROF = {}, ENR = [], TESTS = [], LES = null, SCH = null, RANK = null;
 const KR = { basic: '가나다', intensive: '시험', online: '온라인' };
 
 async function loadProfile() {
@@ -115,6 +115,7 @@ async function loadRank() {
   const pct = c.next ? Math.max(4, Math.round((w - c.t[0]) / (c.next[0] - c.t[0]) * 100)) : 100;
   const board = L.filter(v => v.points > 0), place = st && pts > 0 ? 1 + board.filter(v => v.points > pts).length : 0;
   const wk = DW.weekKey(), wkPts = st && st.wk === wk ? st.wkPts : 0;
+  RANK = { c, w, pts, place, total: board.length, has: !!st }; if ($('#srow').children.length) drawHome();
   $('#pRank').classList.remove('hidden');
   $('#pRank').innerHTML = `<span class="rk__ic">${c.t[2]}</span><span class="rk__b"><b>${c.t[1]}</b><small>${w} үг · ${pts} оноо${place ? ' · #' + place : ''}</small><i class="rk__bar"><u style="width:${pct}%"></u></i></span>`;
   $('#rankCard').innerHTML = st ? `
@@ -176,8 +177,9 @@ function drawHome() {
   const best = TESTS.length ? Math.round(Math.max(...TESTS.map(pctOf)) * 100) : null;
   const dn = LES ? LES.L.filter(l => LES.done.has(l.id)).length : 0, tot = LES ? LES.L.length : 0;
   const tile = (tab, k, v, sub, cls = '') => `<button class="stile stile--a ${cls}" data-go="${tab}"><small>${k}</small><b>${v}</b><span>${sub}</span></button>`;
-  $('#srow').innerHTML =
-    tile('tests', 'Шалгалт', TESTS.length ? TESTS.length + ' удаа' : '—', best === null ? 'Тест өгөөгүй' : `Хамгийн өндөр ${best}%`)
+  const rk = RANK ? `<button class="stile stile--a rk-tile" data-href="../vocab/"><small>Миний цол</small><b>${RANK.c.t[2]} ${RANK.c.t[1]}</b><span>${RANK.has ? `${RANK.w} үг · ${RANK.pts} оноо${RANK.place ? ' · #' + RANK.place + ' / ' + RANK.total : ''}` : 'Чэллэнж хийж эхлээрэй'}</span></button>` : '';
+  $('#srow').innerHTML = rk
+    + tile('tests', 'Шалгалт', TESTS.length ? TESTS.length + ' удаа' : '—', best === null ? 'Тест өгөөгүй' : `Хамгийн өндөр ${best}%`)
     + tile('pay', 'Төлбөр', ENR.length ? `${paid} / ${ENR.length}` : '—', !ENR.length ? 'Бүртгэлгүй' : due ? `${due} үлдэгдэлтэй` : 'Бүгд төлөгдсөн', due ? 'red' : 'ok')
     + tile('sch', 'Хуваарь', SCH && SCH.mine.length ? SCH.mine.length + ' анги' : '—', SCH && SCH.mine.length ? (() => { const n = SCH.mine.map(DW.nextLesson).filter(Boolean).sort()[0]; return n ? 'Дараагийн хичээл ' + n.slice(5).replace('-', '/') : 'Хуваарьтай'; })() : 'Анги оноогдоогүй')
     + tile('les', 'Хичээл', LES && LES.courses.length ? `${dn} / ${tot}` : '🔒', LES && LES.courses.length ? 'Үзсэн хичээл' : 'Төлбөрийн дараа нээгдэнэ')
@@ -195,7 +197,7 @@ function showTab(t, push) {
   document.querySelectorAll('#anav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   if (push) history.replaceState(null, '', t === 'home' ? location.pathname + location.search : '#' + t);
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-go]'); if (!b) return; showTab(b.dataset.tab || b.dataset.go, true); scrollTo({ top: 0, behavior: 'smooth' }); });
+document.addEventListener('click', e => { const h = e.target.closest('[data-href]'); if (h) { location.href = h.dataset.href; return; } const b = e.target.closest('[data-tab],[data-go]'); if (!b) return; showTab(b.dataset.tab || b.dataset.go, true); scrollTo({ top: 0, behavior: 'smooth' }); });
 addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 const safe = (f, el) => f().catch(e => { console.error(e); if (el) $(el).innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });

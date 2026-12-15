@@ -1137,3 +1137,5 @@ html:not(.auth-ready) .nav__cta [data-auth],html:not(.auth-ready) .menu [data-au
 @media(max-width:700px){.msgr--page{border-radius:16px;height:calc(100dvh - 170px);min-height:420px;width:100%}.mpg{padding-top:14px}}
 .mpg{padding-top:104px}.mpg__top h2{font-size:26px;line-height:1.2}
 @media(max-width:700px){.mpg{padding-top:92px}.mpg__top h2{font-size:22px}}
+
+.rk-tile{background:linear-gradient(135deg,#eef3ff,#fff)!important;border-color:#c9d8f5!important}.rk-tile b{font-size:17px!important}
