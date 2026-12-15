@@ -430,7 +430,7 @@ const lakeAnim=[];
 
 /* ---- far snow-capped ridges (layers fade into the horizon haze) ---- */
 const ridgeG=new THREE.Group();scene.add(ridgeG);
-[[440,100,.6,0],[405,76,.4,1.7],[372,56,.2,3.1]].forEach(([R,A,hz,ph])=>{
+[[440,100,.5,0],[405,76,.32,1.7],[372,56,.16,3.1]].forEach(([R,A,hz,ph])=>{
  const S=420,pos=[],ang=[],idx=[];
  for(let i=0;i<=S;i++){const a=i/S*Math.PI*2;let h=.5+.28*Math.sin(a*3+ph)+.2*Math.sin(a*7+ph*2.1)+.12*Math.sin(a*13+ph*.7)+.08*Math.sin(a*29+ph*3)+.05*Math.sin(a*53+ph);
   h=Math.pow(Math.max(.04,h),1.4)*A*1.3;const x=Math.cos(a)*R,z=Math.sin(a)*R;pos.push(x,-30,z,x,h,z);ang.push(a,a)}
@@ -440,9 +440,9 @@ const ridgeG=new THREE.Group();scene.add(ridgeG);
   vertexShader:'varying float vY,vA;attribute float ang;void main(){vY=position.y;vA=ang;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform vec3 hor;uniform float A,hz;varying float vY,vA;
 float hs(float x){return fract(sin(x*127.1)*43758.5453);}
-void main(){float rel=vY/A;vec3 rock=mix(vec3(.16,.24,.36),vec3(.36,.43,.52),clamp(rel,0.,1.));
- float nzz=sin(vA*37.+rel*9.)*.5+sin(vA*91.-rel*14.)*.3+sin(vA*173.+rel*23.)*.2;float sn=smoothstep(.92,1.12,rel+nzz*.1)*(1.-.35*smoothstep(.0,.6,sin(vA*57.+rel*6.)*.5+.5));vec3 col=mix(rock,vec3(.93,.95,.98),sn);col*=.82+.18*sin(vA*220.+rel*17.);
- float low=1.-smoothstep(-30.,A*.4,vY);float haze=clamp(hz+low*.9,0.,1.);col=mix(col,hor+vec3(.03),haze);gl_FragColor=vec4(col,1.);}`}));
+void main(){float rel=vY/A;vec3 rock=mix(vec3(.10,.19,.31),vec3(.30,.38,.49),clamp(rel,0.,1.));
+ float nzz=sin(vA*37.+rel*9.)*.5+sin(vA*91.-rel*14.)*.3+sin(vA*173.+rel*23.)*.2;float sn=smoothstep(.92,1.12,rel+nzz*.1)*(1.-.35*smoothstep(.0,.6,sin(vA*57.+rel*6.)*.5+.5));vec3 col=mix(rock,vec3(.93,.95,.98),sn);
+ float low=1.-smoothstep(-30.,A*.4,vY);float haze=clamp(hz+low*.95,0.,1.);col=mix(col,hor+vec3(.03),haze);gl_FragColor=vec4(col,1.);}`}));
  m.frustumCulled=false;ridgeG.add(m)});
 
 /* ---- lakeshore scene: car + fishermen (Higgsfield) ---- */
@@ -453,8 +453,8 @@ void main(){float rel=vY/A;vec3 rock=mix(vec3(.16,.24,.36),vec3(.36,.43,.52),cla
  const vx=-8,vz=-190,nearG=(x,z)=>gerList.some(({g})=>Math.hypot(g.position.x-x,g.position.z-z)<9);
  let best=null;for(let g=0;g<6000&&!best;g++){const x=LX+(rnd()-.5)*LW,z=LZ+(rnd()-.5)*LD,h=height(x,z),d=h-WATER;if(d<.5||d>1.6||Math.hypot(x-vx,z-vz)>38||nearG(x,z))continue;if(Math.abs(height(x+3,z)-h)+Math.abs(height(x,z+3)-h)>1.3)continue;best={x,z}}
  if(!best)return;const nx=LX-best.x,nz=LZ-best.z,nl=Math.hypot(nx,nz),ux=nx/nl,uz=nz/nl,tx=-uz,tz=ux;
- if(car){const P=norm(car,5.0,0,true),m=place(P.clone(true),best.x,best.z,Math.atan2(-nx,-nz),1);m.position.y-=.05}
- if(man){const P=norm(man,2.0,0,false,true);[[7,3.2,1],[8.7,3.6,.94]].forEach(([a,b,sc])=>{const x=best.x+tx*a+ux*b,z=best.z+tz*a+uz*b,m=P.clone(true);m.position.set(x,Math.max(height(x,z),WATER-.15),z);m.rotation.y=Math.atan2(ux,uz);m.scale.setScalar(sc);scene.add(m)})}
+ if(car){const P=norm(car,6.8,0,true),m=place(P.clone(true),best.x,best.z,Math.atan2(-nx,-nz),1);m.position.y-=.05}
+ if(man){const P=norm(man,2.8,0,false,true);[[7,3.2,1],[8.7,3.6,.94]].forEach(([a,b,sc])=>{const x=best.x+tx*a+ux*b,z=best.z+tz*a+uz*b,m=P.clone(true);m.position.set(x,Math.max(height(x,z),WATER-.15),z);m.rotation.y=Math.atan2(ux,uz);m.scale.setScalar(sc);scene.add(m)})}
 })();
 
 /* ---------------- camera path ---------------- */
