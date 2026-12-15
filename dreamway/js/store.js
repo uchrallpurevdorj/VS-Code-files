@@ -148,6 +148,18 @@ function demoBackend() {
     async cVote(pid, uid, opt) { const a = ls.get('cvotes', {}); a[pid] = a[pid] || {}; if (opt === null) delete a[pid][uid]; else a[pid][uid] = opt; ls.set('cvotes', a); },
     async cComments(pid) { return (ls.get('ccom', {})[pid] || []).slice().sort((a, b) => a.createdAt - b.createdAt); },
     async cComment(pid, c) { const a = ls.get('ccom', {}); (a[pid] = a[pid] || []).push({ ...c, id: 'm' + Date.now().toString(36), createdAt: Date.now() }); ls.set('ccom', a); },
+    async cUserPosts(uid) { return Object.values(ls.get('cposts', {})).filter(p => p.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
+    // ---- Хувийн чат (demo) ----
+    chatId(a, b) { return [a, b].sort().join('_'); },
+    async chatList(uid) { const c = ls.get('chats', {}); return Object.keys(c).filter(k => c[k].members.includes(uid)).map(k => ({ id: k, ...c[k] })).sort((a, b) => b.lastAt - a.lastAt); },
+    async chatMsgs(cid) { return (ls.get('cmsgs', {})[cid] || []).slice(-150); },
+    async chatSend(me, other, text) {
+      const cid = DW.chatId(me.uid, other.uid), c = ls.get('chats', {}), now = Date.now();
+      const cur = c[cid] || { members: [me.uid, other.uid].sort(), names: { [me.uid]: me.name, [other.uid]: other.name }, seen: {} };
+      c[cid] = { ...cur, last: text.slice(0, 120), lastAt: now, lastBy: me.uid, seen: { ...cur.seen, [me.uid]: now } }; ls.set('chats', c);
+      const m = ls.get('cmsgs', {}); (m[cid] = m[cid] || []).push({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), uid: me.uid, text, createdAt: now }); ls.set('cmsgs', m);
+    },
+    async chatSeen(cid, uid) { const c = ls.get('chats', {}); if (c[cid]) { c[cid].seen = { ...c[cid].seen, [uid]: Date.now() }; ls.set('chats', c); } },
     async cDelComment(pid, cid) { const a = ls.get('ccom', {}); a[pid] = (a[pid] || []).filter(c => c.id !== cid); ls.set('ccom', a); },
   };
   function seedQ() { const qs = {}; (window.DW_QSEED || []).forEach((q, i) => { const id = 'qs' + i; qs[id] = { ...q, id, published: true, createdAt: Date.now() + i, updatedAt: Date.now() }; }); if (Object.keys(qs).length) ls.set('questions', qs); return qs; }
@@ -379,6 +391,27 @@ async function firebaseBackend(cfg) {
     },
     async cComment(pid, c) { await F.addDoc(F.collection(db, 'cposts', pid, 'comments'), { ...c, uid: auth.currentUser.uid, createdAt: F.serverTimestamp() }); },
     async cDelComment(pid, cid) { await F.deleteDoc(F.doc(db, 'cposts', pid, 'comments', cid)); },
+    async cUserPosts(uid) {
+      const q = await F.getDocs(F.query(F.collection(db, 'cposts'), F.where('uid', '==', uid)));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt) || Date.now() })).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    // ---- Хувийн чат ----
+    chatId(a, b) { return [a, b].sort().join('_'); },
+    async chatList(uid) {
+      const q = await F.getDocs(F.query(F.collection(db, 'chats'), F.where('members', 'array-contains', uid)));
+      return q.docs.map(d => { const x = d.data(), seen = {}; Object.keys(x.seen || {}).forEach(k => seen[k] = ms(x.seen[k])); return { ...x, seen, id: d.id, lastAt: ms(x.lastAt) || Date.now() }; }).sort((a, b) => b.lastAt - a.lastAt);
+    },
+    async chatMsgs(cid) {
+      const q = await F.getDocs(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('createdAt', 'desc'), F.limit(150)));
+      return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt) || Date.now() })).reverse();
+    },
+    async chatSend(me, other, text) {
+      const cid = DW.chatId(me.uid, other.uid), ref = F.doc(db, 'chats', cid), snap = await F.getDoc(ref), last = text.slice(0, 120);
+      if (snap.exists()) await F.updateDoc(ref, { last, lastAt: F.serverTimestamp(), lastBy: me.uid, ['seen.' + me.uid]: F.serverTimestamp() });
+      else await F.setDoc(ref, { members: [me.uid, other.uid].sort(), names: { [me.uid]: me.name, [other.uid]: other.name }, last, lastAt: F.serverTimestamp(), lastBy: me.uid, seen: { [me.uid]: F.serverTimestamp() } });
+      await F.addDoc(F.collection(db, 'chats', cid, 'msgs'), { uid: me.uid, text, createdAt: F.serverTimestamp() });
+    },
+    async chatSeen(cid, uid) { try { await F.updateDoc(F.doc(db, 'chats', cid), { ['seen.' + uid]: F.serverTimestamp() }); } catch (e) { /* чат үүсээгүй */ } },
   };
 }
 

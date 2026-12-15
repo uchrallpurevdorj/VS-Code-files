@@ -26,6 +26,7 @@ const ICON = {
   chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
   dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
 };
+const UA = x => `data-u="${DW.esc(x.uid || '')}" data-n="${DW.esc(x.name || '')}" data-r="${DW.esc(x.role || '')}"`;
 const badge = r => r === 'student' ? '' : `<span class="rbadge rb-${r}">${DW.ROLES[r]}</span>`;
 const linkify = t => DW.esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
 
@@ -120,8 +121,8 @@ function card(p) {
   const n = (p.imgs || []).length;
   return `<article class="panel cpost${p.pinned ? ' is-pin' : ''}" data-id="${DW.esc(p.id)}">
     ${p.pinned ? '<div class="cpin-tag">📌 Pin хийсэн</div>' : ''}
-    <header class="cpost__h"><span class="cav cav--${p.role}">${DW.esc(DW.initials(p))}</span>
-      <div><b>${DW.esc(p.name || 'Хэрэглэгч')}</b> ${badge(p.role)}<small class="muted">${DW.ago(p.createdAt)} · ${DW.CCATS[p.cat] || ''}</small></div>
+    <header class="cpost__h"><span class="cav cav--${p.role} ulink" ${UA(p)}>${DW.esc(DW.initials(p))}</span>
+      <div><b class="ulink" ${UA(p)}>${DW.esc(p.name || 'Хэрэглэгч')}</b> ${badge(p.role)}<small class="muted">${DW.ago(p.createdAt)} · ${DW.CCATS[p.cat] || ''}</small></div>
       ${canDel || staff ? `<div class="cmenu"><button class="cbtn cbtn--i" data-menu aria-label="Цэс">${ICON.dots}</button><div class="cmenu__l hidden">
         ${staff ? `<button data-pin>${p.pinned ? 'Pin болиулах' : '📌 Pin хийх'}</button>` : ''}${canDel ? '<button data-del class="danger">Устгах</button>' : ''}</div></div>` : ''}
     </header>
@@ -206,7 +207,7 @@ async function loadComs(p) {
   let cs = [];
   try { cs = await DW.cComments(p.id); } catch (err) { box.innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; return; }
   if (META[p.id]) { META[p.id].comments = cs.length; paintMeta(p); }
-  box.innerHTML = cs.map(c => `<div class="ccom"><span class="cav cav--sm cav--${c.role}">${DW.esc(DW.initials(c))}</span><div class="ccom__b"><b>${DW.esc(c.name)}</b> ${badge(c.role)}<small class="muted">${DW.ago(c.createdAt)}</small><p>${linkify(c.text)}</p></div>${c.uid === ME.uid || staff ? `<button class="link" data-dcom="${DW.esc(c.id)}" aria-label="Устгах">×</button>` : ''}</div>`).join('')
+  box.innerHTML = cs.map(c => `<div class="ccom"><span class="cav cav--sm cav--${c.role} ulink" ${UA(c)}>${DW.esc(DW.initials(c))}</span><div class="ccom__b"><b class="ulink" ${UA(c)}>${DW.esc(c.name)}</b> ${badge(c.role)}<small class="muted">${DW.ago(c.createdAt)}</small><p>${linkify(c.text)}</p></div>${c.uid === ME.uid || staff ? `<button class="link" data-dcom="${DW.esc(c.id)}" aria-label="Устгах">×</button>` : ''}</div>`).join('')
     + `<form class="ccom__f"><span class="cav cav--sm">${DW.esc(DW.initials(ME))}</span><input maxlength="2000" placeholder="Коммент бичих…" required><button class="btn">Илгээх</button></form>`;
   box.querySelector('form').onsubmit = async ev => {
     ev.preventDefault(); const inp = ev.target.querySelector('input'), t = inp.value.trim(); if (!t) return;
@@ -219,8 +220,10 @@ async function loadComs(p) {
 // ---------- Sidebar ----------
 DW.listTeachers().then(t => {
   $('#sTeach').textContent = t.length;
-  $('#teachers').innerHTML = t.map(x => `<div class="cteach__r"><span class="cav cav--sm cav--teacher">${DW.esc(DW.initials(x))}</span><b>${DW.esc(x.name || x.email)}</b></div>`).join('') || '<p class="muted" style="margin:0">Багш нэмэгдээгүй байна.</p>';
+  $('#teachers').innerHTML = t.map(x => `<div class="cteach__r ulink" data-u="${DW.esc(x.uid)}" data-n="${DW.esc(x.name || x.email)}" data-r="teacher"><span class="cav cav--sm cav--teacher">${DW.esc(DW.initials(x))}</span><b>${DW.esc(x.name || x.email)}</b></div>`).join('') || '<p class="muted" style="margin:0">Багш нэмэгдээгүй байна.</p>';
 }).catch(() => $('#teachBox').classList.add('hidden'));
 
 try { await loadFeed(); }
 catch (err) { $('#feed').innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; }
+
+import('./cprofile.js?v=42').then(m => m.init(ME)).catch(e => console.error('cprofile', e));

@@ -291,6 +291,32 @@ service cloud.firestore {
       }
     }
 
+    // Хувийн чат: зөвхөн 2 оролцогч. id = хоёр uid-г цагаан толгойн дарааллаар «_»-ээр холбосон
+    match /chats/{cid} {
+      allow get: if member() && (resource == null || request.auth.uid in resource.data.members);
+      allow list: if member() && request.auth.uid in resource.data.members;
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['members', 'names', 'last', 'lastAt', 'lastBy', 'seen'])
+        && request.resource.data.members is list && request.resource.data.members.size() == 2
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && cid == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.lastBy == request.auth.uid
+        && okStr(request.resource.data.last, 120);
+      allow update: if member() && request.auth.uid in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastAt', 'lastBy', 'seen'])
+        && okStr(request.resource.data.last, 120)
+        && request.resource.data.seen.diff(resource.data.seen).affectedKeys().hasOnly([request.auth.uid])
+        && (request.resource.data.lastBy == resource.data.lastBy || request.resource.data.lastBy == request.auth.uid);
+      match /msgs/{mid} {
+        allow read: if member() && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members;
+        allow create: if member() && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
+          && request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000;
+      }
+    }
+
     // Community-ийн зураг: утсан дээр шахсан JPEG (data URL), нэг баримтад нэг зураг
     match /cimgs/{id} {
       allow read: if member();
