@@ -99,6 +99,7 @@ export function init(ME) {
     DW.chatSeen(DW.chatId(ME.uid, o.uid), ME.uid).then(() => { const c = CH.find(x => x.id === DW.chatId(ME.uid, o.uid)); if (c) { c.seen = { ...(c.seen || {}), [ME.uid]: Date.now() }; paintBadge(); paintList(); } });
   }
   async function openMsgr(o) {
+    location.href = '../messages/' + (o ? `?u=${encodeURIComponent(o.uid)}&n=${encodeURIComponent(o.name || '')}` : ''); return;
     mOvl.classList.remove('hidden'); document.body.style.overflow = 'hidden';
     if (!CH.length) await loadList(); paintList();
     if (!o) { msgr.classList.remove('thread'); $('#mR').innerHTML = '<p class="msgr__e">Чат сонгоно уу.</p>'; return; }
@@ -111,5 +112,6 @@ export function init(ME) {
   mOvl.addEventListener('click', e => { if (e.target === mOvl) closeMsgr(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeMsgr(); gOvl.classList.add('hidden'); pOvl.classList.add('hidden'); } });
   $('#msgBtn').onclick = () => openMsgr(null);
-  loadList().then(() => { if (new URLSearchParams(location.search).get('msg')) openMsgr(null); }); listTimer = setInterval(() => { if (!document.hidden && mOvl.classList.contains('hidden')) loadList(); }, 20000);
+  if (new URLSearchParams(location.search).get('msg')) openMsgr(null);
+  try { DW.chatWatchList(ME.uid, L => { CH = L; paintBadge(); }); } catch (e) { console.warn(e); }
 }

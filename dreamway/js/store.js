@@ -150,6 +150,8 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async cVote(pid, uid, opt) { const a = ls.get('cvotes', {}); a[pid] = a[pid] || {}; if (opt === null) delete a[pid][uid]; else a[pid][uid] = opt; ls.set('cvotes', a); },
     async cComments(pid) { return (ls.get('ccom', {})[pid] || []).slice().sort((a, b) => a.createdAt - b.createdAt); },
     async cComment(pid, c) { const a = ls.get('ccom', {}); (a[pid] = a[pid] || []).push({ ...c, id: 'm' + Date.now().toString(36), createdAt: Date.now() }); ls.set('ccom', a); },
+    chatWatchList(uid, cb) { let t = 0; const run = () => DW.chatList(uid).then(cb).catch(() => {}); run(); t = setInterval(run, 1500); return () => clearInterval(t); },
+    chatWatchMsgs(cid, cb) { let t = 0; const run = () => DW.chatMsgs(cid).then(cb).catch(() => {}); run(); t = setInterval(run, 1200); return () => clearInterval(t); },
     async cSyncMembers() {},
     async chatUnread(uid) { return (await DW.chatList(uid)).filter(c => c.lastBy !== uid && c.lastAt > ((c.seen || {})[uid] || 0)).length; },
     async cJoin(me) { const m = ls.get('cmembers', {}); m[me.uid] = { name: me.name, role: me.role, at: (m[me.uid] || {}).at || Date.now() }; ls.set('cmembers', m); },
@@ -404,6 +406,16 @@ async function firebaseBackend(cfg) {
     },
     async cComment(pid, c) { await F.addDoc(F.collection(db, 'cposts', pid, 'comments'), { ...c, uid: auth.currentUser.uid, createdAt: F.serverTimestamp() }); },
     async cDelComment(pid, cid) { await F.deleteDoc(F.doc(db, 'cposts', pid, 'comments', cid)); },
+    chatWatchList(uid, cb, onErr) {
+      return F.onSnapshot(F.query(F.collection(db, 'chats'), F.where('members', 'array-contains', uid)), snap => cb(snap.docs.map(d => {
+        const x = d.data({ serverTimestamps: 'estimate' }), seen = {}; Object.keys(x.seen || {}).forEach(k => seen[k] = ms(x.seen[k]));
+        return { ...x, seen, id: d.id, lastAt: ms(x.lastAt) || Date.now() };
+      }).sort((a, b) => b.lastAt - a.lastAt)), e => onErr && onErr(e));
+    },
+    chatWatchMsgs(cid, cb, onErr) {
+      return F.onSnapshot(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('createdAt', 'desc'), F.limit(150)),
+        snap => cb(snap.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, id: d.id, createdAt: ms(x.createdAt) || Date.now() }; }).reverse()), e => onErr && onErr(e));
+    },
     async cSyncMembers() {
       const [acc, users, teachers, mem] = await Promise.all([F.getDocs(F.collection(db, 'access')), DW.allUsers(), DW.listTeachers(), F.getDocs(F.collection(db, 'cmembers'))]);
       const have = new Set(mem.docs.map(d => d.id)), isT = new Set(teachers.map(t => t.uid)), U = {}; users.forEach(u => { U[u.uid] = u; });
@@ -611,8 +623,28 @@ DW.render = txt => {
 // Нэвтрэлт сэргээгдэхээс өмнө толгой хэсэгт «Нэвтрэх» түр гялсхаад байхгүйн тулд
 // auth бэлэн болтол товчийг нуух (4 сек-д бэлэн болохгүй бол ямар ч тохиолдолд харуулна).
 setTimeout(() => document.documentElement.classList.add('auth-ready'), 4000);
+// «Мессеж» холбоос + уншаагүй тоо (бүх хуудсанд, шууд шинэчлэгдэнэ). Community-ийн гишүүн биш бол нуугдана
+let MSG_UN = null, MSG_UID = null;
+function msgNav() {
+  document.querySelectorAll('.nav__links, .menu').forEach(n => {
+    let m = n.querySelector('[data-msg]');
+    if (DW.user && !m && !/\/messages\/?$/.test(location.pathname + '')) { /* үргэлж харуулна */ }
+    if (DW.user && !m) { m = document.createElement('a'); m.dataset.msg = ''; m.href = base() + 'messages/'; m.className = 'nav__m hidden'; m.innerHTML = 'Мессеж<i class="nvb hidden"></i>'; const c = n.querySelector('[data-com]'); c ? c.after(m) : n.append(m); }
+    if (!DW.user && m) m.remove();
+  });
+  if (!DW.user) { if (MSG_UN) MSG_UN(); MSG_UN = null; MSG_UID = null; return; }
+  if (MSG_UID === DW.user.uid) return;
+  if (MSG_UN) MSG_UN(); MSG_UID = DW.user.uid; const uid = DW.user.uid;
+  const paint = L => {
+    const n = L.filter(c => c.lastBy !== uid && c.lastAt > ((c.seen || {})[uid] || 0)).length;
+    document.querySelectorAll('[data-msg]').forEach(a => { a.classList.remove('hidden'); const b = a.querySelector('.nvb'); b.textContent = n; b.classList.toggle('hidden', !n); });
+    document.dispatchEvent(new CustomEvent('dw:unread', { detail: n }));
+  };
+  try { MSG_UN = DW.chatWatchList(uid, paint, () => { document.querySelectorAll('[data-msg]').forEach(a => a.classList.add('hidden')); }); } catch (e) { /* гишүүн биш */ }
+}
 function paintNav() {
   document.documentElement.classList.add('auth-ready');
+  setTimeout(msgNav, 0);
   // Нэвтэрсэн үед дээд цэсний «Бүртгүүлэх» (сургалтад бүртгүүлэх) товчийг тохируулна: админд нууна
   document.querySelectorAll('.nav__cta .btn--accent[href$="enroll/"], .menu .btn--accent[href$="enroll/"]').forEach(a => {
     a.classList.toggle('hidden', !!DW.isAdmin);

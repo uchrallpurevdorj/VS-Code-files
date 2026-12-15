@@ -1126,3 +1126,14 @@ html:not(.auth-ready) .nav__cta [data-auth],html:not(.auth-ready) .menu [data-au
 .ctool__b .msgbtn__n{position:static;margin-left:2px}
 .msgnote{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:#fff4e5;border:1px solid #f3d98b;text-decoration:none;color:var(--tp);margin-bottom:16px}
 .msgnote.hidden{display:none}.msgnote span{font-size:22px}.msgnote b{flex:1;font:800 15px var(--font)}.msgnote em{font-style:normal;font-weight:800;color:var(--primary)}
+
+/* v45: мессеж хуудас */
+.mpg{padding:28px 0 40px}.mpg__top{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}.mpg__top h2{margin:0}
+.msgr--page{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-height:460px;box-shadow:none;border:1px solid var(--border)}
+.msgr--page.hidden{display:none}
+.msgr--page .msgr__h{padding-right:16px}
+.nav__m{position:relative}.nvb{font-style:normal;display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--accent);color:#fff;font:900 11px var(--font);vertical-align:middle}.nvb.hidden{display:none}
+.nav__m.hidden{display:none}
+@media(max-width:700px){.msgr--page{border-radius:16px;height:calc(100dvh - 170px);min-height:420px;width:100%}.mpg{padding-top:14px}}
+.mpg{padding-top:104px}.mpg__top h2{font-size:26px;line-height:1.2}
+@media(max-width:700px){.mpg{padding-top:92px}.mpg__top h2{font-size:22px}}
