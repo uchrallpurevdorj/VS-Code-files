@@ -118,7 +118,7 @@ body{background:#0a0e18;color:var(--bone);font:13px/1.55 var(--mono);-webkit-fon
 <script type="importmap">{"imports":{"three":"./js/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {EffectComposer,RenderPass,UnrealBloomPass,ShaderPass,OutputPass} from './js/post.js';
+import {EffectComposer,RenderPass,UnrealBloomPass,ShaderPass,OutputPass,GLTFLoader} from './js/post.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const stops=$$('.stop'),N=stops.length;
 
@@ -192,7 +192,7 @@ const roofTex=tex((g,w,h)=>{g.fillStyle='#e8dcc0';g.fillRect(0,0,w,h);for(let i=
 const doorTex=tex((g,w,h)=>{g.fillStyle='#c4361f';g.fillRect(0,0,w,h);g.strokeStyle='#f2c14e';g.lineWidth=7;g.strokeRect(10,10,w-20,h-20);g.strokeStyle='#1d4fa8';g.lineWidth=5;g.strokeRect(26,26,w-52,h-52);g.strokeStyle='#f2c14e';g.lineWidth=5;
  for(let k=0;k<3;k++){const cy=h*(.22+.28*k);g.beginPath();g.moveTo(w*.5,cy-30);g.lineTo(w*.5+30,cy);g.lineTo(w*.5,cy+30);g.lineTo(w*.5-30,cy);g.closePath();g.stroke();g.beginPath();g.arc(w*.5,cy,9,0,7);g.stroke()}
  g.beginPath();g.moveTo(w*.5,26);g.lineTo(w*.5,h-26);g.stroke()},256,384);
-const smokeSrc=[];
+const smokeSrc=[],gerList=[];
 function ger(s=1,smoke=false){const g=new THREE.Group();
  const wall=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.3,36),std(0xffffff,{map:feltTex}));wall.position.y=1.15;
  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.85,36,1,true),std(0xffffff,{map:roofTex,side:THREE.DoubleSide}));roof.position.y=2.3+.925;
@@ -206,7 +206,7 @@ function ger(s=1,smoke=false){const g=new THREE.Group();
  const frame=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.95,.18),std(0x6e4526));frame.position.set(0,.98,2.98);
  const door=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.7),std(0xffffff,{map:doorTex}));door.position.set(0,.93,3.09);
  g.add(wall,roof,rope1,rope2,eave,crown,crownR,pipe,cap,frame,door);g.scale.setScalar(s);
- if(smoke)smokeSrc.push({g,p:new THREE.Vector3(.85,5,0)});return g}
+ const sr=smoke?{g,p:new THREE.Vector3(.85,5,0)}:null;if(sr)smokeSrc.push(sr);gerList.push({g,sr});return g}
 const flagMats=[0xd1332a,0x1d4fa8,0xf2c14e],flags=[];
 function flag(i){const g=new THREE.Group(),pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,9,8),std(0xe8e0cf));pole.position.y=4.5;
  const tip=new THREE.Mesh(new THREE.ConeGeometry(.16,.7,8),std(0xf2c14e,{metalness:.6,roughness:.3}));tip.position.y=9.3;
@@ -248,7 +248,7 @@ function animal(kind,col,opt={}){
   const hd=ellip(.17,.17,.17,std(0xe0a67a),10);hd.position.set(.25,by+1.5,0);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(.2,.28,10),std(c===0xd1332a?0x1d4fa8:0xd1332a));cap.position.set(.25,by+1.7,0);
   const arm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.6,6),std(c));arm.position.set(.55,by+1.1,0);arm.rotation.z=-1.2;
-  g.add(t,hd,cap,arm)}
+  [t,hd,cap,arm].forEach(m=>m.userData.rider=true);g.add(t,hd,cap,arm)}
  g.userData.legs=legs;return g}
 function eagle(){const g=new THREE.Group(),m=std(0x7a5430),dk=std(0x3b2614),pale=std(0xe9d7a8),wings=[];
  g.rotation.order='YZX';
@@ -290,12 +290,12 @@ scatter(160,rg,M(0xffffff),()=>{const z=rnd()<.6?-92-rnd()*60:-200-rnd()*60,x=(r
 const gerA=ger(1.35,true);gerA.position.set(3,height(3,-14),-14);scene.add(gerA);
 const gerB=ger(1.05,true);gerB.position.set(-9,height(-9,-22),-22);gerB.rotation.y=.8;scene.add(gerB);
 for(const [x,z,s,r] of [[12,-6,1,.3],[-2,-30,1.1,1.4],[16,-24,.9,2.2]]){const g=ger(s,false);g.position.set(x,height(x,z),z);g.rotation.y=r;scene.add(g)}
-const sheep=[];for(let i=0;i<34;i++){const g=animal('sheep',0xf5f0e6,{dark:0x2b2420});g.scale.setScalar(1.45);scene.add(g);sheep.push({g,x:-8+rnd()*34-6,z:-6-rnd()*28,ph:rnd()*6})}
+const sheep=[];for(let i=0;i<24;i++){const g=animal('sheep',0xf5f0e6,{dark:0x2b2420});g.scale.setScalar(1.45);scene.add(g);sheep.push({g,x:-8+rnd()*34-6,z:-6-rnd()*28,ph:rnd()*6})}
 const nc=new THREE.Vector3(7,0,-68);
 for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=nc.x+Math.cos(a)*20,z=nc.z+Math.sin(a)*14,f=flag(i);f.position.set(x,height(x,z),z);f.rotation.y=rnd()*6;scene.add(f)}
 const riders=[0xd1332a,0x1d4fa8,0xf2c14e,0x2f9e5b,0xd1332a,0x1d4fa8,0xf2c14e];
 const horses=[];for(let i=0;i<7;i++){const h=animal('horse',[0x9a5a2c,0x7a5230,0xc79a5e,0x8a5a34][i%4],{rider:riders[i],dark:i%4===2?0x3a2a1c:0x1c1410});h.scale.setScalar(1.1);scene.add(h);horses.push({h,ph:i*.9})}
-const camels=[];for(let i=0;i<7;i++){const c=animal('camel',[0x9a6d3c,0x8a6238,0xa7794a][i%3]);c.scale.setScalar(1.25);scene.add(c);camels.push({c,i})}
+const camels=[];for(let i=0;i<5;i++){const c=animal('camel',[0x9a6d3c,0x8a6238,0xa7794a][i%3]);c.scale.setScalar(1.25);scene.add(c);camels.push({c,i})}
 const gerL=ger(1.25,true);gerL.position.set(-40,height(-40,-165)+.1,-165);gerL.rotation.y=.6;scene.add(gerL);
 const gerL2=ger(.95,false);gerL2.position.set(-46,height(-46,-172)+.1,-172);gerL2.rotation.y=1.1;scene.add(gerL2);
 for(let i=0;i<90;i++){const a=rnd()*Math.PI*2,r=34+rnd()*34,x=Math.cos(a)*r*1.1,z=-182+Math.sin(a)*r*.9,y=height(x,z);if(y<WATER+1.2||z>-160||z<-208)continue;const t=pine(.9+rnd()*1.3);t.position.set(x,y,z);scene.add(t)}
@@ -323,6 +323,27 @@ dir.castShadow=true;dir.shadow.mapSize.set(2048,2048);Object.assign(dir.shadow.c
 scene.traverse(o=>{if(o.isMesh&&o.geometry.type!=='SphereGeometry'||(o.isMesh&&o.parent!==scene))o.castShadow=true});
 terrainMesh.receiveShadow=true;
 sheep.forEach(o=>o.g.traverse(x=>{if(x.isMesh)x.castShadow=true}));
+
+
+/* ---------------- photoreal GLB models (Higgsfield Rodin) ---------------- */
+const CDN='https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_0340';
+const GLB={ger:'48_45c8e7f1-8256-40a1-8d2a-e2454f97bd9c',horse:'50_65b87302-3eb6-4b22-80c4-29423caa2ce4',camel:'51_ea2b7c87-fc50-4500-9196-756b4ce50997',sheep:'53_285e952f-3d5a-4d9d-8f8d-2833eae6515f',eagle:'55_63eb9056-3ce9-4515-bf30-2ec98f280cc7'};
+const GYAW={horse:0,camel:0,sheep:0,ger:0};   // per-model facing tweak (radians)
+function norm(o,len,yaw,auto){const pv=new THREE.Group();pv.add(o);let b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3());
+ pv.rotation.y=(auto&&sz.z>sz.x?Math.PI/2:0)+yaw;pv.updateMatrixWorld(true);b.setFromObject(pv);sz=b.getSize(new THREE.Vector3());
+ const k=len/Math.max(sz.x,sz.z);pv.scale.setScalar(k);pv.updateMatrixWorld(true);b.setFromObject(pv);const c=b.getCenter(new THREE.Vector3());
+ pv.position.set(-c.x,-b.min.y,-c.z);const h=new THREE.Group();h.add(pv);h.userData.h=b.max.y-b.min.y;
+ h.traverse(m=>{if(m.isMesh){m.castShadow=true;if(m.material){m.material.envMapIntensity=.8}}});return h}
+function loadGLB(name){return new Promise(r=>new GLTFLoader().load(CDN+GLB[name]+'.glb',g=>r(g.scene),undefined,()=>r(null)))}
+const swap=(grp,proto)=>{grp.children.forEach(c=>{if(!c.userData.rider)c.visible=false});const m=proto.clone(true);grp.add(m);return m};
+(async()=>{
+ const [pg,ph,pc,ps,pe]=await Promise.all(['ger','horse','camel','sheep','eagle'].map(loadGLB));
+ if(pg){const P=norm(pg,7.4,GYAW.ger,false);gerList.forEach(({g,sr})=>{swap(g,P);if(sr)sr.p.set(.3,P.userData.h*.98,0)})}
+ if(ps){const P=norm(ps,1.5,GYAW.sheep,true);sheep.forEach(o=>swap(o.g,P))}
+ if(ph){const P=norm(ph,3.0,GYAW.horse,true);horses.forEach(({h})=>{swap(h,P);const dy=P.userData.h*.64+.35-(1.95+1.05);h.children.forEach(c=>{if(c.userData.rider){c.position.y+=dy}})})}
+ if(pc){const P=norm(pc,3.3,GYAW.camel,true);camels.forEach(({c})=>swap(c,P))}
+ if(pe){const P=norm(pe,4.6,Math.PI/2,false);[eg,eg2].forEach(e=>swap(e,P))}
+})();
 
 /* ---------------- camera path ---------------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -411,7 +432,7 @@ function frame(){
  camels.forEach(({c,i})=>{const z=-108-((t*1.1+i*7.5)%50),x=-6+Math.sin(z*.07)*4+((i%2)?2.2:-2.2);c.position.set(x,height(x,z)+Math.abs(Math.sin(t*2.2+i))*.05,z);c.rotation.y=Math.PI/2;c.userData.legs.forEach((l,j)=>l.rotation.z=Math.sin(t*2.2+i+(j%2)*Math.PI)*.38)});
  {const a=t*.33,cx=-4,cz=-250;eg.position.set(cx+Math.cos(a)*14,15+Math.sin(t*.6)*1.5,cz+Math.sin(a)*14);eg.rotation.y=-a-Math.PI/2;eg.rotation.x=.35;
   const b=a*.8+2;eg2.position.set(cx-6+Math.cos(b)*9,19+Math.sin(t*.5+1)*2,cz+8+Math.sin(b)*9);eg2.rotation.y=-b-Math.PI/2;eg2.rotation.x=.3}
- for(const e of [eg,eg2])e.userData.wings.forEach(({w,inner,s})=>{const q=Math.sin(t*3+(e===eg?0:1.3));w.rotation.x=-s*q*.55;inner.rotation.x=-s*q*.45;inner.rotation.y=0});
+ for(const e of [eg,eg2])e.userData.wings.forEach(({w,inner,s})=>{const q=Math.sin(t*3+(e===eg?0:1.3));w.rotation.x=-s*q*.55;inner.rotation.x=-s*q*.45;inner.rotation.y=0;e.rotation.z=Math.sin(t*3+(e===eg?0:1.3))*.1});
  {let k=0;const sa=sg.attributes.position.array;smokeSrc.forEach((o,si)=>{o.g.updateMatrixWorld();for(let j=0;j<26;j++){const age=((t*.35+j/26+si*.13)%1),v=o.p.clone();v.y+=age*7;v.x+=Math.sin(age*5+j)*.5+age*age*4;v.z+=Math.cos(age*4+j)*.4;o.g.localToWorld(v);sa[k*3]=v.x;sa[k*3+1]=v.y;sa[k*3+2]=v.z;k++}});sg.attributes.position.needsUpdate=true}
  clouds.forEach((c,i)=>{c.position.x+=.012+(i%4)*.004;if(c.position.x>300)c.position.x=-300;c.material.color.copy(skyU.hor.value).lerp(white,.55)});
  dir.position.copy(camera.position).add(V(-40,65,45));
