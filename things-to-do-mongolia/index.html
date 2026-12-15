@@ -440,8 +440,8 @@ const ridgeG=new THREE.Group();scene.add(ridgeG);
   vertexShader:'varying float vY,vA;attribute float ang;void main(){vY=position.y;vA=ang;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform vec3 hor;uniform float A,hz;varying float vY,vA;
 float hs(float x){return fract(sin(x*127.1)*43758.5453);}
-void main(){float rel=vY/A;vec3 rock=mix(vec3(.22,.29,.39),vec3(.42,.48,.55),clamp(rel,0.,1.));
- float sn=smoothstep(.5,.8,rel+(hs(floor(vA*60.))-.5)*.3+sin(vA*110.)*.05);vec3 col=mix(rock,vec3(.95,.97,1.),sn);
+void main(){float rel=vY/A;vec3 rock=mix(vec3(.16,.24,.36),vec3(.36,.43,.52),clamp(rel,0.,1.));
+ float nzz=sin(vA*37.+rel*9.)*.5+sin(vA*91.-rel*14.)*.3+sin(vA*173.+rel*23.)*.2;float sn=smoothstep(.92,1.12,rel+nzz*.1)*(1.-.35*smoothstep(.0,.6,sin(vA*57.+rel*6.)*.5+.5));vec3 col=mix(rock,vec3(.93,.95,.98),sn);col*=.82+.18*sin(vA*220.+rel*17.);
  float low=1.-smoothstep(-30.,A*.4,vY);float haze=clamp(hz+low*.9,0.,1.);col=mix(col,hor+vec3(.03),haze);gl_FragColor=vec4(col,1.);}`}));
  m.frustumCulled=false;ridgeG.add(m)});
 
