@@ -57,6 +57,76 @@ export function init(ME) {
   gOvl.addEventListener('click', e => { if (e.target === gOvl || e.target.closest('[data-close]')) gOvl.classList.add('hidden'); });
   DW.cJoin(ME).then(() => ME.role === 'admin' ? DW.cSyncMembers().catch(e => console.warn('sync', e)) : 0).then(loadMem).catch(e => { console.warn(e); loadMem(); });
 
+
+  // ---------- @mention ----------
+  const PICK = new Map(); // нэр (жижиг үсгээр) → uid
+  const clean = n => String(n || '').replace(/[\[\]|]/g, '').trim();
+  const dd = document.createElement('div'); dd.className = 'mdd hidden'; document.body.append(dd);
+  let ddEl = null, ddStart = 0, ddIdx = 0, ddList = [];
+  function closeDD() { dd.classList.add('hidden'); ddEl = null; }
+  function paintDD() {
+    dd.innerHTML = ddList.map((m, i) => `<button type="button" class="mdd__i${i === ddIdx ? ' on' : ''}" data-i="${i}"><span class="cav cav--sm cav--${esc(m.role || 'student')}">${esc(DW.initials(m))}</span><b>${esc(m.name)}</b>${roleB(m.role)}</button>`).join('');
+  }
+  function pick(i) {
+    const m = ddList[i]; if (!m || !ddEl) return; const el = ddEl, v = el.value, caret = el.selectionStart;
+    const nm = clean(m.name); PICK.set(nm.toLowerCase(), m.uid);
+    el.value = v.slice(0, ddStart) + '@' + nm + ' ' + v.slice(caret); const pos = ddStart + nm.length + 2; el.setSelectionRange(pos, pos);
+    el.dispatchEvent(new Event('input', { bubbles: true })); closeDD(); el.focus();
+  }
+  document.addEventListener('input', e => {
+    const el = e.target; if (!el.matches || !el.matches('#ctext, .ccom__f input')) return;
+    const before = el.value.slice(0, el.selectionStart), m = before.match(/(^|\s)@([^\s@\[\]]{0,30})$/);
+    if (!m) return closeDD();
+    if (!MEM.length) loadMem();
+    const q = m[2].toLowerCase(); ddStart = before.length - m[2].length - 1;
+    ddList = MEM.filter(x => x.uid !== ME.uid && (x.name || '').toLowerCase().includes(q)).slice(0, 6);
+    if (!ddList.length) return closeDD();
+    ddEl = el; ddIdx = 0; paintDD();
+    const r = el.getBoundingClientRect(); dd.style.left = Math.max(8, Math.min(r.left, innerWidth - 268)) + 'px';
+    dd.classList.remove('hidden'); const h = dd.offsetHeight; dd.style.top = (r.bottom + h + 8 > innerHeight && r.top > h + 8 ? r.top - h - 6 : r.bottom + 4) + 'px';
+  });
+  document.addEventListener('keydown', e => {
+    if (dd.classList.contains('hidden') || !ddEl) return;
+    if (e.key === 'ArrowDown') { ddIdx = (ddIdx + 1) % ddList.length; paintDD(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { ddIdx = (ddIdx + ddList.length - 1) % ddList.length; paintDD(); e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { pick(ddIdx); e.preventDefault(); e.stopPropagation(); }
+    else if (e.key === 'Escape') closeDD();
+  }, true);
+  dd.addEventListener('mousedown', e => { const b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); pick(+b.dataset.i); } });
+  document.addEventListener('click', e => { if (!e.target.closest('.mdd') && !e.target.matches('#ctext, .ccom__f input')) closeDD(); });
+  // Илгээхдээ «@Нэр»-ийг «@[Нэр|uid]» болгож, дурдагдсан хүнд мэдэгдэл үүсгэнэ
+  function tokenize(text) {
+    const found = new Map(); let out = String(text || '');
+    const names = new Map([...PICK]); MEM.forEach(m => { const n = clean(m.name).toLowerCase(); if (n && !names.has(n)) names.set(n, m.uid); });
+    [...names.keys()].sort((a, b) => b.length - a.length).forEach(n => {
+      const uid = names.get(n); if (uid === ME.uid) return;
+      const re = new RegExp('(^|\\s)@' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[\\s.,!?:;)])', 'gi');
+      out = out.replace(re, (all, pre) => { found.set(uid, 1); const real = (MEM.find(m => m.uid === uid) || {}).name || n; return `${pre}@[${clean(real)}|${uid}]`; });
+    });
+    return { text: out, uids: [...found.keys()] };
+  }
+  const _cCreate = DW.cCreate, _cComment = DW.cComment;
+  const notify = (uids, pid) => Promise.all(uids.map(to => DW.cNote({ to, fromName: ME.name, pid }).catch(e => console.warn('note', e))));
+  DW.cCreate = async p => { const t = tokenize(p.text); const id = await _cCreate({ ...p, text: t.text }); if (t.uids.length) await notify(t.uids, id); return id; };
+  DW.cComment = async (pid, c) => { const t = tokenize(c.text); const r = await _cComment(pid, { ...c, text: t.text }); if (t.uids.length) await notify(t.uids, pid); return r; };
+
+  // ---------- Таныг дурдсан мэдэгдэл ----------
+  const nb = document.createElement('div'); nb.className = 'mbox hidden'; const tool = document.querySelector('.ctool'); if (tool) tool.before(nb);
+  let NOTES = [];
+  function paintNotes() {
+    nb.classList.toggle('hidden', !NOTES.length);
+    nb.innerHTML = NOTES.map(n => `<div class="mbox__r"><span>🔔</span><button type="button" data-np="${esc(n.pid)}" data-nid="${esc(n.id)}"><b>${esc(n.fromName || 'Гишүүн')}</b> таныг дурдлаа <em>Харах →</em></button><button type="button" class="mbox__x" data-nx="${esc(n.id)}" aria-label="Хаах">×</button></div>`).join('');
+  }
+  nb.addEventListener('click', async e => {
+    const x = e.target.closest('[data-nx]'); if (x) { DW.cNoteDel(x.dataset.nx).catch(() => {}); return; }
+    const b = e.target.closest('[data-np]'); if (!b) return;
+    const art = document.querySelector(`.cpost[data-id="${CSS.escape(b.dataset.np)}"]`); DW.cNoteDel(b.dataset.nid).catch(() => {});
+    if (!art) { alert('Энэ пост олдсонгүй (устсан эсвэл хуучирсан байж магадгүй).'); return; }
+    art.scrollIntoView({ behavior: 'smooth', block: 'center' }); art.classList.add('flash'); setTimeout(() => art.classList.remove('flash'), 2400);
+    const c = art.querySelector('.ccoms'); if (c && c.classList.contains('hidden')) { const btn = art.querySelector('[data-com]'); btn && btn.click(); }
+  });
+  try { DW.cNotesWatch(ME.uid, L => { NOTES = L; paintNotes(); }, () => {}); } catch (e) { console.warn(e); }
+
   // ---------- Мессенжер ----------
   async function loadList() {
     try { CH = await DW.chatList(ME.uid); } catch (e) { console.warn(e); CH = CH || []; }

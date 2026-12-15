@@ -303,6 +303,15 @@ service cloud.firestore {
         && okStr(request.resource.data.name, 80) && request.resource.data.role in ['student', 'teacher', 'admin'];
     }
 
+    // Community: @mention мэдэгдэл. Зөвхөн хүлээн авагч уншиж, устгана
+    match /cnotes/{id} {
+      allow read: if signedIn() && resource.data.to == request.auth.uid;
+      allow create: if member() && request.resource.data.keys().hasOnly(['to', 'from', 'fromName', 'pid', 'at'])
+        && request.resource.data.from == request.auth.uid && request.resource.data.to is string && request.resource.data.to.size() <= 40
+        && okStr(request.resource.data.fromName, 80) && okStr(request.resource.data.pid, 40);
+      allow delete: if signedIn() && resource.data.to == request.auth.uid;
+    }
+
     // Хувийн чат: зөвхөн 2 оролцогч. id = хоёр uid-г цагаан толгойн дарааллаар «_»-ээр холбосон
     match /chats/{cid} {
       allow get: if member() && (resource == null || request.auth.uid in resource.data.members);

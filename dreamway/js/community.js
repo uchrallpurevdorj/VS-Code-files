@@ -28,7 +28,7 @@ const ICON = {
 };
 const UA = x => `data-u="${DW.esc(x.uid || '')}" data-n="${DW.esc(x.name || '')}" data-r="${DW.esc(x.role || '')}"`;
 const badge = r => r === 'student' ? '' : `<span class="rbadge rb-${r}">${DW.ROLES[r]}</span>`;
-const linkify = t => DW.esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
+const linkify = t => DW.esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/@\[([^\]|]{1,60})\|([A-Za-z0-9_-]{6,40})\]/g, '<a class="mention ulink" data-u="$2" data-n="$1">@$1</a>').replace(/\n/g, '<br>');
 
 // ---------- Composer ----------
 const CATS = Object.entries(DW.CCATS).filter(([k]) => k !== 'news' || staff);
@@ -226,4 +226,4 @@ DW.listTeachers().then(t => {
 try { await loadFeed(); }
 catch (err) { $('#feed').innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; }
 
-import('./cprofile.js?v=47').then(m => m.init(ME)).catch(e => console.error('cprofile', e));
+import('./cprofile.js?v=48').then(m => m.init(ME)).catch(e => console.error('cprofile', e));

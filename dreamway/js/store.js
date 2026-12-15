@@ -152,6 +152,9 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async cComment(pid, c) { const a = ls.get('ccom', {}); (a[pid] = a[pid] || []).push({ ...c, id: 'm' + Date.now().toString(36), createdAt: Date.now() }); ls.set('ccom', a); },
     chatWatchList(uid, cb) { let t = 0; const run = () => DW.chatList(uid).then(cb).catch(() => {}); run(); t = setInterval(run, 1500); return () => clearInterval(t); },
     chatWatchMsgs(cid, cb) { let t = 0; const run = () => DW.chatMsgs(cid).then(cb).catch(() => {}); run(); t = setInterval(run, 1200); return () => clearInterval(t); },
+    async cNote(n) { const a = ls.get('cnotes', {}), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); a[id] = { ...n, id, at: Date.now() }; ls.set('cnotes', a); },
+    cNotesWatch(uid, cb) { const run = () => cb(Object.values(ls.get('cnotes', {})).filter(n => n.to === uid).sort((a, b) => b.at - a.at)); run(); const t = setInterval(run, 1500); return () => clearInterval(t); },
+    async cNoteDel(id) { const a = ls.get('cnotes', {}); delete a[id]; ls.set('cnotes', a); },
     async cSyncMembers() {},
     async chatUnread(uid) { return (await DW.chatList(uid)).filter(c => c.lastBy !== uid && c.lastAt > ((c.seen || {})[uid] || 0)).length; },
     async cJoin(me) { const m = ls.get('cmembers', {}); m[me.uid] = { name: me.name, role: me.role, at: (m[me.uid] || {}).at || Date.now() }; ls.set('cmembers', m); },
@@ -416,6 +419,11 @@ async function firebaseBackend(cfg) {
       return F.onSnapshot(F.query(F.collection(db, 'chats', cid, 'msgs'), F.orderBy('createdAt', 'desc'), F.limit(150)),
         snap => cb(snap.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, id: d.id, createdAt: ms(x.createdAt) || Date.now() }; }).reverse()), e => onErr && onErr(e));
     },
+    async cNote(n) { await F.addDoc(F.collection(db, 'cnotes'), { to: n.to, from: auth.currentUser.uid, fromName: String(n.fromName || '').slice(0, 80), pid: n.pid, at: F.serverTimestamp() }); },
+    cNotesWatch(uid, cb, onErr) {
+      return F.onSnapshot(F.query(F.collection(db, 'cnotes'), F.where('to', '==', uid)), snap => cb(snap.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, id: d.id, at: ms(x.at) || Date.now() }; }).sort((a, b) => b.at - a.at)), e => onErr && onErr(e));
+    },
+    async cNoteDel(id) { await F.deleteDoc(F.doc(db, 'cnotes', id)); },
     async cSyncMembers() {
       const [acc, users, teachers, mem] = await Promise.all([F.getDocs(F.collection(db, 'access')), DW.allUsers(), DW.listTeachers(), F.getDocs(F.collection(db, 'cmembers'))]);
       const have = new Set(mem.docs.map(d => d.id)), isT = new Set(teachers.map(t => t.uid)), U = {}; users.forEach(u => { U[u.uid] = u; });
@@ -640,6 +648,9 @@ function msgNav() {
     document.querySelectorAll('[data-msg]').forEach(a => { a.classList.remove('hidden'); const b = a.querySelector('.nvb'); b.textContent = n; b.classList.toggle('hidden', !n); });
     document.dispatchEvent(new CustomEvent('dw:unread', { detail: n }));
   };
+  try {
+    DW.cNotesWatch(uid, L => document.querySelectorAll('[data-com]').forEach(a => { let b = a.querySelector('.nvb'); if (!b) { b = document.createElement('i'); b.className = 'nvb hidden'; a.append(b); } b.textContent = L.length; b.classList.toggle('hidden', !L.length); }), () => {});
+  } catch (e) { /* гишүүн биш */ }
   try { MSG_UN = DW.chatWatchList(uid, paint, () => { document.querySelectorAll('[data-msg]').forEach(a => a.classList.add('hidden')); }); } catch (e) { /* гишүүн биш */ }
 }
 function paintNav() {
