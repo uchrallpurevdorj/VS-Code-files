@@ -70,7 +70,7 @@ a { color: inherit; }
 .rail a span { position: absolute; right: 1.6rem; top: 50%; translate: 10px -50%; white-space: nowrap; font: 600 .7rem/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; padding: .5rem .8rem; border-radius: var(--r-pill); background: rgba(6, 10, 20, .85); opacity: 0; pointer-events: none; transition: all .3s; }
 .rail a:hover span { opacity: 1; translate: 0 -50%; }
 .hud { position: fixed; z-index: 70; left: 50%; bottom: 22px; translate: -50% 0; display: flex; align-items: center; gap: 1rem; font: 600 .7rem/1 var(--f-body); letter-spacing: .26em; text-transform: uppercase; color: rgba(246, 239, 224, .88); white-space: nowrap; }
-.hud b { color: var(--c-gold); font-weight: 700; }
+.hud { gap: .8rem; } .hud b { color: var(--c-gold); font-weight: 700; }
 .hud i { width: 3.2rem; height: 1px; background: rgba(255, 255, 255, .35); position: relative; }
 .hud i::after { content: ''; position: absolute; inset: 0; background: var(--c-gold); transform-origin: 0; transform: scaleX(var(--p, 0)); }
 .credit { position: fixed; z-index: 70; right: clamp(12px, 2vw, 28px); bottom: 24px; max-width: 34vw; text-align: right; font: 500 .62rem/1.3 var(--f-body); letter-spacing: .06em; color: rgba(246, 239, 224, .55); }
@@ -190,10 +190,8 @@ a { color: inherit; }
 </style>
 </head>
 <body>
-<div class="prog" id="prog"></div>
-<div class="grain"></div>
+<div class="prog" id="prog" style="display:none"></div>
 <div class="vig"></div>
-<div class="orn"></div>
 <header class="top">
   <a class="brand glass" href="../"><i></i><span>Uchral · Mongolia</span></a>
   <div class="tools">
@@ -202,8 +200,8 @@ a { color: inherit; }
     <button class="glass" id="fsBtn">Full screen</button>
   </div>
 </header>
-<nav class="rail" id="rail" aria-label="Scenes"></nav>
-<div class="hud" id="hud"><span id="hudN"><b>01</b> / 07</span><i id="hudBar"></i><span id="hudT">Introduction</span></div>
+<nav class="rail" id="rail" hidden></nav>
+<div class="hud" id="hud"><span id="hudN"><b>01</b> / 07</span><i id="hudBar" hidden></i><span id="hudT">Introduction</span></div>
 <div class="credit" id="credit"></div>
 <aside class="note" id="note" aria-live="polite"></aside>
 
@@ -219,7 +217,6 @@ a { color: inherit; }
     <p class="hi" data-in>Hello! I am Uchral and I am from Mongolia.</p>
     <h1 class="ln"><span><i>Things to Do</i></span><span><i>in <em>Mongolia</em></i></span></h1>
   </div>
-  <div class="cue">Scroll</div>
 </section>
 
 <!-- 2 NUMBERS -->
