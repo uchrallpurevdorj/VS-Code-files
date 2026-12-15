@@ -5,226 +5,318 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Things to Do in Mongolia</title>
-<meta name="description" content="Things to Do in Mongolia: Naadam, the Gobi Desert, Lake Khövsgöl and the Golden Eagle Festival.">
+<meta name="description" content="Things to Do in Mongolia: a 3D journey through Naadam, the Gobi Desert, Lake Khövsgöl and the Golden Eagle Festival.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
-/* ===== Design system: "Blue Sky" =====
-   Full-bleed photography · one giant serif word per slide · tiny mono HUD.
-   Colours: ink, bone, sky-blue (Mongolia's "Eternal Blue Sky"), gold. */
-:root{
-  --ink:#08090c; --bone:#efe9dc; --dim:rgba(239,233,220,.62); --line:rgba(239,233,220,.28);
-  --sky:#7db4ff; --gold:#f2c14e; --acc:var(--sky);
-  --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
-  --pad:clamp(18px,3.2vw,44px); --ease:cubic-bezier(.16,1,.3,1);
-}
+/* Design system "Blue Sky": one living 3D world, the camera flies through it as you scroll.
+   Type: Instrument Serif (title) + JetBrains Mono (HUD / facts). Accent colour changes per place. */
+:root{--bone:#f4eee0;--line:rgba(244,238,224,.3);--acc:#8fc1ff;--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace;--pad:clamp(18px,3vw,42px);--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;background:var(--ink)}
-body{background:var(--ink);color:var(--bone);font-family:var(--mono);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
+html{background:#0a0e18}
+body{background:#0a0e18;color:var(--bone);font:13px/1.55 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#track{height:760vh}
 .mono{font:500 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase}
-
-/* ---------- fixed HUD ---------- */
-.hud{position:fixed;z-index:50;inset:0;pointer-events:none;color:var(--bone);text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,transparent 55%,rgba(5,8,16,.55))}
+.hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .hud>*{position:absolute;pointer-events:auto}
-.hud .tl{left:var(--pad);top:var(--pad)}
-.hud .tr{right:var(--pad);top:var(--pad);display:flex;gap:18px}
-.hud .bl{left:var(--pad);bottom:var(--pad);z-index:2}
-.hud .br{right:var(--pad);bottom:var(--pad);text-align:right}
+.tl{left:var(--pad);top:var(--pad)}.tr{right:var(--pad);top:var(--pad);display:flex;gap:18px}
+.bl{left:var(--pad);bottom:var(--pad)}.br{right:var(--pad);bottom:var(--pad);text-align:right;opacity:.75}
 .hud button{all:unset;cursor:pointer;font:500 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid transparent}
-.hud button:hover,.hud button[aria-pressed=true]{border-bottom-color:#fff}
-#timer.warn{color:#ff0}
-#timer.over{color:#f55}
-.bar{position:fixed;z-index:51;left:0;top:0;height:2px;width:100%;background:var(--gold);transform-origin:0;transform:scaleX(0)}
-
-/* ---------- slide ---------- */
-.slide{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;box-shadow:0 -30px 60px rgba(0,0,0,.5);isolation:isolate;display:flex;align-items:flex-end;padding:var(--pad);padding-bottom:calc(var(--pad) + 34px)}
-.bg{position:absolute;inset:-9% 0;z-index:-2;background:#12161f center/cover no-repeat;will-change:transform;transform:scale(1.06)}
-.bg.in{animation:settle 2.4s var(--ease) both}
-@keyframes settle{from{filter:brightness(.4) saturate(.6)}to{filter:none}}
-.shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(8,9,12,.88) 0%,rgba(8,9,12,.35) 42%,rgba(8,9,12,.12) 100%),linear-gradient(270deg,rgba(8,9,12,.72),transparent 60%),linear-gradient(90deg,rgba(8,9,12,.45),transparent 50%)}
-.meta{position:absolute;left:var(--pad);right:var(--pad);top:calc(var(--pad) + 44px);display:flex;justify-content:space-between;gap:20px;color:var(--bone);opacity:.9}
-.meta b{color:var(--acc);font-weight:700}
-.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end;width:100%;position:relative;height:100%;align-content:space-between;padding-top:clamp(80px,14vh,140px)}
-.grid>.title,.intro .grid>div:first-child{align-self:start}.grid>.side{align-self:end}
-.title{font:400 clamp(3.6rem,10.5vw,11rem)/.84 var(--serif);letter-spacing:-.035em}
+.hud button:hover,.hud button[aria-pressed=true]{border-bottom-color:var(--bone)}
+#timer.warn{color:#ffe14d}#timer.over{color:#ff6b5b}
+.bar{position:fixed;z-index:6;left:0;top:0;height:2px;width:100%;background:var(--acc);transform-origin:0;transform:scaleX(0)}
+.dots{position:fixed;z-index:5;right:var(--pad);top:50%;translate:0 -50%;display:grid;gap:14px}
+.dots a{width:9px;height:9px;border:1px solid var(--bone);border-radius:50%;cursor:pointer;transition:.4s}
+.dots a.on{background:var(--acc);border-color:var(--acc);scale:1.5}
+.stop{position:fixed;inset:0;z-index:4;padding:var(--pad);padding-top:clamp(84px,13vh,130px);padding-bottom:clamp(60px,9vh,90px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,70px);align-content:space-between;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.stop.on{opacity:1;visibility:visible}
+.coord{position:absolute;left:var(--pad);right:calc(var(--pad) + 28px);top:calc(var(--pad) + 38px);display:flex;justify-content:space-between;opacity:.9}
+.coord b{color:var(--acc)}
+.title{font:400 clamp(3.4rem,10vw,10.5rem)/.84 var(--serif);letter-spacing:-.035em;text-shadow:0 4px 40px rgba(0,0,0,.4)}
 .title .l{display:block;overflow:hidden;padding:.06em 0 .1em;margin:-.06em 0 -.1em}
-.title .l>span{display:block;transform:translateY(112%);transition:transform 1.3s var(--ease)}
-.title .l:nth-child(2)>span{transition-delay:.12s}
+.title .l>span{display:block;transform:translateY(115%);transition:transform 1.25s var(--ease)}
+.title .l:nth-child(2)>span{transition-delay:.1s}
 .title em{font-style:italic;color:var(--acc)}
-.slide.on .title .l>span{transform:none}
-.side{display:grid;gap:14px;max-width:30rem;justify-self:end;padding:18px 20px;background:rgba(8,9,12,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);opacity:0;transform:translateY(24px);transition:opacity 1s .5s,transform 1.2s .5s var(--ease)}
-.slide.on .side{opacity:1;transform:none}
-.side li{list-style:none;display:grid;grid-template-columns:2.4rem 1fr;gap:10px;padding-top:12px;border-top:1px solid var(--line);font:400 15px/1.5 var(--mono);color:var(--bone)}
-.side li i{font-style:normal;color:var(--acc);font-size:11px;letter-spacing:.1em;padding-top:3px}
-.side .dyk{margin-top:6px;padding:12px 0 0;border-top:1px solid var(--line);font:400 14px/1.5 var(--mono)}
-.side .dyk b{display:block;color:var(--acc);font:700 10px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;margin-bottom:8px}
-.story{border-left:2px solid var(--acc);padding:2px 0 2px 14px;font:400 15px/1.55 var(--mono);color:var(--bone)}
-.story b{display:block;color:var(--acc);font:700 10px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;margin-bottom:8px}
-.story u{text-underline-offset:4px;text-decoration-color:var(--acc)}
-
-/* intro */
-.intro .title{font-size:clamp(3.4rem,9.5vw,10rem)}
-.intro .grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.intro .side{align-self:end}.intro .hi{margin-bottom:22px;font:400 clamp(14px,1.4vw,18px)/1.4 var(--mono);max-width:34rem}
-.stats{display:flex;flex-wrap:wrap;gap:6px 36px}
-.stats div{border-top:1px solid var(--line);padding-top:10px;min-width:8rem}
-.stats strong{display:block;font:400 clamp(2.2rem,4vw,3.6rem)/1 var(--serif);color:var(--bone)}
-/* finale */
-.finale{align-items:center}
-.thanks{font:400 clamp(2rem,4vw,3.4rem)/1 var(--serif);margin-top:8px}
-.thanks em{color:var(--acc)}
-
-/* notes */
-.note{position:fixed;z-index:60;left:var(--pad);bottom:calc(var(--pad) + 30px);width:min(24rem,calc(100vw - 2*var(--pad)));padding:16px 18px;background:#f4ecd2;color:#201a0c;font:500 13px/1.7 var(--mono);opacity:0;pointer-events:none;transform:translateY(16px);transition:.4s var(--ease)}
-.note.on{opacity:1;transform:none}
-.note h4{font:700 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#a3321f;margin-bottom:8px}
-.note b{color:#a3321f}
-
+.stop.on .title .l>span{transform:none}
+.hi{margin-bottom:20px;font:400 clamp(13px,1.3vw,17px)/1.4 var(--mono);max-width:32rem;opacity:0;transition:opacity 1s .4s}.stop.on .hi{opacity:1}
+.panel{align-self:end;justify-self:end;max-width:29rem;width:100%;padding:18px 20px;background:rgba(9,12,22,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);display:grid;gap:12px;opacity:0;transform:translateY(26px);transition:opacity .9s .45s,transform 1.2s .45s var(--ease)}
+.stop.on .panel{opacity:1;transform:none}
+.panel li{list-style:none;display:grid;grid-template-columns:2.2rem 1fr;gap:8px;padding-top:11px;border-top:1px solid var(--line);font:400 14.5px/1.5 var(--mono)}
+.panel li:first-child{border-top:0;padding-top:0}
+.panel li i{font-style:normal;font-size:11px;color:var(--acc);padding-top:3px}
+.dyk{padding-top:11px;border-top:1px solid var(--line);font:400 13.5px/1.5 var(--mono)}
+.dyk b,.story b{display:block;margin-bottom:7px;color:var(--acc);font:700 10px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase}
+.story{border-left:2px solid var(--acc);padding-left:13px;font:400 14.5px/1.55 var(--mono)}
+.story u{text-decoration-color:var(--acc);text-underline-offset:4px}
+.stats{display:flex;gap:26px;flex-wrap:wrap}.stats div{font:500 10px/1.6 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.stats strong{display:block;font:400 clamp(2.2rem,3.6vw,3.4rem)/1 var(--serif);letter-spacing:0;text-transform:none}
+.thanks{font:400 clamp(2rem,3.6vw,3.2rem)/1 var(--serif)}.thanks em{color:var(--acc)}
+.photo{position:fixed;z-index:4;left:var(--pad);bottom:calc(var(--pad) + 34px);width:clamp(150px,17vw,260px);aspect-ratio:4/3;background:#10151f center/cover;border:1px solid var(--line);opacity:0;transform:translateY(20px) rotate(-2deg);transition:opacity .8s .5s,transform 1.1s .5s var(--ease);pointer-events:none}
+.photo.on{opacity:1;transform:rotate(-2deg)}
+.note{position:fixed;z-index:9;left:var(--pad);bottom:calc(var(--pad) + 30px);width:min(24rem,calc(100vw - 2*var(--pad)));padding:16px 18px;background:#f4ecd2;color:#201a0c;font:500 13px/1.7 var(--mono);opacity:0;pointer-events:none;transform:translateY(16px);transition:.4s var(--ease)}
+.note.on{opacity:1;transform:none}.note h4{font:700 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#a3321f;margin-bottom:8px}.note b{color:#a3321f}
+#load{position:fixed;inset:0;z-index:20;background:#0a0e18;display:grid;place-items:center;transition:opacity 1.2s,visibility 1.2s}
+#load.off{opacity:0;visibility:hidden}
+#load span{animation:bl 1s infinite alternate}@keyframes bl{from{opacity:.3}to{opacity:1}}
 @media(max-width:860px){
-  .grid{grid-template-columns:1fr;gap:18px}
-  .title{font-size:clamp(3.6rem,19vw,7rem)}
-  .intro .title{font-size:clamp(3.4rem,17vw,6.5rem)}
-  .side{justify-self:stretch;max-width:none;gap:8px;padding:12px 14px}
-  .grid{padding-top:70px}
-  .side li{font-size:13px;padding-top:8px}
-  .side .dyk{display:none}
-  .hud .tr button#fsBtn{display:none}
-  .meta{top:calc(var(--pad) + 36px);font-size:10px}
-  .meta span:last-child{display:none}
-  .stats strong{font-size:2rem}.stats div{min-width:5.5rem}
-  .hud .br{display:none}
+ .stop{grid-template-columns:1fr;gap:14px;padding-top:76px;padding-bottom:54px}
+ .title{font-size:clamp(3.2rem,17vw,6rem)}
+ .panel{justify-self:stretch;max-width:none;padding:12px 14px;gap:8px}.panel li{font-size:12.5px;padding-top:8px}
+ .dyk{display:none}.photo,.dots,#fsBtn,.br{display:none}.coord span:last-child{display:none}
 }
 </style>
 </head>
 <body>
+<canvas id="gl"></canvas>
+<div class="fx"></div>
 <div class="bar" id="bar"></div>
+<div id="track"></div>
 <div class="hud mono">
-  <div class="tl">Uchral // Mongolia</div>
-  <div class="tr"><button id="timer">▶ 2:00</button><button id="notesBtn" aria-pressed="false">Notes</button><button id="fsBtn">Full screen</button></div>
-  <div class="bl" id="hudL">01 / 06 — Introduction</div>
-  <div class="br" id="hudR"></div>
+ <div class="tl">Uchral // Mongolia</div>
+ <div class="tr"><button id="timer">▶ 2:00</button><button id="notesBtn" aria-pressed="false">Notes</button><button id="fsBtn">Full screen</button></div>
+ <div class="bl" id="hudL"></div><div class="br" id="hudR"></div>
 </div>
+<nav class="dots" id="dots"></nav>
+<div class="photo" id="photo"></div>
 <aside class="note" id="note"></aside>
+<div id="load" class="mono"><span>Loading Mongolia…</span></div>
 
-<!-- 01 -->
-<section class="slide intro" data-name="Introduction" data-credit="" data-note="<h4>Card 1 · 20 sec</h4><p>Hello! I am <b>Uchral</b>. I am from <b>Mongolia</b>.<br>Big country <b>between Russia and China</b>.<br><b>3.5 million people</b>, <b>60 million animals</b>!<br>Today: <b>4 things to do</b>.</p>">
-  <div class="bg" style="background-image:url(img/flagmn.webp);background-position:50% 40%"></div><div class="shade"></div>
-  <div class="meta mono"><span><b>01</b> — Introduction</span><span>N 47°55′ E 106°55′</span></div>
-  <div class="grid"><div>
-    <p class="hi">Hello! I am Uchral and I am from Mongolia.</p>
-    <h1 class="title"><span class="l"><span>Things to Do</span></span><span class="l"><span>in <em>Mongolia</em></span></span></h1>
-  </div>
-  <div class="side">
-    <div class="stats mono">
-      <div><strong>3.5M</strong>people</div><div><strong>60M</strong>animals</div><div><strong>1.56M</strong>km²</div>
-    </div>
-  </div></div>
+<section class="stop" data-name="Introduction" data-credit="" data-c="#8fc1ff" data-note="<h4>Card 1 · 20 sec</h4><p>Hello! I am <b>Uchral</b>. I am from <b>Mongolia</b>.<br>Big country <b>between Russia and China</b>.<br><b>3.5 million people</b>, <b>60 million animals</b>!<br>Today: <b>4 things to do</b>.</p>">
+ <div class="coord mono"><span><b>01</b> — Introduction</span><span>N 47°55′ E 106°55′</span></div>
+ <div><p class="hi">Hello! I am Uchral and I am from Mongolia.</p><h1 class="title"><span class="l"><span>Things to Do</span></span><span class="l"><span>in <em>Mongolia</em></span></span></h1></div>
+ <div class="panel"><div class="stats"><div><strong>3.5M</strong>people</div><div><strong>60M</strong>animals</div><div><strong>1.56M</strong>km²</div></div></div>
+</section>
+<section class="stop" data-name="Naadam Festival" data-credit="Photo: own collection" data-c="#ff9270" data-photo="img/ridersmn.webp" data-note="<h4>Card 2 · 20 sec</h4><p>First: <b>Naadam Festival</b>.<br>Biggest holiday. Every <b>July</b>.<br><b>Wrestling, horse racing, archery</b>.<br>The jockeys are <b>children</b>!</p>">
+ <div class="coord mono"><span><b>02</b> — Place 1 · Festival</span><span>N 47°55′ E 106°55′ · July</span></div>
+ <h2 class="title"><span class="l"><span>Naadam</span></span><span class="l"><span><em>Festival</em></span></span></h2>
+ <ul class="panel"><li><i>01</i>Naadam is our biggest holiday. It happens every July.</li><li><i>02</i>Wrestlers, horse riders and archers compete in the “Three Manly Games”.</li><li><i>03</i>The jockeys are children! They race across the steppe.</li><div class="dyk"><b>Did you know?</b>UNESCO protects Naadam as world cultural heritage.</div></ul>
+</section>
+<section class="stop" data-name="Gobi Desert" data-credit="Photo: Bernard Gagnon, CC0 · Wikimedia Commons" data-c="#ffb653" data-wm="Camels at Khongoryn Els 01.jpg" data-note="<h4>Card 3 · 20 sec</h4><p>Second: the <b>Gobi Desert</b>.<br>South Mongolia. Dunes up to <b>300 meters</b>.<br>At <b>Flaming Cliffs</b> scientists found <b>dinosaur eggs</b>.<br>Dunes <b>sing</b> in the wind!</p>">
+ <div class="coord mono"><span><b>03</b> — Place 2 · Adventure</span><span>N 43°46′ E 102°12′</span></div>
+ <h2 class="title"><span class="l"><span>Gobi</span></span><span class="l"><span><em>Desert</em></span></span></h2>
+ <ul class="panel"><li><i>01</i>The Gobi Desert is in southern Mongolia.</li><li><i>02</i>The Khongoryn Els sand dunes are up to 300 meters high.</li><li><i>03</i>At the Flaming Cliffs, scientists found the first dinosaur eggs.</li><div class="dyk"><b>Did you know?</b>The dunes “sing” when the wind moves the sand.</div></ul>
+</section>
+<section class="stop" data-name="Lake Khövsgöl" data-credit="Photo: Bernard Gagnon, CC0 · Wikimedia Commons" data-c="#6ee7d8" data-wm="Lake Khövsgöl 02.jpg" data-note="<h4>Card 4 · 25 sec</h4><p>Third: <b>Lake Khövsgöl</b>. <b>North</b>. “<b>Blue Pearl</b>”.<br>Very <b>clear</b>. <b>70%</b> of fresh water.<br><b>MY STORY (past):</b> Last summer I <b>went</b> there with friends. We <b>stayed</b> in a ger, <b>rode</b> horses, <b>swam</b>. It <b>was</b> amazing!</p>">
+ <div class="coord mono"><span><b>04</b> — Place 3 · Nature</span><span>N 51°00′ E 100°30′</span></div>
+ <h2 class="title"><span class="l"><span>Lake</span></span><span class="l"><span><em>Khövsgöl</em></span></span></h2>
+ <ul class="panel"><li><i>01</i>The lake is in northern Mongolia. People call it the Blue Pearl.</li><li><i>02</i>The water is very clear and very clean.</li><li><i>03</i>It has about 70% of Mongolia’s fresh water.</li><div class="story"><b>My story · Past Simple</b>Last summer, I <u>went</u> to Lake Khövsgöl with my friends. We <u>stayed</u> in a ger, <u>rode</u> horses and <u>swam</u> in the cold water. It <u>was</u> amazing!</div></ul>
+</section>
+<section class="stop" data-name="Golden Eagle Festival" data-credit="Photo: J bayarmagnai, CC0 · Wikimedia Commons" data-c="#ffd36b" data-wm="3Z3A3669.jpg" data-note="<h4>Card 5 · 20 sec</h4><p>Fourth: <b>Golden Eagle Festival</b>.<br><b>October</b>, <b>western</b> Mongolia.<br><b>Kazakh eagle hunters</b> ride horses with eagles.<br>Eagles <b>race to catch</b> a target.</p>">
+ <div class="coord mono"><span><b>05</b> — Place 4 · Festival</span><span>N 48°58′ E 89°57′ · October</span></div>
+ <h2 class="title" style="font-size:clamp(3rem,8.6vw,9rem)"><span class="l"><span>Golden Eagle</span></span><span class="l"><span><em>Festival</em></span></span></h2>
+ <ul class="panel"><li><i>01</i>The festival is in western Mongolia every October.</li><li><i>02</i>Kazakh eagle hunters ride horses and carry golden eagles.</li><li><i>03</i>The eagles race to catch a target, and the hunters show their skills.</li><div class="dyk"><b>Did you know?</b>Hunters train their eagles for many years.</div></ul>
+</section>
+<section class="stop" data-name="Conclusion" data-credit="" data-c="#a8c8ff" data-note="<h4>Card 6 · 15 sec</h4><p>In conclusion: <b>Land of the Eternal Blue Sky</b>.<br>Summer: <b>Naadam</b>. Autumn: <b>Eagle Festival</b>.<br><b>I hope you visit one day!</b><br><b>Thank you! Any questions?</b></p>">
+ <div class="coord mono"><span><b>06</b> — Conclusion</span><span>Mongolia</span></div>
+ <h2 class="title"><span class="l"><span>Eternal</span></span><span class="l"><span><em>Blue Sky</em></span></span></h2>
+ <ul class="panel"><li><i>01</i>Mongolia has amazing nature, culture and festivals.</li><li><i>02</i>Visit in summer for Naadam or in autumn for the Eagle Festival.</li><li><i>03</i>I hope you visit one day!</li><div class="thanks">Thank <em>you!</em></div><div class="mono" style="opacity:.7">Do you have any questions?</div></ul>
 </section>
 
-<!-- 02 -->
-<section class="slide" style="--acc:#ff8a65" data-name="Naadam Festival" data-credit="Photo: own collection" data-note="<h4>Card 2 · 20 sec</h4><p>First: <b>Naadam Festival</b>.<br>Biggest holiday. Every <b>July</b>.<br><b>Wrestling, horse racing, archery</b>.<br>The jockeys are <b>children</b>!</p>">
-  <div class="bg" style="background-image:url(img/ridersmn.webp);background-position:50% 35%"></div><div class="shade"></div>
-  <div class="meta mono"><span><b>02</b> — Place 1 · Festival</span><span>N 47°55′ E 106°55′ · July</span></div>
-  <div class="grid"><h2 class="title"><span class="l"><span>Naadam</span></span><span class="l"><span><em>Festival</em></span></span></h2>
-  <ul class="side">
-    <li><i>01</i>Naadam is our biggest holiday. It happens every July.</li>
-    <li><i>02</i>Wrestlers, horse riders and archers compete in the “Three Manly Games”.</li>
-    <li><i>03</i>The jockeys are children! They race across the steppe.</li>
-    <div class="dyk"><b>Did you know?</b>UNESCO protects Naadam as world cultural heritage.</div>
-  </ul></div>
-</section>
-
-<!-- 03 -->
-<section class="slide" style="--acc:#ffb24d" data-name="Gobi Desert" data-credit="Khongoryn Els: Bernard Gagnon, CC0 · Wikimedia Commons" data-note="<h4>Card 3 · 20 sec</h4><p>Second: the <b>Gobi Desert</b>.<br>South Mongolia. Dunes up to <b>300 meters</b>.<br>At <b>Flaming Cliffs</b> scientists found <b>dinosaur eggs</b>.<br>Dunes <b>sing</b> in the wind!</p>">
-  <div class="bg" data-wm="Camels at Khongoryn Els 01.jpg" data-w="2600" style="background-position:50% 60%"></div><div class="shade"></div>
-  <div class="meta mono"><span><b>03</b> — Place 2 · Adventure</span><span>N 43°46′ E 102°12′</span></div>
-  <div class="grid"><h2 class="title"><span class="l"><span>Gobi</span></span><span class="l"><span><em>Desert</em></span></span></h2>
-  <ul class="side">
-    <li><i>01</i>The Gobi Desert is in southern Mongolia.</li>
-    <li><i>02</i>The Khongoryn Els sand dunes are up to 300 meters high.</li>
-    <li><i>03</i>At the Flaming Cliffs, scientists found the first dinosaur eggs.</li>
-    <div class="dyk"><b>Did you know?</b>The dunes “sing” when the wind moves the sand.</div>
-  </ul></div>
-</section>
-
-<!-- 04 -->
-<section class="slide" style="--acc:#69e3d6" data-name="Lake Khövsgöl" data-credit="Lake Khövsgöl: Bernard Gagnon, CC0 · Wikimedia Commons" data-note="<h4>Card 4 · 25 sec</h4><p>Third: <b>Lake Khövsgöl</b>. <b>North</b>. “<b>Blue Pearl</b>”.<br>Very <b>clear</b>. <b>70%</b> of fresh water.<br><b>MY STORY (past):</b> Last summer I <b>went</b> there with friends. We <b>stayed</b> in a ger, <b>rode</b> horses, <b>swam</b>. It <b>was</b> amazing!</p>">
-  <div class="bg" data-wm="Lake Khövsgöl, Mongolia.jpg" data-w="2600" style="background-position:50% 55%"></div><div class="shade"></div>
-  <div class="meta mono"><span><b>04</b> — Place 3 · Nature</span><span>N 51°00′ E 100°30′</span></div>
-  <div class="grid"><h2 class="title"><span class="l"><span>Lake</span></span><span class="l"><span><em>Khövsgöl</em></span></span></h2>
-  <ul class="side">
-    <li><i>01</i>The lake is in northern Mongolia. People call it the Blue Pearl.</li>
-    <li><i>02</i>The water is very clear and very clean.</li>
-    <li><i>03</i>It has about 70% of Mongolia’s fresh water.</li>
-    <div class="story"><b>My story · Past Simple</b>Last summer, I <u>went</u> to Lake Khövsgöl with my friends. We <u>stayed</u> in a ger, <u>rode</u> horses and <u>swam</u> in the cold water. It <u>was</u> amazing!</div>
-  </ul></div>
-</section>
-
-<!-- 05 -->
-<section class="slide" style="--acc:#ffd166" data-name="Golden Eagle Festival" data-credit="Eagle hunter: J bayarmagnai, CC0 · Wikimedia Commons" data-note="<h4>Card 5 · 20 sec</h4><p>Fourth: <b>Golden Eagle Festival</b>.<br><b>October</b>, <b>western</b> Mongolia.<br><b>Kazakh eagle hunters</b> ride horses with eagles.<br>Eagles <b>race to catch</b> a target.</p>">
-  <div class="bg" data-wm="3Z3A3669.jpg" data-w="2600" style="background-position:50% 35%"></div><div class="shade"></div>
-  <div class="meta mono"><span><b>05</b> — Place 4 · Festival</span><span>N 48°58′ E 89°57′ · October</span></div>
-  <div class="grid"><h2 class="title" style="font-size:clamp(3.2rem,9vw,9.5rem)"><span class="l"><span>Golden Eagle</span></span><span class="l"><span><em>Festival</em></span></span></h2>
-  <ul class="side">
-    <li><i>01</i>The festival is in western Mongolia every October.</li>
-    <li><i>02</i>Kazakh eagle hunters ride horses and carry golden eagles.</li>
-    <li><i>03</i>The eagles race to catch a target, and the hunters show their skills.</li>
-    <div class="dyk"><b>Did you know?</b>Hunters train their eagles for many years.</div>
-  </ul></div>
-</section>
-
-<!-- 06 -->
-<section class="slide finale" style="--acc:#9cc2ff" data-name="Conclusion" data-credit="Steppe: P. Lechien, CC0 · Wikimedia Commons" data-note="<h4>Card 6 · 15 sec</h4><p>In conclusion: <b>Land of the Eternal Blue Sky</b>.<br>Summer: <b>Naadam</b>. Autumn: <b>Eagle Festival</b>.<br><b>I hope you visit one day!</b><br><b>Thank you! Any questions?</b></p>">
-  <div class="bg" data-wm="Terelj-Gorkhi steppe.jpg" data-w="2600" style="background-position:50% 65%"></div><div class="shade" style="background:rgba(8,9,12,.5)"></div>
-  <div class="meta mono"><span><b>06</b> — Conclusion</span><span>Mongolia</span></div>
-  <div class="grid"><h2 class="title"><span class="l"><span>Eternal</span></span><span class="l"><span><em>Blue Sky</em></span></span></h2>
-  <ul class="side">
-    <li><i>01</i>Mongolia has amazing nature, culture and festivals.</li>
-    <li><i>02</i>Visit in summer for Naadam or in autumn for the Eagle Festival.</li>
-    <li><i>03</i>I hope you visit one day!</li>
-    <div class="thanks">Thank <em>you!</em></div>
-    <div class="mono" style="color:var(--dim)">Do you have any questions?</div>
-  </ul></div>
-</section>
-
-<script>
+<script type="importmap">{"imports":{"three":"./js/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const slides=$$('.slide'),hudL=$('#hudL'),hudR=$('#hudR'),note=$('#note'),bar=$('#bar');
-/* photos from Wikimedia Commons (credited per slide) */
-$$('[data-wm]').forEach(el=>{const u='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(el.dataset.wm)+'?width='+el.dataset.w;const im=new Image();im.onload=()=>el.style.backgroundImage='url("'+u+'")';im.src=u});
+const stops=$$('.stop'),N=stops.length;
 
-/* scramble: meta text decodes when a slide appears (like a HUD) */
-const G='01/\\<>_+*#',scr=(el)=>{const t=el.dataset.t||(el.dataset.t=el.textContent);let f=0;const id=setInterval(()=>{el.textContent=[...t].map((c,i)=>c===' '||i<f/2?c:G[Math.random()*G.length|0]).join('');if(++f>t.length*2){el.textContent=t;clearInterval(id)}},28)};
-slides.forEach(s=>new IntersectionObserver(([e])=>{if(e.isIntersecting&&!s.dataset.sc){s.dataset.sc=1;s.querySelectorAll('.meta span').forEach(scr)}},{threshold:.5}).observe(s));
-/* mouse parallax on the photo */
-let mx=0;addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*-26});
+/* ---------------- noise / terrain ---------------- */
+const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ return hash(xi,yi)*(1-u)*(1-v)+hash(xi+1,yi)*u*(1-v)+hash(xi,yi+1)*(1-u)*v+hash(xi+1,yi+1)*u*v};
+const fbm=(x,y,o=5)=>{let a=.5,f=1,s=0;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f);f*=2.03;a*=.5}return s};
+const ridged=(x,y)=>{let a=.5,f=1,s=0;for(let i=0;i<5;i++){s+=a*(1-Math.abs(vn(x*f,y*f)*2-1));f*=2.1;a*=.5}return s};
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const SP=60;
+const wz=z=>{const u=-z/SP;return [0,1,2,3,4,5].map(i=>Math.max(0,1-Math.abs(u-i)))};
+function height(x,z){
+ const w=wz(z),n=fbm(x*.018,z*.018),ax=Math.abs(x);
+ const steppe=n*7+fbm(x*.07,z*.07,3)*1.5;
+ const dunes=(1-Math.abs(Math.sin(x*.045+n*4+z*.018)))*13*sm(6,35,ax)+n*4+(1-Math.abs(Math.sin(z*.05+n*3)))*3;
+ const lakeMask=1-sm(18,52,Math.hypot(x*.8,z+180));
+ const lakeH=n*6+14*sm(38,80,ax)-lakeMask*11;
+ const mount=ridged(x*.028,z*.028)*34*sm(24,75,ax)+n*5;
+ const fin=n*9+sm(30,90,ax)*10;
+ let h=steppe*(w[0]+w[1])+dunes*w[2]+lakeH*w[3]+mount*w[4]+fin*w[5];
+ return h-2;
+}
+const WATER=-5.2;
+const CW=[.36,.44,.2],CSAND=[.86,.62,.34],CLAKE=[.2,.34,.28],CROCK=[.44,.42,.44],CFIN=[.3,.42,.26],CSNOW=[.92,.94,1];
+const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function colorAt(x,z,h){
+ const w=wz(z),r=hash(Math.floor(x*.5),Math.floor(z*.5))*.08-.04,n=fbm(x*.05,z*.05,3);
+ let c=[0,0,0];for(const [col,wt] of [[CW,w[0]+w[1]],[CSAND,w[2]],[CLAKE,w[3]],[CROCK,w[4]],[CFIN,w[5]]]){c[0]+=col[0]*wt;c[1]+=col[1]*wt;c[2]+=col[2]*wt}
+ c=c.map(v=>v*(.82+n*.4)+r);
+ if(w[4]>.05&&h>22)c=mix3(c,CSNOW,sm(22,34,h+n*6)*w[4]);
+ if(w[3]>.3&&h<-3)c=mix3(c,[.55,.55,.5],sm(-3,-6,h)*.6);
+ return c}
+
+/* ---------------- renderer / scene ---------------- */
+const canvas=$('#gl');let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:#0a0e18">WebGL is not available in this browser.</p>');throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xaec6e8,40,230);
+const camera=new THREE.PerspectiveCamera(52,1,.5,900);
+
+const skyU={top:{value:new THREE.Color('#2f66c8')},hor:{value:new THREE.Color('#bcd4f2')}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
+ vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top;uniform vec3 hor;varying vec3 p;void main(){float h=clamp(normalize(p).y,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'}));
+scene.add(sky);
+const sun=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xfff2c8,fog:false}));
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(.3,'rgba(255,220,160,.35)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));halo.scale.set(150,150,1);
+scene.add(sun,halo);
+const hemi=new THREE.HemisphereLight(0xdbe8ff,0x6a5a44,1.9);scene.add(hemi);
+const dir=new THREE.DirectionalLight(0xfff0d0,2.6);scene.add(dir,dir.target);
+
+{const g=new THREE.PlaneGeometry(260,440,190,300);g.rotateX(-Math.PI/2);
+ const p=g.attributes.position,col=new Float32Array(p.count*3);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)-150,h=height(x,z);p.setY(i,h);p.setZ(i,z);col.set(colorAt(x,z,h),i*3)}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+ scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.96,metalness:0})))}
+const lake=new THREE.Mesh(new THREE.PlaneGeometry(110,100,48,44),new THREE.MeshStandardMaterial({color:0x2aa9c4,roughness:.08,metalness:.25,transparent:true,opacity:.9}));
+lake.rotation.x=-Math.PI/2;lake.position.set(0,WATER,-182);scene.add(lake);
+const lakeBase=lake.geometry.attributes.position.array.slice();
+
+/* ---------------- props ---------------- */
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true,...o});
+function ger(s=1){const g=new THREE.Group();
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.2,18),M(0xf1ead8));wall.position.y=1.1;
+ const band=new THREE.Mesh(new THREE.CylinderGeometry(3.04,3.04,.18,18),M(0x1d4fa8));band.position.y=2.1;
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(3.5,1.7,18),M(0xe9e0c8));roof.position.y=3.05;
+ const ring=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.25,12),M(0x8a3b24));ring.position.y=3.9;
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.6,.15),M(0xd1332a));door.position.set(0,.85,3);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.8,.1),M(0xf2c14e));frame.position.set(0,.95,2.97);
+ g.add(wall,band,roof,ring,frame,door);g.scale.setScalar(s);return g}
+const flagMats=[0xd1332a,0x1d4fa8,0xf2c14e],flags=[];
+function flag(i){const g=new THREE.Group(),pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,8,6),M(0xe8e0cf));pole.position.y=4;
+ const geo=new THREE.PlaneGeometry(3,1.7,12,3);geo.translate(1.5,0,0);
+ const f=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:flagMats[i%3],side:THREE.DoubleSide,roughness:.9}));f.position.set(.05,7,0);
+ g.add(pole,f);flags.push({f,base:geo.attributes.position.array.slice(),ph:i*.9});return g}
+function animal(hump,col){const g=new THREE.Group(),m=M(col);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,1),m);body.position.y=1.9;
+ const neck=new THREE.Mesh(new THREE.BoxGeometry(.5,1.4,.5),m);neck.position.set(1.3,2.6,0);neck.rotation.z=-.5;
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.9,.45,.45),m);head.position.set(1.85,3.25,0);
+ g.add(body,neck,head);const legs=[];
+ for(const [x,z] of [[.9,.35],[.9,-.35],[-.9,.35],[-.9,-.35]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.28,1.5,.28),m);l.geometry.translate(0,-.75,0);l.position.set(x,1.4,z);g.add(l);legs.push(l)}
+ if(hump)for(const x of [-.55,.45]){const h=new THREE.Mesh(new THREE.ConeGeometry(.5,.8,6),m);h.position.set(x,2.9,0);g.add(h)}
+ g.userData.legs=legs;return g}
+function eagle(){const g=new THREE.Group(),m=M(0x8a6238),d=M(0x5a3d22);
+ const body=new THREE.Mesh(new THREE.ConeGeometry(.55,2.4,6),m);body.rotation.z=-Math.PI/2;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.38,8,6),M(0xe9dcc0));head.position.set(1.3,.1,0);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,4),M(0xf2c14e));beak.rotation.z=-Math.PI/2;beak.position.set(1.7,.05,0);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(1.1,.05,.9),d);tail.position.set(-1.6,0,0);
+ g.add(body,head,beak,tail);const wings=[];
+ for(const s of [1,-1]){const w=new THREE.Group();
+  const a=new THREE.Mesh(new THREE.BoxGeometry(1.1,.07,2.4),m);a.position.z=1.2*s;
+  const inner=new THREE.Group();inner.position.z=2.4*s;const b=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,2.2),d);b.position.set(-.2,0,1.1*s);inner.add(b);
+  w.add(a,inner);g.add(w);wings.push({w,inner,s})}
+ g.userData.wings=wings;return g}
+
+const gerA=ger(1.3);gerA.position.set(3,height(3,-14),-14);scene.add(gerA);
+const gerB=ger(1);gerB.position.set(-9,height(-9,-22),-22);gerB.rotation.y=.8;scene.add(gerB);
+
+const sheep=[];{const wm=M(0xf4efe4),hm=M(0x2b2420);for(let i=0;i<34;i++){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,.7),wm);b.position.y=.7;const h=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.38),hm);h.position.set(.65,.85,0);
+ for(const [x,z] of [[.35,.22],[.35,-.22],[-.35,.22],[-.35,-.22]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.4,.12),hm);l.position.set(x,.2,z);g.add(l)}
+ g.add(b,h);g.scale.setScalar(1.5);scene.add(g);sheep.push({g,x:-4+Math.random()*30-8,z:-8-Math.random()*26,ph:Math.random()*6})}}
+for(const [x,z,s,r] of [[12,-6,1,.3],[-2,-30,1.1,1.4],[16,-24,.9,2.2]]){const g=ger(s);g.position.set(x,height(x,z),z);g.rotation.y=r;scene.add(g)}
+const nc=new THREE.Vector3(7,0,-68);
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=nc.x+Math.cos(a)*20,z=nc.z+Math.sin(a)*14,f=flag(i);f.position.set(x,height(x,z),z);f.rotation.y=Math.random()*6;scene.add(f)}
+const horses=[];for(let i=0;i<6;i++){const h=animal(false,[0x6b4423,0x3a2a1c,0xa07a4a][i%3]);h.scale.setScalar(1.15);scene.add(h);horses.push({h,ph:i*1.05})}
+const camels=[];for(let i=0;i<6;i++){const c=animal(true,0x8a6238);c.scale.setScalar(1.5);scene.add(c);camels.push({c,i})}
+const gerL=ger(1.2);gerL.position.set(-40,height(-40,-165)+.1,-165);gerL.rotation.y=.6;scene.add(gerL);
+const gerL2=ger(.9);gerL2.position.set(-46,height(-46,-172)+.1,-172);gerL2.rotation.y=1.1;scene.add(gerL2);
+{const pineM=M(0x1f4a2a),trunkM=M(0x4a3420);
+ for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,r=34+Math.random()*34,x=Math.cos(a)*r*1.1,z=-182+Math.sin(a)*r*.9,y=height(x,z);if(y<WATER+1.2||z>-168||z<-205)continue;
+  const t=new THREE.Group(),s=1+Math.random()*1.3,cone=new THREE.Mesh(new THREE.ConeGeometry(1.4,4.4,6),pineM);cone.position.y=3.2;
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,1.2,5),trunkM);tr.position.y=.6;t.add(cone,tr);t.scale.setScalar(s);t.position.set(x,y,z);scene.add(t)}}
+const eg=eagle();eg.scale.setScalar(1.3);scene.add(eg);
+const eg2=eagle();eg2.scale.setScalar(.95);scene.add(eg2);
+const gerE=ger(1.2);gerE.position.set(-8,height(-8,-236),-236);scene.add(gerE);
+const gerF=ger(1.5);gerF.position.set(8,height(8,-296),-296);gerF.rotation.y=-.6;scene.add(gerF);
+const ff=flag(0);ff.position.set(1,height(1,-292),-292);scene.add(ff);
+const PN=900,pg=new THREE.BufferGeometry(),pp=new Float32Array(PN*3);for(let i=0;i<PN;i++){pp[i*3]=(Math.random()-.5)*80;pp[i*3+1]=Math.random()*30;pp[i*3+2]=(Math.random()-.5)*80}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.55,depthWrite:false}));scene.add(pts);
+
+/* ---------------- camera path ---------------- */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const camPts=[V(-18,13,26),V(-15,7,-46),V(11,9,-102),V(9,10,-154),V(-14,10,-220),V(0,14,-278)];
+const lookPts=[V(2,2,-12),V(7,3,-68),V(-6,2,-130),V(-8,-3,-188),V(-4,13,-250),V(4,5,-312)];
+const camC=new THREE.CatmullRomCurve3(camPts,false,'centripetal'),lookC=new THREE.CatmullRomCurve3(lookPts,false,'centripetal');
+const theme=[
+ {top:'#2d63c4',hor:'#c5d9f3',sun:'#fff0c8',sd:[-.5,.55,-.7],dir:2.4},
+ {top:'#2b4fa5',hor:'#f6c49a',sun:'#ffd2a0',sd:[.6,.32,-.6],dir:2.6},
+ {top:'#3a6fc0',hor:'#f4d6a0',sun:'#ffe2a8',sd:[-.4,.7,-.5],dir:3.1},
+ {top:'#1f6e9e',hor:'#b9e6e8',sun:'#e8fbff',sd:[.2,.62,-.8],dir:2.4},
+ {top:'#243b7a',hor:'#f0b878',sun:'#ffc27a',sd:[.7,.22,-.5],dir:2.5},
+ {top:'#1f55b8',hor:'#a9c9f4',sun:'#fff4d0',sd:[0,.45,-1],dir:2.4}].map(t=>({top:new THREE.Color(t.top),hor:new THREE.Color(t.hor),sun:new THREE.Color(t.sun),sd:new THREE.Vector3(...t.sd).normalize(),dir:t.dir}));
+
+/* ---------------- scroll state ---------------- */
+let target=0,prog=0,mx=0,my=0;
+const END=.94;                                   // stop 6 is reached at 94% of the scroll
+const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+addEventListener('scroll',()=>{target=scrollY/maxScroll()},{passive:true});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<860?66:52;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+const hudL=$('#hudL'),hudR=$('#hudR'),note=$('#note'),photo=$('#photo'),bar=$('#bar'),dots=$('#dots');
+stops.forEach((s,i)=>{const a=document.createElement('a');a.onclick=()=>go(i);dots.appendChild(a);
+ if(s.dataset.wm)s.dataset.photo='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(s.dataset.wm)+'?width=700'});
 let cur=-1;
-function setCur(i){if(i===cur)return;cur=i;const s=slides[i];hudL.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')+' — '+s.dataset.name;hudR.textContent=s.dataset.credit||'';note.innerHTML=s.dataset.note}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');e.target.querySelector('.bg').classList.add('in')}}),{threshold:.35});
-slides.forEach(s=>io.observe(s));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function frame(){const vh=innerHeight,y=scrollY;
-  const best=Math.max(0,Math.min(slides.length-1,Math.round(y/vh)));
-  slides.forEach((s,i)=>{const d=y-i*vh;if(d<-vh||d>vh)return;
-    if(!reduce)s.querySelector('.bg').style.transform='translate3d('+mx+'px,'+(d*.12)+'px,0) scale(1.1)'});
-  setCur(best);const m=document.documentElement.scrollHeight-vh;bar.style.transform='scaleX('+(m>0?y/m:0)+')';requestAnimationFrame(frame)}
-frame();
-const go=i=>scrollTo({top:Math.max(0,Math.min(slides.length-1,i))*innerHeight,behavior:'smooth'});
+function setCur(i){if(i===cur)return;cur=i;const s=stops[i];
+ stops.forEach((x,k)=>x.classList.toggle('on',k===i));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+ hudL.textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0')+' — '+s.dataset.name;hudR.textContent=s.dataset.credit||'';
+ note.innerHTML=s.dataset.note;document.documentElement.style.setProperty('--acc',s.dataset.c);
+ photo.classList.remove('on');const ph=s.dataset.photo;if(ph)setTimeout(()=>{if(cur===i){photo.style.backgroundImage='url("'+ph+'")';photo.classList.add('on')}},60)}
+const go=i=>scrollTo({top:Math.max(0,Math.min(N-1,i))/(N-1)*END*maxScroll(),behavior:'smooth'});
+
+/* ---------------- loop ---------------- */
+const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),clock=new THREE.Clock(),tmpC=new THREE.Color(),white=new THREE.Color(0xffffff);
+function frame(){
+ const t=clock.getElapsedTime();prog+=(target-prog)*.055;
+ const pf=Math.min(1,prog/END),f=pf*(N-1),u=pf;           // 0..1 along path (6 points, evenly spaced)
+ camC.getPoint(u,tmp);lookC.getPoint(u,tmp2);
+ const gy=height(tmp.x,tmp.z)+3.2;if(tmp.y<gy)tmp.y=gy;
+ camera.position.set(tmp.x-mx*3,tmp.y-my*1.5+Math.sin(t*.4)*.25,tmp.z);
+ camera.lookAt(tmp2.x+mx*4,tmp2.y-my*2,tmp2.z);
+ const i0=Math.floor(f),i1=Math.min(N-1,i0+1),k=f-i0,A=theme[Math.min(i0,N-1)],B=theme[i1];
+ skyU.top.value.copy(A.top).lerp(B.top,k);skyU.hor.value.copy(A.hor).lerp(B.hor,k);scene.fog.color.copy(skyU.hor.value);
+ tmpC.copy(A.sun).lerp(B.sun,k);dir.color.copy(tmpC);sun.material.color.copy(tmpC);dir.intensity=A.dir+(B.dir-A.dir)*k;
+ tmp.copy(A.sd).lerp(B.sd,k).normalize();
+ sky.position.copy(camera.position);sun.position.copy(camera.position).addScaledVector(tmp,430);halo.position.copy(sun.position);
+ dir.position.copy(camera.position).add(V(-40,65,45));dir.target.position.copy(camera.position).add(V(0,-10,-25));
+ hemi.color.copy(skyU.top.value).lerp(white,.4);
+ sheep.forEach(o=>{const x=o.x+Math.sin(t*.15+o.ph)*3,z=o.z+Math.cos(t*.12+o.ph)*3;o.g.position.set(x,height(x,z),z);o.g.rotation.y=-Math.cos(t*.15+o.ph)*.5+Math.PI*.2});
+ for(const o of flags){const p=o.f.geometry.attributes.position,b=o.base;for(let i=0;i<p.count;i++){const x=b[i*3];p.array[i*3+2]=Math.sin(x*1.6-t*4+o.ph)*.35*(x/3)}p.needsUpdate=true}
+ horses.forEach(({h,ph})=>{const a=t*.55+ph*.5,r=13+((ph*3)%5),x=nc.x+Math.cos(a)*r*1.35,z=nc.z+Math.sin(a)*r*.8;h.position.set(x,height(x,z)+Math.abs(Math.sin(t*9+ph))*.35,z);h.rotation.y=-a+Math.PI;h.userData.legs.forEach((l,i)=>l.rotation.z=Math.sin(t*9+ph+(i%2)*Math.PI)*.6)});
+ camels.forEach(({c,i})=>{const z=-112-((t*1.2+i*7)%46),x=-6+Math.sin(z*.07)*4;c.position.set(x,height(x,z),z);c.rotation.y=Math.PI;c.userData.legs.forEach((l,j)=>l.rotation.z=Math.sin(t*3+i+(j%2)*Math.PI)*.35)});
+ {const a=t*.35,cx=-4,cz=-250;eg.position.set(cx+Math.cos(a)*14,15+Math.sin(t*.6)*1.5,cz+Math.sin(a)*14);eg.rotation.y=-a-Math.PI;eg.rotation.x=.15*Math.sin(a);
+  const b=a*.8+2;eg2.position.set(cx-6+Math.cos(b)*9,19+Math.sin(t*.5+1)*2,cz+8+Math.sin(b)*11);eg2.rotation.y=-b-Math.PI}
+ for(const e of [eg,eg2])e.userData.wings.forEach(({w,inner,s})=>{const q=Math.sin(t*3.2+(e===eg?0:1.3))*.5;w.rotation.x=-s*q*.9;inner.rotation.x=-s*q*.6});
+ {const lp=lake.geometry.attributes.position;for(let i=0;i<lp.count;i++){const x=lakeBase[i*3],y=lakeBase[i*3+1];lp.array[i*3+2]=Math.sin(x*.3+t*1.1)*.12+Math.cos(y*.35+t*.9)*.1}lp.needsUpdate=true;lake.geometry.computeVertexNormals()}
+ {const pa=pg.attributes.position.array;for(let i=0;i<PN;i++){pa[i*3+1]-=.012+(i%5)*.002;pa[i*3]+=Math.sin(t*.3+i)*.01;if(pa[i*3+1]<0)pa[i*3+1]=30}pg.attributes.position.needsUpdate=true;pts.position.set(camera.position.x,camera.position.y-8,camera.position.z-20)}
+ setCur(Math.max(0,Math.min(N-1,Math.round(f))));bar.style.transform='scaleX('+prog+')';
+ renderer.render(scene,camera);requestAnimationFrame(frame)}
+frame();setTimeout(()=>$('#load').classList.add('off'),900);
+
+/* ---------------- controls ---------------- */
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;const k=e.key;
-  if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
-  else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
-  else if(k==='n'||k==='N')notes();else if(k==='t'||k==='T')tt();else if(k==='r'||k==='R')rt();else if(k==='f'||k==='F')fs()});
-function notes(){$('#notesBtn').setAttribute('aria-pressed',note.classList.toggle('on'))}
-$('#notesBtn').onclick=notes;
-let t=120,run=false,id;const te=$('#timer');
+ if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='n'||k==='N')notes();else if(k==='t'||k==='T')tt();else if(k==='r'||k==='R')rt();else if(k==='f'||k==='F')fs()});
+function notes(){$('#notesBtn').setAttribute('aria-pressed',note.classList.toggle('on'))}$('#notesBtn').onclick=notes;
+let tsec=120,run=false,id;const te=$('#timer');
 const fmt=s=>(s<0?'+':'')+Math.floor(Math.abs(s)/60)+':'+String(Math.abs(s)%60).padStart(2,'0');
-function paint(){te.textContent=(run?'❚❚ ':'▶ ')+fmt(t);te.className=t<0?'over':t<=20?'warn':''}
-function tt(){run=!run;clearInterval(id);if(run)id=setInterval(()=>{t--;paint()},1000);paint()}
-function rt(){clearInterval(id);run=false;t=120;paint()}
+function paint(){te.textContent=(run?'❚❚ ':'▶ ')+fmt(tsec);te.className=tsec<0?'over':tsec<=20?'warn':''}
+function tt(){run=!run;clearInterval(id);if(run)id=setInterval(()=>{tsec--;paint()},1000);paint()}
+function rt(){clearInterval(id);run=false;tsec=120;paint()}
 te.onclick=tt;te.ondblclick=rt;paint();
-function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
-$('#fsBtn').onclick=fs;
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}$('#fsBtn').onclick=fs;
+window.__dbg={set p(v){target=v;prog=v}};
 </script>
 </body>
 </html>
