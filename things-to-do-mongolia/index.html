@@ -407,17 +407,17 @@ function norm(o,len,yaw,auto,byH){const pv=new THREE.Group();pv.add(o);let b=new
  const k=len/(byH?sz.y:Math.max(sz.x,sz.z));pv.scale.setScalar(k);pv.updateMatrixWorld(true);b.setFromObject(pv);const c=b.getCenter(new THREE.Vector3());
  pv.position.set(-c.x,-b.min.y,-c.z);const h=new THREE.Group();h.add(pv);h.userData.h=b.max.y-b.min.y;
  h.traverse(m=>{if(m.isMesh){m.castShadow=true;if(m.material){m.material.envMapIntensity=.8}}});return h}
-const CAMEL2='https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_153551_95704587-3db2-437c-a4b1-d5a529d2d9f9.glb';
+const CAMEL2='https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_160301_c1f0a370-e88d-4deb-9ce2-9634589f2f30.glb';
 function loadGLB(name){return new Promise(r=>new GLTFLoader().load(name==='camel'?CAMEL2:CDN+GLB[name]+'.glb',g=>r(g.scene),undefined,()=>r(null)))}
 const swap=(grp,proto)=>{grp.children.forEach(c=>{if(!c.userData.rider)c.visible=false});const m=proto.clone(true);grp.add(m);return m};
 (async()=>{
- const loadJR=()=>new Promise(r=>new GLTFLoader().load('https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_152613_77664407-a4d9-4ef8-9e2b-a17352cc40f0.glb',g=>r(g.scene),undefined,()=>r(null)));
+ const loadJR=()=>new Promise(r=>new GLTFLoader().load('https://d8j0ntlcm91z4.cloudfront.net/user_3AdWb7rAewG4oQXfYJ1z4NNFrld/hf_20261215_160303_bf36a4f2-5c5b-4763-8e35-237b9ad6e953.glb',g=>r(g.scene),undefined,()=>r(null)));
  const [pg,ph,pc,ps,pe,pj]=await Promise.all(['ger','horse','camel','sheep','eagle'].map(loadGLB).concat([loadJR()]));
  if(false&&pg){const P=norm(pg,7.4,GYAW.ger,false);gerList.forEach(({g,sr})=>{swap(g,P);if(sr)sr.p.set(.3,P.userData.h*.98,0)})}
  if(ps){const P=norm(ps,1.5,GYAW.sheep,true);sheep.forEach(o=>swap(o.g,P))}
- if(false&&pj){const P=norm(pj,3.7,0,true);horses.forEach(({h})=>{swap(h,P);h.children.forEach(c=>{if(c.userData.rider)c.visible=false})})}
+ if(pj){const P=norm(pj,3.7,0,true);horses.forEach(({h})=>{swap(h,P);h.children.forEach(c=>{if(c.userData.rider)c.visible=false})})}
  else if(ph){const P=norm(ph,3.0,GYAW.horse,true);horses.forEach(({h})=>{swap(h,P);h.children.forEach(c=>{if(c.userData.rider)c.visible=false})})}
- if(false&&pc){const P=norm(pc,3.3,GYAW.camel,true);camels.forEach(({c})=>swap(c,P))}
+ if(pc){const P=norm(pc,3.3,GYAW.camel,true);camels.forEach(({c})=>swap(c,P))}
  if(pe){const P=norm(pe,4.6,Math.PI/2,false);[eg,eg2].forEach(e=>swap(e,P))}
 })();
 
