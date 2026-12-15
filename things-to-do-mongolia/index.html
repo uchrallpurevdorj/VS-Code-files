@@ -4,177 +4,216 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Things to Do in Mongolia: Naadam, the Gobi Desert, Lake Khövsgöl and ger life. A cinematic scroll story.">
+<meta name="description" content="Things to Do in Mongolia: Naadam, the Gobi Desert, Lake Khövsgöl and the Golden Eagle Festival. A cinematic scroll story.">
 <title>Things to Do in Mongolia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root { --ink: #07090f; --paper: #f5efe3; --gold: #f2b84b; --red: #e0482c; --display: 'Fraunces', Georgia, serif; --body: 'Inter', system-ui, sans-serif; color-scheme: dark; }
+/* =====================================================================
+   DESIGN SYSTEM · "Eternal Blue Sky"
+   Colour from the Mongolian flag (red, blue, gold) on a night-sky ink.
+   Type: Fraunces (display, editorial) + Inter (UI/body).
+   Components: eyebrow · headline (.ln) · facts · chip · did-you-know (.dyk)
+               story · shot/collage · numeral (ghost) · HUD · notecard
+   Motion: one easing family (expo-out), wipe transitions between scenes,
+           line-mask text reveals, slow camera dolly on every backdrop.
+   ===================================================================== */
+:root {
+  /* colour */
+  --c-ink: #060a14; --c-night: #0b1530; --c-blue: #1d4fa8; --c-red: #d1332a; --c-gold: #f4bf3a;
+  --c-paper: #f6efe0; --c-mute: rgba(246, 239, 224, .74); --c-line: rgba(246, 239, 224, .26);
+  --acc: var(--c-gold);                     /* scene accent, overridden per scene */
+  /* type */
+  --f-display: 'Fraunces', Georgia, serif; --f-body: 'Inter', system-ui, sans-serif;
+  --t-hero: clamp(3.6rem, 12.5vw, 13rem); --t-h1: clamp(3rem, 7.4vw, 7.6rem); --t-lead: clamp(1.05rem, 1.45vw, 1.35rem);
+  --t-label: .72rem;
+  /* space + shape */
+  --s-1: .5rem; --s-2: 1rem; --s-3: 1.6rem; --s-4: 2.6rem; --s-5: 4.5rem;
+  --r-s: 6px; --r-m: 14px; --r-pill: 99px;
+  --sh-1: 0 30px 80px rgba(0, 0, 0, .55); --sh-2: 0 14px 40px rgba(0, 0, 0, .4);
+  /* motion */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: dark;
+}
 * { box-sizing: border-box; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; background: var(--c-ink); color: var(--c-paper); font-family: var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 
-/* film overlays */
+/* ---------- film overlays ---------- */
 .grain { position: fixed; inset: -10%; z-index: 90; pointer-events: none; opacity: .08; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); animation: gr .6s steps(3) infinite; }
 @keyframes gr { 0% { translate: 0 0; } 33% { translate: -3% 2%; } 66% { translate: 2% -3%; } }
 .vig { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(120% 95% at 50% 50%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
-.prog { position: fixed; z-index: 95; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--red), var(--gold)); }
+.prog { position: fixed; z-index: 95; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--c-red), var(--c-gold)); }
+.orn { position: fixed; z-index: 66; left: 0; right: 0; bottom: 0; height: 10px; pointer-events: none; opacity: .5; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='10'><path d='M1 9V1h10v6H5V4h3' fill='none' stroke='%23f4bf3a' stroke-width='1.1'/><path d='M15 1h10v8H19V6h3' fill='none' stroke='%23d1332a' stroke-width='1.1'/></svg>") repeat-x; }
 
-/* chrome */
+/* ---------- chrome ---------- */
 .top { position: fixed; z-index: 80; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px clamp(14px, 3vw, 36px); pointer-events: none; }
 .top > * { pointer-events: auto; }
-.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font: 700 .76rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase; padding: .75rem 1.1rem; border-radius: 99px; background: rgba(7, 9, 15, .45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .16); }
-.brand i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+.glass { background: rgba(6, 10, 20, .45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .17); }
+.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font: 700 .76rem/1 var(--f-body); letter-spacing: .22em; text-transform: uppercase; padding: .75rem 1.1rem; border-radius: var(--r-pill); }
+.brand i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--c-gold); box-shadow: 0 0 14px var(--c-gold); }
 .tools { display: flex; gap: .5rem; }
-.tools button { font: 600 .72rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); padding: .75rem 1.05rem; border-radius: 99px; cursor: pointer; background: rgba(7, 9, 15, .45); border: 1px solid rgba(255, 255, 255, .2); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: border-color .2s; }
-.tools button:hover { border-color: var(--gold); }
-.tools button[aria-pressed='true'] { background: var(--gold); color: #111; border-color: var(--gold); }
+.tools button { font: 600 .72rem/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--c-paper); padding: .75rem 1.05rem; border-radius: var(--r-pill); cursor: pointer; transition: border-color .2s, background .2s; }
+.tools button:hover { border-color: var(--c-gold); }
+.tools button[aria-pressed='true'] { background: var(--c-gold); color: #111; border-color: var(--c-gold); }
 #timer { min-width: 6.2rem; font-variant-numeric: tabular-nums; }
 #timer.warn { background: #f2a21c; color: #111; border-color: #f2a21c; }
-#timer.over { background: var(--red); border-color: var(--red); }
+#timer.over { background: var(--c-red); border-color: var(--c-red); }
 .rail { position: fixed; z-index: 70; right: clamp(12px, 2vw, 28px); top: 50%; translate: 0 -50%; display: grid; gap: 1rem; }
 .rail a { position: relative; width: .65rem; height: .65rem; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .7); transition: all .4s; }
-.rail a.on { background: var(--gold); border-color: var(--gold); scale: 1.5; }
-.rail a span { position: absolute; right: 1.6rem; top: 50%; translate: 10px -50%; white-space: nowrap; font: 600 .7rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; padding: .5rem .8rem; border-radius: 99px; background: rgba(7, 9, 15, .8); opacity: 0; pointer-events: none; transition: all .3s; }
+.rail a.on { background: var(--c-gold); border-color: var(--c-gold); scale: 1.5; }
+.rail a span { position: absolute; right: 1.6rem; top: 50%; translate: 10px -50%; white-space: nowrap; font: 600 .7rem/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; padding: .5rem .8rem; border-radius: var(--r-pill); background: rgba(6, 10, 20, .85); opacity: 0; pointer-events: none; transition: all .3s; }
 .rail a:hover span { opacity: 1; translate: 0 -50%; }
-.hud { position: fixed; z-index: 70; left: 50%; bottom: 20px; translate: -50% 0; display: flex; align-items: center; gap: 1rem; font: 600 .7rem/1 var(--body); letter-spacing: .26em; text-transform: uppercase; color: rgba(245, 239, 227, .85); white-space: nowrap; }
-.hud b { color: var(--gold); font-weight: 700; }
+.hud { position: fixed; z-index: 70; left: 50%; bottom: 22px; translate: -50% 0; display: flex; align-items: center; gap: 1rem; font: 600 .7rem/1 var(--f-body); letter-spacing: .26em; text-transform: uppercase; color: rgba(246, 239, 224, .88); white-space: nowrap; }
+.hud b { color: var(--c-gold); font-weight: 700; }
 .hud i { width: 3.2rem; height: 1px; background: rgba(255, 255, 255, .35); position: relative; }
-.hud i::after { content: ''; position: absolute; inset: 0; background: var(--gold); transform-origin: 0; transform: scaleX(var(--p, 0)); }
+.hud i::after { content: ''; position: absolute; inset: 0; background: var(--c-gold); transform-origin: 0; transform: scaleX(var(--p, 0)); }
+.credit { position: fixed; z-index: 70; right: clamp(12px, 2vw, 28px); bottom: 24px; max-width: 34vw; text-align: right; font: 500 .62rem/1.3 var(--f-body); letter-spacing: .06em; color: rgba(246, 239, 224, .55); }
 
-/* film */
+/* ---------- film ---------- */
 #film { position: relative; height: 100svh; }
-.stage { position: relative; width: 100%; height: 100svh; overflow: hidden; background: var(--ink); }
+.stage { position: relative; width: 100%; height: 100svh; overflow: hidden; background: var(--c-ink); }
 .scene { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; isolation: isolate; }
-.pbg { position: absolute; inset: -6%; z-index: -3; background-size: cover; background-position: center; will-change: transform; }
+.pbg { position: absolute; inset: -6%; z-index: -3; background: #101826 center / cover no-repeat; will-change: transform; }
 .pbg.blur { filter: blur(38px) saturate(1.35) brightness(.55); }
 .shade { position: absolute; inset: 0; z-index: -2; }
-.ghost { position: absolute; z-index: -1; right: -.04em; bottom: -.16em; font: 900 clamp(14rem, 42vw, 44rem)/.8 var(--display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .17); pointer-events: none; will-change: transform; }
+.ghost { position: absolute; z-index: -1; right: -.04em; bottom: -.16em; font: 900 clamp(14rem, 42vw, 44rem)/.8 var(--f-display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .17); pointer-events: none; will-change: transform; }
 .pin { width: min(82rem, 100% - clamp(2rem, 8vw, 8rem)); margin: 0 auto; }
-.split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(2rem, 6vw, 7rem); align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(2rem, 5vw, 6rem); align-items: center; }
 .split.rev > :first-child { order: 2; }
-.eyebrow { display: inline-flex; align-items: center; gap: .9rem; margin: 0 0 1.3rem; font: 700 .74rem/1 var(--body); letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+
+/* eyebrow */
+.eyebrow { display: inline-flex; align-items: center; gap: .9rem; margin: 0 0 var(--s-3); font: 700 var(--t-label)/1 var(--f-body); letter-spacing: .32em; text-transform: uppercase; color: var(--acc); }
 .eyebrow::before { content: ''; width: 2.6rem; height: 1px; background: currentColor; }
-.ln { margin: 0; font: 900 clamp(3rem, 7.6vw, 7.8rem)/.9 var(--display); letter-spacing: -.03em; }
+/* headline with line masks */
+.ln { margin: 0; font: 900 var(--t-h1)/.9 var(--f-display); letter-spacing: -.03em; }
 .ln > span { display: block; overflow: hidden; padding: .12em 0 .08em; margin: -.12em 0 -.08em; }
 .ln i { display: block; font-style: normal; will-change: transform; }
-.ln em { font-style: italic; font-weight: 400; color: var(--gold); }
-.ln.h { margin-bottom: 2rem; }
+.ln em { font-style: italic; font-weight: 400; color: var(--acc); }
+.ln.h { margin-bottom: var(--s-3); }
+/* facts */
 .facts { list-style: none; margin: 0; padding: 0; display: grid; max-width: 36rem; }
-.facts li { display: flex; gap: 1.2rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid rgba(255, 255, 255, .24); font-size: clamp(1.05rem, 1.45vw, 1.35rem); line-height: 1.35; }
-.facts li:last-child { border-bottom: 1px solid rgba(255, 255, 255, .24); }
-.facts li b { flex: none; width: 2.2rem; font: 400 italic 1.25rem/1 var(--display); color: var(--gold); }
-.chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
-.chip { padding: .6rem 1.1rem; border-radius: 99px; font: 600 .78rem/1 var(--body); letter-spacing: .08em; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.story { margin-top: 1.8rem; max-width: 36rem; padding: 1.2rem 1.4rem 1.3rem; border-left: 3px solid var(--gold); background: rgba(7, 9, 15, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 0 10px 10px 0; font: 400 clamp(1.1rem, 1.5vw, 1.4rem)/1.5 var(--display); }
-.story b { display: block; margin-bottom: .55rem; font: 700 .68rem/1 var(--body); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
-.story u { text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 5px; font-style: italic; }
-.shot { position: relative; margin: 0 auto; width: 100%; max-width: calc(66svh * var(--arn, .8)); aspect-ratio: var(--ar, 4/5); overflow: hidden; border-radius: 4px; box-shadow: 0 50px 110px rgba(0, 0, 0, .65); background: #161a26; will-change: transform; }
-.shot img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; will-change: transform; }
-.shot .cap { position: absolute; z-index: 2; left: 1rem; bottom: 1rem; padding: .55rem .95rem; border-radius: 99px; font: 600 .7rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; background: rgba(7, 9, 15, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .25); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
-.pair .shot { max-width: none; aspect-ratio: 3/4.2; max-height: 62svh; }
-.pair .shot:nth-child(2) { margin-top: 3rem; }
-.fb-gobi { background: radial-gradient(60% 50% at 70% 62%, #ffd27a 0, rgba(255, 190, 90, 0) 70%), linear-gradient(180deg, #2a1857 0%, #b8467a 34%, #f08a4b 62%, #b4571f 100%); }
-.fb-lake { background: radial-gradient(60% 45% at 72% 38%, rgba(255, 245, 200, .6) 0, rgba(255, 245, 200, 0) 70%), linear-gradient(180deg, #082c44 0%, #17758a 48%, #5fc1c4 72%, #0a3a54 100%); }
+.facts li { display: flex; gap: 1.2rem; align-items: baseline; padding: .95rem 0; border-top: 1px solid var(--c-line); font-size: var(--t-lead); line-height: 1.35; }
+.facts li:last-child { border-bottom: 1px solid var(--c-line); }
+.facts li b { flex: none; width: 2.2rem; font: italic 400 1.25rem/1 var(--f-display); color: var(--acc); }
+/* chip */
+.chips { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.4rem; }
+.chip { padding: .6rem 1.05rem; border-radius: var(--r-pill); font: 600 .76rem/1 var(--f-body); letter-spacing: .08em; background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* did you know */
+.dyk { display: grid; gap: .45rem; margin-top: 1.4rem; max-width: 36rem; padding: 1rem 1.25rem 1.1rem; border-radius: var(--r-m); border: 1px solid rgba(255, 255, 255, .2); background: linear-gradient(135deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font: italic 400 clamp(1.05rem, 1.35vw, 1.28rem)/1.4 var(--f-display); }
+.dyk b { font: 700 .66rem/1 var(--f-body); letter-spacing: .3em; text-transform: uppercase; font-style: normal; color: var(--acc); }
+/* story */
+.story { margin-top: 1.4rem; max-width: 36rem; padding: 1.1rem 1.35rem 1.2rem; border-left: 3px solid var(--acc); background: rgba(6, 10, 20, .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 0 var(--r-m) var(--r-m) 0; font: 400 clamp(1.1rem, 1.5vw, 1.35rem)/1.5 var(--f-display); }
+.story b { display: block; margin-bottom: .5rem; font: 700 .66rem/1 var(--f-body); letter-spacing: .28em; text-transform: uppercase; color: var(--acc); }
+.story u { text-decoration-color: var(--acc); text-decoration-thickness: 2px; text-underline-offset: 5px; font-style: italic; }
 
-/* hero */
+/* photo collage: one big print + one smaller print overlapping it */
+.collage { position: relative; width: 100%; height: min(66svh, 46vw); }
+.shot { position: absolute; margin: 0; overflow: hidden; border-radius: var(--r-s); box-shadow: var(--sh-1); background: #151c2c; will-change: transform; }
+.shot img { position: absolute; inset: -9% 0; width: 100%; height: 118%; object-fit: cover; will-change: transform; }
+.shot.a { right: 0; top: 0; width: 80%; height: 84%; }
+.shot.b { left: 0; bottom: 0; width: 46%; height: 44%; border: 5px solid var(--c-paper); border-radius: 4px; z-index: 2; box-shadow: var(--sh-2); }
+.collage.p .shot.a { width: 58%; height: 100%; }
+.collage.p .shot.b { width: 58%; height: 42%; left: 0; bottom: 4%; }
+.shot .cap { position: absolute; z-index: 3; left: .8rem; bottom: .8rem; padding: .5rem .85rem; border-radius: var(--r-pill); font: 600 .66rem/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; background: rgba(6, 10, 20, .6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .22); }
+.shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%); translate: -130% 0; animation: sheen 7s ease-in-out infinite 2.2s; pointer-events: none; }
+@keyframes sheen { 0% { translate: -130% 0; } 35%, 100% { translate: 130% 0; } }
+
+/* ---------- scenes ---------- */
 .hero { align-items: flex-end; }
 .hero .pbg { background-image: url(img/flagmn.webp); background-position: 50% 55%; }
 .hero .inner { width: min(82rem, 100% - clamp(2rem, 8vw, 8rem)); margin: 0 auto; padding-bottom: clamp(5rem, 12vh, 8rem); }
-.hero .hi { margin: 0 0 1.2rem; font: 500 clamp(1.1rem, 1.8vw, 1.6rem)/1.3 var(--body); }
-.hero .ln { font-size: clamp(3.4rem, 12.5vw, 13rem); }
-.cue { position: absolute; right: clamp(1rem, 4vw, 4rem); bottom: 3.6rem; display: flex; align-items: center; gap: 1rem; font: 600 .7rem/1 var(--body); letter-spacing: .3em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
-.cue::after { content: ''; width: 3.4rem; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); transform-origin: 0; animation: cue 2s ease-in-out infinite; }
+.hero .hi { margin: 0 0 1.2rem; font: 500 clamp(1.1rem, 1.8vw, 1.6rem)/1.3 var(--f-body); }
+.hero .ln { font-size: var(--t-hero); }
+.cue { position: absolute; right: clamp(1rem, 4vw, 4rem); bottom: 3.6rem; display: flex; align-items: center; gap: 1rem; font: 600 .7rem/1 var(--f-body); letter-spacing: .3em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
+.cue::after { content: ''; width: 3.4rem; height: 1px; background: linear-gradient(90deg, var(--c-gold), transparent); transform-origin: 0; animation: cue 2s ease-in-out infinite; }
 @keyframes cue { 0% { scale: 0 1; } 60% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
 
-/* numbers */
-.nums { background: var(--ink); flex-direction: column; justify-content: center; }
+.nums { flex-direction: column; justify-content: center; }
 .nums .row { width: min(82rem, 100% - clamp(2rem, 8vw, 8rem)); align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 4rem); }
-.num { border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 1.3rem; }
-.num .v { font: 900 clamp(3.2rem, 8.5vw, 8.5rem)/.95 var(--display); letter-spacing: -.03em; background: linear-gradient(180deg, var(--paper), #c9b27a); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
-.num .v small { font-size: .36em; letter-spacing: 0; margin-left: .15em; -webkit-text-fill-color: var(--gold); }
-.num p { margin: .8rem 0 0; font-size: clamp(1rem, 1.3vw, 1.2rem); color: rgba(245, 239, 227, .75); max-width: 18rem; }
-.big { margin-top: clamp(3rem, 8vh, 6rem); white-space: nowrap; font: 900 clamp(5rem, 17vw, 17rem)/.9 var(--display); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(245, 239, 227, .3); will-change: transform; align-self: flex-start; }
-.big b { color: var(--paper); -webkit-text-stroke: 0; font-style: italic; font-weight: 400; }
+.num { border-top: 1px solid var(--c-line); padding-top: 1.3rem; }
+.num .v { font: 900 clamp(3.2rem, 8.5vw, 8.5rem)/.95 var(--f-display); letter-spacing: -.03em; background: linear-gradient(180deg, var(--c-paper), #d2b878); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+.num .v small { font-size: .36em; letter-spacing: 0; margin-left: .15em; -webkit-text-fill-color: var(--c-gold); }
+.num p { margin: .8rem 0 0; font-size: var(--t-lead); color: var(--c-mute); max-width: 19rem; line-height: 1.4; }
+.big { margin-top: clamp(2.5rem, 7vh, 5rem); white-space: nowrap; font: 900 clamp(5rem, 17vw, 17rem)/.9 var(--f-display); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(246, 239, 224, .32); will-change: transform; align-self: flex-start; }
+.big b { color: var(--c-paper); -webkit-text-stroke: 0; font-style: italic; font-weight: 400; }
 
-/* finale */
 .finale { text-align: center; }
-.finale .pbg { background-image: url(img/ulaanbaatar.webp); background-position: 50% 40%; }
 .finale .pin { display: grid; justify-items: center; }
-.finale .facts { text-align: left; margin-top: 1.8rem; }
+.finale .facts { text-align: left; margin-top: 1.6rem; }
 .finale .eyebrow::after { content: ''; width: 2.6rem; height: 1px; background: currentColor; }
-.thanks { margin-top: 2rem; font: 900 clamp(2.6rem, 6vw, 5.4rem)/1 var(--display); letter-spacing: -.03em; }
-.thanks em { font-weight: 400; color: var(--gold); }
-.q { margin: .6rem 0 0; font-size: clamp(1.05rem, 1.5vw, 1.4rem); color: rgba(245, 239, 227, .8); }
+.thanks { margin-top: 1.8rem; font: 900 clamp(2.6rem, 6vw, 5.4rem)/1 var(--f-display); letter-spacing: -.03em; }
+.thanks em { font-weight: 400; color: var(--acc); }
+.q { margin: .6rem 0 0; font-size: var(--t-lead); color: var(--c-mute); }
 
-.credit { position: fixed; z-index: 70; right: clamp(12px, 2vw, 28px); bottom: 14px; font: 500 .62rem/1 var(--body); letter-spacing: .08em; color: rgba(245, 239, 227, .5); }
-@media (max-width: 900px) { .credit { display: none; } }
-/* notecard */
-.note { position: fixed; z-index: 85; left: clamp(12px, 2vw, 28px); bottom: 56px; width: min(25rem, calc(100vw - 24px)); padding: 1.1rem 1.3rem 1.2rem; border-radius: 6px; color: #2a2113; background: repeating-linear-gradient(#fff8e0 0 1.7rem, #f1d98c 1.7rem calc(1.7rem + 1px)); border-top: 4px solid var(--red); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); rotate: -1.2deg; translate: 0 30px; opacity: 0; pointer-events: none; transition: opacity .35s, translate .5s cubic-bezier(.16, 1, .3, 1); }
+/* ---------- notecard ---------- */
+.note { position: fixed; z-index: 85; left: clamp(12px, 2vw, 28px); bottom: 56px; width: min(25rem, calc(100vw - 24px)); padding: 1.1rem 1.3rem 1.2rem; border-radius: var(--r-s); color: #2a2113; background: repeating-linear-gradient(#fff8e0 0 1.7rem, #f1d98c 1.7rem calc(1.7rem + 1px)); border-top: 4px solid var(--c-red); box-shadow: var(--sh-1); rotate: -1.2deg; translate: 0 30px; opacity: 0; pointer-events: none; transition: opacity .35s, translate .5s var(--ease); }
 .note.on { opacity: 1; translate: 0 0; }
-.note h4 { margin: 0 0 .5rem; font: 700 .72rem/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #a3321f; }
-.note p { margin: 0; font: 500 1.02rem/1.7rem var(--body); }
+.note h4 { margin: 0 0 .5rem; font: 700 .72rem/1 var(--f-body); letter-spacing: .2em; text-transform: uppercase; color: #a3321f; }
+.note p { margin: 0; font: 500 1.02rem/1.7rem var(--f-body); }
 .note b { color: #a3321f; }
 
+/* ---------- small screens ---------- */
 @media (max-width: 900px) {
   .nums .row { grid-template-columns: 1fr; gap: 1rem; }
   .num .v { font-size: 3.4rem; }
   .big { font-size: 5rem; margin-top: 1.5rem; }
-  .split, .split.rev { grid-template-columns: 1fr; gap: 1.2rem; }
+  .split, .split.rev { grid-template-columns: 1fr; gap: 1.1rem; }
   .split.rev > :first-child { order: 0; }
   .scene { align-items: flex-start; padding-top: 5.2rem; }
-  .shot { max-width: none; aspect-ratio: auto; height: 27svh; }
-  .pair .shot { height: 24svh; aspect-ratio: auto; max-height: none; }
-  .pair .shot:nth-child(2) { margin-top: 1rem; }
+  .collage { height: 25svh; }
+  .shot.a, .collage.p .shot.a { width: 100%; height: 100%; }
+  .shot.b, .collage.p .shot.b { display: none; }
   .ln { font-size: clamp(2.4rem, 11vw, 3.6rem); }
-  .ln.h { margin-bottom: 1rem; }
-  .facts li { padding: .6rem 0; font-size: 1rem; }
-  .eyebrow { margin-bottom: .8rem; }
-  .chips { margin-top: 1rem; }
-  .hide-m { display: none; }
-  .story { font-size: 1rem; padding: .9rem 1rem; margin-top: 1rem; }
+  .ln.h { margin-bottom: .9rem; }
+  .facts li { padding: .55rem 0; font-size: .98rem; }
+  .eyebrow { margin-bottom: .7rem; }
+  .chips { display: none; }
+  .dyk { margin-top: .9rem; padding: .7rem .9rem; font-size: .98rem; }
+  .story { font-size: .98rem; padding: .8rem 1rem; margin-top: .9rem; }
   .tools button { padding: .65rem .75rem; font-size: .64rem; }
-  #fsBtn, .cue { display: none; }
+  #fsBtn, .cue, .credit { display: none; }
   .brand span { display: none; }
   .rail { display: none; }
   .hero { align-items: flex-end; padding-top: 0; }
-  .hud { bottom: 14px; font-size: .62rem; gap: .6rem; }
+  .hud { bottom: 16px; font-size: .62rem; gap: .6rem; }
   .note { bottom: 46px; }
-  .finale .facts { margin-top: 1rem; }
-  .thanks { margin-top: 1rem; font-size: 2.4rem; }
+  .finale .facts { margin-top: .9rem; }
+  .thanks { margin-top: .9rem; font-size: 2.3rem; }
 }
-@media (max-height: 700px) and (min-width: 901px) { .facts li { padding: .65rem 0; } .ln { font-size: clamp(2.6rem, 6vw, 6rem); } }
+@media (max-height: 700px) and (min-width: 901px) { .facts li { padding: .6rem 0; } .ln { font-size: clamp(2.6rem, 6vw, 6rem); } .dyk { margin-top: 1rem; } }
 </style>
 </head>
 <body>
 <div class="prog" id="prog"></div>
 <div class="grain"></div>
 <div class="vig"></div>
+<div class="orn"></div>
 <header class="top">
-  <a class="brand" href="../"><i></i><span>Uchral · Mongolia</span></a>
+  <a class="brand glass" href="../"><i></i><span>Uchral · Mongolia</span></a>
   <div class="tools">
-    <button id="timer" aria-label="Start or pause the 2 minute timer">&#9201; 2:00</button>
-    <button id="notesBtn" aria-pressed="false">Notecards</button>
-    <button id="fsBtn">Full screen</button>
+    <button class="glass" id="timer" aria-label="Start or pause the 2 minute timer">&#9201; 2:00</button>
+    <button class="glass" id="notesBtn" aria-pressed="false">Notecards</button>
+    <button class="glass" id="fsBtn">Full screen</button>
   </div>
 </header>
 <nav class="rail" id="rail" aria-label="Scenes"></nav>
 <div class="hud" id="hud"><span id="hudN"><b>01</b> / 07</span><i id="hudBar"></i><span id="hudT">Introduction</span></div>
-<div class="credit">Photos: Bernard Gagnon (Khongoryn Els, Lake Khövsgöl), CC0, Wikimedia Commons</div>
+<div class="credit" id="credit"></div>
 <aside class="note" id="note" aria-live="polite"></aside>
 
 <main id="film">
 <div class="stage" id="stage">
 
 <!-- 1 INTRO -->
-<section class="scene hero" data-name="Introduction" data-note="<h4>Notecard 1 · 20 sec</h4><p>Hello! I am <b>Uchral</b>. I am from <b>Mongolia</b>.<br>Big country <b>between Russia and China</b>.<br><b>3.5 million people</b>, <b>60 million animals</b>!<br>Today: <b>4 things to do</b>.</p>">
+<section class="scene hero" data-name="Introduction" data-credit="" data-note="<h4>Notecard 1 · 20 sec</h4><p>Hello! I am <b>Uchral</b>. I am from <b>Mongolia</b>.<br>Big country <b>between Russia and China</b>.<br><b>3.5 million people</b>, <b>60 million animals</b>!<br>Today: <b>4 things to do</b>.</p>">
   <div class="pbg"></div>
-  <div class="shade" style="background:linear-gradient(0deg, rgba(7,9,15,.92) 0%, rgba(7,9,15,.4) 45%, rgba(7,9,15,.1) 100%), linear-gradient(90deg, rgba(7,9,15,.55), transparent 62%)"></div>
+  <div class="shade" style="background:linear-gradient(0deg, rgba(6,10,20,.92) 0%, rgba(6,10,20,.4) 45%, rgba(6,10,20,.1) 100%), linear-gradient(90deg, rgba(6,10,20,.55), transparent 62%)"></div>
   <div class="inner">
     <p class="eyebrow" data-in>Introduction</p>
     <p class="hi" data-in>Hello! I am Uchral and I am from Mongolia.</p>
@@ -184,101 +223,119 @@ a { color: inherit; }
 </section>
 
 <!-- 2 NUMBERS -->
-<section class="scene nums" data-name="Mongolia in numbers" data-note="<h4>Notecard 1 · numbers</h4><p><b>3.5 million</b> people.<br><b>60 million</b> animals!<br>Mongolia is <b>very big</b> and <b>very empty</b>.</p>">
+<section class="scene nums" data-name="Mongolia in numbers" data-credit="Photo: Sergio Tittarini, CC BY 2.0, Wikimedia Commons" data-note="<h4>Notecard 1b · numbers</h4><p><b>3.5 million</b> people.<br><b>60 million</b> animals!<br>About <b>17 animals</b> for every person.</p>">
+  <div class="pbg" data-wm="Orkhon River Valley (39317598224).jpg" data-w="2200" style="background-position:50% 60%"></div>
+  <div class="shade" style="background:linear-gradient(180deg, rgba(6,10,20,.9), rgba(6,10,20,.82))"></div>
   <div class="row">
     <div class="num" data-in><div class="v"><span data-count="3.5" data-dec="1">0</span><small>million</small></div><p>people live in Mongolia.</p></div>
-    <div class="num" data-in><div class="v"><span data-count="60" data-dec="0">0</span><small>million</small></div><p>animals live here. Horses, sheep, goats and camels!</p></div>
-    <div class="num" data-in><div class="v"><span data-count="1.56" data-dec="2">0</span><small>km²</small></div><p>million square kilometers. A big country between Russia and China.</p></div>
+    <div class="num" data-in><div class="v"><span data-count="60" data-dec="0">0</span><small>million</small></div><p>animals live here. That is about 17 animals for every person!</p></div>
+    <div class="num" data-in><div class="v"><span data-count="1.56" data-dec="2">0</span><small>million km²</small></div><p>Mongolia is a huge country between Russia and China.</p></div>
   </div>
-  <div class="big" id="marq">Naadam · Gobi · <b>Khövsgöl</b> · Ger · Naadam · Gobi · <b>Khövsgöl</b> · Ger</div>
+  <div class="big" id="marq">Naadam · Gobi · <b>Khövsgöl</b> · Eagles · Naadam · Gobi · <b>Khövsgöl</b> · Eagles</div>
 </section>
 
 <!-- 3 NAADAM -->
-<section class="scene" data-name="Naadam Festival" data-note="<h4>Notecard 2 · 20 sec</h4><p>First: <b>Naadam Festival</b>.<br>Every <b>July</b>, Ulaanbaatar.<br><b>Wrestling, horse racing, archery</b>.<br>Colorful <b>traditional clothes</b>.</p>">
+<section class="scene" style="--acc:#ff7a59" data-name="Naadam Festival" data-credit="Nadaam Racers: Mark Fischer, CC BY-SA 2.0, Wikimedia Commons" data-note="<h4>Notecard 2 · 20 sec</h4><p>First: <b>Naadam Festival</b>.<br>Biggest holiday. Every <b>July</b>.<br><b>Wrestling, horse racing, archery</b>.<br>The jockeys are <b>children</b>!</p>">
   <div class="pbg blur" style="background-image:url(img/ridersmn.webp)"></div>
-  <div class="shade" style="background:linear-gradient(100deg, rgba(70,12,8,.55), rgba(8,18,56,.55))"></div>
+  <div class="shade" style="background:linear-gradient(100deg, rgba(80,14,8,.6), rgba(8,18,56,.6))"></div>
   <div class="ghost">01</div>
   <div class="pin"><div class="split rev">
     <div>
-      <p class="eyebrow" data-in>Place 1 · Culture</p>
+      <p class="eyebrow" data-in>Place 1 · Festival</p>
       <h2 class="ln h"><span><i>Naadam</i></span><span><i><em>Festival</em></i></span></h2>
       <ul class="facts">
-        <li data-in><b>i</b>Naadam happens every July in Ulaanbaatar.</li>
-        <li data-in><b>ii</b>People watch wrestling, horse racing and archery.</li>
-        <li data-in><b>iii</b>Everyone wears colorful traditional clothes.</li>
+        <li data-in><b>i</b>Naadam is our biggest holiday. It happens every July.</li>
+        <li data-in><b>ii</b>Wrestlers, horse riders and archers compete in the “Three Manly Games”.</li>
+        <li data-in><b>iii</b>The jockeys are children! They race across the steppe.</li>
       </ul>
+      <div class="dyk" data-in><b>Did you know?</b>UNESCO protects Naadam as world cultural heritage.</div>
     </div>
-    <figure class="shot" data-shot style="--ar:4/5; --arn:.8"><img data-par="8" src="img/ridersmn.webp" alt="Naadam horse riders with flags"><figcaption class="cap">Naadam horse riders</figcaption></figure>
+    <div class="collage p">
+      <figure class="shot a" data-shot data-drift="-40"><img data-par="8" src="img/ridersmn.webp" alt="Naadam horse riders with flags"><figcaption class="cap">Opening parade</figcaption></figure>
+      <figure class="shot b" data-shot data-drift="-95" style="rotate:-3deg"><img data-par="6" data-wm="Nadaam Racers.jpg" data-w="1100" alt="Child jockeys racing at Naadam"><figcaption class="cap">Child jockeys</figcaption></figure>
+    </div>
   </div></div>
 </section>
 
 <!-- 4 GOBI -->
-<section class="scene" data-name="Gobi Desert" data-note="<h4>Notecard 3 · 20 sec</h4><p>Second: the <b>Gobi Desert</b>.<br><b>South</b> Mongolia. <b>Huge dunes, red cliffs</b>.<br>Dunes <b>sing</b> in the wind!<br><b>Camel ride</b> + <b>millions of stars</b>.</p>">
-  <div class="pbg fb-gobi" data-photo="gobi" data-remote="Camels_at_Khongoryn_Els_01.jpg"></div>
-  <div class="shade" style="background:linear-gradient(90deg, rgba(28,8,8,.82) 0%, rgba(28,8,8,.3) 60%, rgba(28,8,8,.05) 100%), linear-gradient(0deg, rgba(28,8,8,.6), transparent 45%)"></div>
+<section class="scene" style="--acc:#ffb347" data-name="Gobi Desert" data-credit="Bernard Gagnon (CC0) · Zoharby (CC BY-SA 3.0) · Wikimedia Commons" data-note="<h4>Notecard 3 · 20 sec</h4><p>Second: the <b>Gobi Desert</b>.<br>South Mongolia. Dunes up to <b>300 meters</b>.<br>At <b>Flaming Cliffs</b> scientists found <b>dinosaur eggs</b>.<br>Dunes <b>sing</b> in the wind!</p>">
+  <div class="pbg" data-wm="Camels at Khongoryn Els 01.jpg" data-w="2400" style="background-position:50% 55%"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(28,10,4,.88) 0%, rgba(28,10,4,.45) 55%, rgba(28,10,4,.1) 100%), linear-gradient(0deg, rgba(28,10,4,.6), transparent 45%)"></div>
   <div class="ghost">02</div>
-  <div class="pin">
-    <p class="eyebrow" data-in>Place 2 · Adventure</p>
-    <h2 class="ln h"><span><i>Gobi</i></span><span><i><em>Desert</em></i></span></h2>
-    <ul class="facts">
-      <li data-in><b>i</b>The Gobi is in southern Mongolia.</li>
-      <li data-in><b>ii</b>It has huge sand dunes and red cliffs.</li>
-      <li data-in><b>iii</b>You can ride a camel and see millions of stars.</li>
-    </ul>
-    <div class="chips" data-in><span class="chip">Khongoryn Els · singing dunes</span><span class="chip">Flaming Cliffs</span></div>
-  </div>
+  <div class="pin"><div class="split">
+    <div>
+      <p class="eyebrow" data-in>Place 2 · Adventure</p>
+      <h2 class="ln h"><span><i>Gobi</i></span><span><i><em>Desert</em></i></span></h2>
+      <ul class="facts">
+        <li data-in><b>i</b>The Gobi Desert is in southern Mongolia.</li>
+        <li data-in><b>ii</b>The Khongoryn Els sand dunes are up to 300 meters high.</li>
+        <li data-in><b>iii</b>At the Flaming Cliffs, scientists found the first dinosaur eggs.</li>
+      </ul>
+      <div class="dyk" data-in><b>Did you know?</b>The dunes “sing” when the wind moves the sand.</div>
+    </div>
+    <div class="collage">
+      <figure class="shot a" data-shot data-drift="-40"><img data-par="8" data-wm="Resized pan-flaming-cropped2.jpg" data-w="1600" alt="Flaming Cliffs at sunset" style="object-position:50% 60%"><figcaption class="cap">Flaming Cliffs</figcaption></figure>
+      <figure class="shot b" data-shot data-drift="-95" style="rotate:2.5deg"><img data-par="6" data-wm="Camels at Khongoryn Els 01.jpg" data-w="1100" alt="Camels at Khongoryn Els" style="object-position:30% 60%"><figcaption class="cap">Bactrian camels</figcaption></figure>
+    </div>
+  </div></div>
 </section>
 
 <!-- 5 LAKE -->
-<section class="scene" data-name="Lake Khövsgöl" data-note="<h4>Notecard 4 · 25 sec</h4><p>Third: <b>Lake Khövsgöl</b>. <b>North</b>. “<b>Blue Pearl</b>”.<br>Very <b>clear</b>, very <b>cold</b>. <b>70%</b> of fresh water.<br><b>MY STORY (past):</b> Last summer I <b>went</b> there with friends. We <b>stayed</b> in a ger, <b>rode</b> horses, <b>swam</b>. It <b>was</b> amazing!</p>">
-  <div class="pbg fb-lake" data-photo="khovsgol" data-remote="Lake_Khövsgöl,_Mongolia.jpg"></div>
-  <div class="shade" style="background:linear-gradient(90deg, rgba(3,22,38,.85) 0%, rgba(3,22,38,.3) 60%, rgba(3,22,38,.05) 100%), linear-gradient(0deg, rgba(3,22,38,.6), transparent 45%)"></div>
+<section class="scene" style="--acc:#5fe0d6" data-name="Lake Khövsgöl" data-credit="Bernard Gagnon, CC0, Wikimedia Commons" data-note="<h4>Notecard 4 · 25 sec</h4><p>Third: <b>Lake Khövsgöl</b>. <b>North</b>. “<b>Blue Pearl</b>”.<br>Very <b>clear</b>. <b>70%</b> of fresh water.<br><b>MY STORY (past):</b> Last summer I <b>went</b> there with friends. We <b>stayed</b> in a ger, <b>rode</b> horses, <b>swam</b>. It <b>was</b> amazing!</p>">
+  <div class="pbg" data-wm="Lake Khövsgöl, Mongolia.jpg" data-w="2400" style="background-position:50% 55%"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(3,22,38,.9) 0%, rgba(3,22,38,.5) 55%, rgba(3,22,38,.1) 100%), linear-gradient(0deg, rgba(3,22,38,.6), transparent 45%)"></div>
   <div class="ghost">03</div>
-  <div class="pin">
-    <p class="eyebrow" data-in>Place 3 · Nature</p>
-    <h2 class="ln h" style="margin-bottom:1.3rem"><span><i>Lake</i></span><span><i><em>Khövsgöl</em></i></span></h2>
-    <ul class="facts">
-      <li data-in><b>i</b>It is in northern Mongolia. People call it the Blue Pearl.</li>
-      <li data-in><b>ii</b>The water is very clear and very cold.</li>
-      <li data-in><b>iii</b>It has about 70% of Mongolia’s fresh water.</li>
-    </ul>
-    <div class="story" data-in><b>My story · Past Simple</b>Last summer, I <u>went</u> to Lake Khövsgöl with my friends. We <u>stayed</u> in a ger, <u>rode</u> horses and <u>swam</u> in the cold water. It <u>was</u> amazing!</div>
-  </div>
-</section>
-
-<!-- 6 GER -->
-<section class="scene" data-name="Ger &amp; food" data-note="<h4>Notecard 5 · 20 sec</h4><p>Fourth: <b>stay in a ger</b>.<br>Round <b>traditional home</b>.<br><b>Warm</b> in winter, <b>cool</b> in summer.<br>Try <b>buuz</b> (dumplings), <b>suutei tsai</b> (milk tea), <b>airag</b>.</p>">
-  <div class="pbg blur" style="background-image:url(img/gerinside.webp)"></div>
-  <div class="shade" style="background:linear-gradient(100deg, rgba(40,16,4,.6), rgba(30,12,4,.4))"></div>
-  <div class="ghost">04</div>
   <div class="pin"><div class="split">
     <div>
-      <p class="eyebrow" data-in>Place 4 · Culture &amp; Food</p>
-      <h2 class="ln h" style="font-size:clamp(2.6rem,6.2vw,6.4rem)"><span><i>Stay in a Ger,</i></span><span><i><em>Try Our Food</em></i></span></h2>
+      <p class="eyebrow" data-in>Place 3 · Nature</p>
+      <h2 class="ln h" style="margin-bottom:1rem"><span><i>Lake</i></span><span><i><em>Khövsgöl</em></i></span></h2>
       <ul class="facts">
-        <li data-in><b>i</b>A ger is a round traditional home.</li>
-        <li data-in><b>ii</b>It is warm in winter and cool in summer.</li>
-        <li data-in><b>iii</b>Try buuz, salty milk tea and airag.</li>
+        <li data-in><b>i</b>The lake is in northern Mongolia. People call it the Blue Pearl.</li>
+        <li data-in><b>ii</b>The water is very clear and very clean.</li>
+        <li data-in><b>iii</b>It has about 70% of Mongolia’s fresh water.</li>
       </ul>
-      <div class="chips hide-m" data-in><span class="chip">Buuz · steamed dumplings</span><span class="chip">Suutei tsai · milk tea</span><span class="chip">Airag · fermented mare’s milk</span></div>
+      <div class="story" data-in><b>My story · Past Simple</b>Last summer, I <u>went</u> to Lake Khövsgöl with my friends. We <u>stayed</u> in a ger, <u>rode</u> horses and <u>swam</u> in the cold water. It <u>was</u> amazing!</div>
     </div>
-    <div class="pair">
-      <figure class="shot" data-shot style="margin:0"><img data-par="7" src="img/gerinside.webp" alt="Inside a Mongolian ger"><figcaption class="cap">Inside a ger</figcaption></figure>
-      <figure class="shot" data-shot><img data-par="10" src="img/mnrestaurant.webp" alt="Mongolian restaurant"><figcaption class="cap">Mongolian table</figcaption></figure>
+    <div class="collage">
+      <figure class="shot a" data-shot data-drift="-40"><img data-par="8" data-wm="Lake Khövsgöl 02.jpg" data-w="1600" alt="Shore of Lake Khövsgöl" style="object-position:50% 60%"><figcaption class="cap">The Blue Pearl</figcaption></figure>
+      <figure class="shot b" data-shot data-drift="-95" style="rotate:-2.5deg"><img data-par="6" data-wm="Lake Khövsgöl 01.jpg" data-w="1100" alt="Lake Khövsgöl" style="object-position:50% 60%"><figcaption class="cap">Clear water</figcaption></figure>
+    </div>
+  </div></div>
+</section>
+
+<!-- 6 EAGLE FESTIVAL -->
+<section class="scene" style="--acc:#ffd166" data-name="Golden Eagle Festival" data-credit="J bayarmagnai (CC0) · Altaihunters (CC BY-SA 3.0) · Wikimedia Commons" data-note="<h4>Notecard 5 · 20 sec</h4><p>Fourth: <b>Golden Eagle Festival</b>.<br><b>October</b>, <b>western</b> Mongolia.<br><b>Kazakh eagle hunters</b> ride horses with eagles.<br>Eagles <b>race to catch</b> a target.</p>">
+  <div class="pbg" data-wm="3Z3A3669.jpg" data-w="2400" style="background-position:50% 40%"></div>
+  <div class="shade" style="background:linear-gradient(90deg, rgba(10,16,40,.9) 0%, rgba(10,16,40,.5) 55%, rgba(10,16,40,.15) 100%), linear-gradient(0deg, rgba(10,16,40,.55), transparent 45%)"></div>
+  <div class="ghost">04</div>
+  <div class="pin"><div class="split rev">
+    <div>
+      <p class="eyebrow" data-in>Place 4 · Festival</p>
+      <h2 class="ln h" style="font-size:clamp(2.6rem,6.6vw,6.8rem)"><span><i>Golden Eagle</i></span><span><i><em>Festival</em></i></span></h2>
+      <ul class="facts">
+        <li data-in><b>i</b>The festival is in western Mongolia every October.</li>
+        <li data-in><b>ii</b>Kazakh eagle hunters ride horses and carry golden eagles.</li>
+        <li data-in><b>iii</b>The eagles race to catch a target, and the hunters show their skills.</li>
+      </ul>
+      <div class="dyk" data-in><b>Did you know?</b>Hunters train their eagles for many years.</div>
+    </div>
+    <div class="collage">
+      <figure class="shot a" data-shot data-drift="-40"><img data-par="8" data-wm="Kazakh-Mongolian Eagle Hunter.JPG" data-w="1600" alt="Kazakh eagle hunter with a golden eagle" style="object-position:55% 40%"><figcaption class="cap">Eagle hunter</figcaption></figure>
+      <figure class="shot b" data-shot data-drift="-95" style="rotate:3deg"><img data-par="6" data-wm="3Z3A3669.jpg" data-w="1100" alt="Eagle hunter with a Mongolian flag" style="object-position:50% 30%"><figcaption class="cap">Bayan-Ölgii</figcaption></figure>
     </div>
   </div></div>
 </section>
 
 <!-- 7 CONCLUSION -->
-<section class="scene finale" data-name="Conclusion" data-note="<h4>Notecard 6 · 15 sec</h4><p>In conclusion: <b>Land of the Eternal Blue Sky</b>.<br><b>Nature, culture, adventure</b>.<br><b>Least crowded</b> country in the world.<br><b>I hope you visit one day!</b><br><b>Thank you! Any questions?</b></p>">
-  <div class="pbg"></div>
-  <div class="shade" style="background:linear-gradient(180deg, rgba(7,9,15,.8), rgba(7,9,15,.6) 50%, rgba(7,9,15,.92))"></div>
+<section class="scene finale" style="--acc:#9cc2ff" data-name="Conclusion" data-credit="P. Lechien, CC0, Wikimedia Commons" data-note="<h4>Notecard 6 · 15 sec</h4><p>In conclusion: <b>Land of the Eternal Blue Sky</b>.<br>Summer: <b>Naadam</b>. Autumn: <b>Eagle Festival</b>. Winter: <b>Tsagaan Sar</b>.<br><b>I hope you visit one day!</b><br><b>Thank you! Any questions?</b></p>">
+  <div class="pbg" data-wm="Terelj-Gorkhi steppe.jpg" data-w="2400" style="background-position:50% 60%"></div>
+  <div class="shade" style="background:linear-gradient(180deg, rgba(6,10,20,.78), rgba(6,10,20,.5) 50%, rgba(6,10,20,.85))"></div>
   <div class="pin">
     <p class="eyebrow" data-in>Conclusion</p>
     <h2 class="ln h" style="font-size:clamp(2.6rem,6.8vw,7rem); margin-bottom:0"><span><i>Land of the</i></span><span><i><em>Eternal Blue Sky</em></i></span></h2>
     <ul class="facts">
-      <li data-in><b>i</b>Mongolia has amazing nature, culture and adventure.</li>
-      <li data-in><b>ii</b>It is the least crowded country in the world.</li>
+      <li data-in><b>i</b>Mongolia has amazing nature, culture and festivals.</li>
+      <li data-in><b>ii</b>You can visit in summer for Naadam, in autumn for the Eagle Festival, or in winter for Tsagaan Sar.</li>
       <li data-in><b>iii</b>I hope you visit one day!</li>
     </ul>
     <div class="thanks" data-in>Thank <em>you!</em></div>
@@ -297,10 +354,12 @@ const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.queryS
 gsap.registerPlugin(ScrollTrigger);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* real photos: img/gobi.jpg, img/khovsgol.jpg (jpg, jpeg, png or webp) replace the gradient */
-$$('[data-photo]').forEach(el => {
-  const exts = ['jpg', 'jpeg', 'png', 'webp'];
-  (function t(i) { if (i >= exts.length) { if (el.dataset.remote) { const r = new Image(), ru = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(el.dataset.remote)}?width=2200`; r.onload = () => { el.style.backgroundImage = `url("${ru}")`; el.classList.remove('fb-gobi', 'fb-lake'); }; r.src = ru; } return; } const im = new Image(), u = `img/${el.dataset.photo}.${exts[i]}`; im.onload = () => { el.style.backgroundImage = `url(${u})`; el.classList.remove('fb-gobi', 'fb-lake'); }; im.onerror = () => t(i + 1); im.src = u; })(0);
+/* photos: Wikimedia Commons (CC0 / CC BY / CC BY-SA), credited per scene */
+const WM = (n, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(n)}?width=${w}`;
+$$('[data-wm]').forEach(el => {
+  const u = WM(el.dataset.wm, el.dataset.w || 1600);
+  if (el.tagName === 'IMG') { el.src = u; el.decoding = 'async'; }
+  else { const im = new Image(); im.onload = () => el.style.backgroundImage = `url("${u}")`; im.src = u; }
 });
 
 /* smooth scroll */
@@ -311,9 +370,9 @@ if (!reduce) {
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 }
 
-const scenes = $$('.scene'), N = scenes.length, STEP = 2.2, END = (N - 1) * STEP + 1.2;
-const film = $('#film'); film.style.height = `${100 + (N - 1) * 105}svh`;
-const prog = $('#prog'), note = $('#note');
+const scenes = $$('.scene'), N = scenes.length, STEP = 3.4; let END = (N - 1) * STEP + 1.4;
+const film = $('#film'); film.style.height = `${100 + (N - 1) * 125}svh`;
+const prog = $('#prog'), note = $('#note'), credit = $('#credit');
 
 /* rail */
 const rail = $('#rail');
@@ -323,15 +382,15 @@ const railA = $$('a', rail);
 /* initial states */
 $$('.ln i').forEach(i => gsap.set(i, { yPercent: 118, rotate: 3 }));
 $$('[data-in]').forEach(e => gsap.set(e, { autoAlpha: 0, y: 36 }));
-$$('[data-shot]').forEach(e => gsap.set(e, { autoAlpha: 0, y: 90, rotateX: 8, scale: .94, transformPerspective: 1200 }));
-gsap.set(scenes.slice(1), { autoAlpha: 0 });
+$$('[data-shot]').forEach(e => gsap.set(e, { autoAlpha: 0, y: 110, scale: .92, clipPath: 'inset(0 0 100% 0)' }));
+scenes.slice(1).forEach(s => gsap.set(s, { autoAlpha: 0, clipPath: 'inset(100% 0% 0% 0%)' }));
 
 /* HUD */
 let active = -1; const hudN = $('#hudN'), hudT = $('#hudT'), hudBar = $('#hudBar');
 function updateHud(p) {
-  const t = p * END, i = Math.max(0, Math.min(N - 1, Math.floor((t + .35) / STEP)));
+  const t = p * END, i = Math.max(0, Math.min(N - 1, Math.floor((t + .4) / STEP)));
   hudBar.style.setProperty('--p', p.toFixed(3)); prog.style.transform = `scaleX(${p})`;
-  if (i !== active) { active = i; railA.forEach((a, k) => a.classList.toggle('on', k === i)); hudN.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(N).padStart(2, '0')}`; hudT.textContent = scenes[i].dataset.name.replace('&amp;', '&'); note.innerHTML = scenes[i].dataset.note; }
+  if (i !== active) { active = i; railA.forEach((a, k) => a.classList.toggle('on', k === i)); hudN.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(N).padStart(2, '0')}`; hudT.textContent = scenes[i].dataset.name; note.innerHTML = scenes[i].dataset.note; credit.textContent = scenes[i].dataset.credit || ''; }
 }
 
 /* master film timeline, scrubbed by scroll */
@@ -339,40 +398,45 @@ const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger:
 tl.set({}, {}, END);
 
 const lineIn = (sc, at) => {
-  tl.to($$('.ln i', sc), { yPercent: 0, rotate: 0, duration: .55, stagger: .1, ease: 'power3.out' }, at);
-  tl.to($$('[data-in]', sc), { autoAlpha: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out' }, at + .2);
+  tl.to($$('.ln i', sc), { yPercent: 0, rotate: 0, duration: .6, stagger: .1, ease: 'power3.out' }, at);
+  tl.to($$('[data-in]', sc), { autoAlpha: 1, y: 0, duration: .55, stagger: .09, ease: 'power2.out' }, at + .2);
 };
 const lineOut = (sc, at) => {
-  tl.to($$('.ln i', sc), { yPercent: -118, rotate: -2, duration: .4, stagger: .05, ease: 'power2.in' }, at);
-  tl.to($$('[data-in]', sc), { autoAlpha: 0, y: -30, duration: .35, stagger: .03, ease: 'power2.in' }, at);
+  tl.to($$('.ln i', sc), { yPercent: -118, rotate: -2, duration: .45, stagger: .05, ease: 'power2.in' }, at);
+  tl.to($$('[data-in]', sc), { autoAlpha: 0, y: -30, duration: .4, stagger: .03, ease: 'power2.in' }, at);
 };
 
 scenes.forEach((sc, i) => {
   const s = i * STEP, bg = $('.pbg', sc), gh = $('.ghost', sc), shots = $$('[data-shot]', sc);
-  const first = i === 0, last = i === N - 1;
+  const first = i === 0, last = i === N - 1, prev = scenes[i - 1];
   /* camera: slow dolly through the whole scene */
-  tl.fromTo(bg, { scale: first ? 1.12 : 1.32 }, { scale: last ? 1.12 : 1.5, duration: STEP + .6 }, first ? 0 : s - .5);
-  if (gh) tl.fromTo(gh, { xPercent: 10, yPercent: 8 }, { xPercent: -8, yPercent: -10, duration: STEP + .4 }, s - .3);
+  tl.fromTo(bg, { scale: first ? 1.12 : 1.38 }, { scale: last ? 1.12 : 1.6, duration: STEP + .9 }, first ? 0 : s - .9);
+  if (gh) tl.fromTo(gh, { xPercent: 10, yPercent: 8 }, { xPercent: -8, yPercent: -10, duration: STEP + .6 }, s - .6);
   if (!first) {
-    tl.to(sc, { autoAlpha: 1, duration: .5, ease: 'power1.inOut' }, s - .5);
-    lineIn(sc, s - .2);
+    /* wipe transition: new scene is revealed bottom-to-top while the old one recedes */
+    tl.fromTo(sc, { autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, s - .9);
+    tl.fromTo(sc, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .9, ease: 'power3.inOut' }, s - .9);
+    tl.to(prev, { scale: .93, duration: .9, ease: 'power2.in' }, s - .9);
+    tl.fromTo(prev, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }, s + .02);
+    lineIn(sc, s - .15);
     shots.forEach((sh, k) => {
-      tl.to(sh, { autoAlpha: 1, y: 0, rotateX: 0, scale: 1, duration: .8, ease: 'power3.out' }, s + .05 + k * .15);
-      tl.to(sh, { y: -50, duration: 1.4 }, s + .9);
-      const im = $('img', sh); if (im) tl.fromTo(im, { yPercent: -(+im.dataset.par) }, { yPercent: +im.dataset.par, duration: STEP + .6 }, s - .2);
+      tl.to(sh, { autoAlpha: 1, y: 0, scale: 1, clipPath: 'inset(0 0 0% 0)', duration: .9, ease: 'power3.out' }, s + k * .2);
+      tl.to(sh, { y: +sh.dataset.drift, duration: 1.7 }, s + .95);
+      const im = $('img', sh); if (im) tl.fromTo(im, { yPercent: -(+im.dataset.par) }, { yPercent: +im.dataset.par, duration: STEP + .8 }, s - .3);
     });
   }
   if (!last) {
-    const out = s + STEP - .35;
+    const out = s + STEP - 1.15;
     lineOut(sc, out);
-    shots.forEach(sh => tl.to(sh, { autoAlpha: 0, y: -90, scale: 1.04, duration: .4, ease: 'power2.in' }, out));
-    tl.to(sc, { autoAlpha: 0, duration: .55, ease: 'power1.inOut' }, out + .3);
+    shots.forEach((sh, k) => tl.to(sh, { autoAlpha: 0, y: '-=80', scale: 1.05, duration: .5, ease: 'power2.in' }, out + k * .05));
   }
   if (i === 1) {
-    $$('[data-count]', sc).forEach(el => { const o = { v: 0 }, end = +el.dataset.count, d = +el.dataset.dec; tl.to(o, { v: end, duration: 1.1, ease: 'power2.out', onUpdate: () => el.textContent = o.v.toFixed(d) }, s + .1); });
-    tl.fromTo('#marq', { xPercent: 6 }, { xPercent: -46, duration: STEP + .6 }, s - .5);
+    $$('[data-count]', sc).forEach(el => { const o = { v: 0 }, end = +el.dataset.count, d = +el.dataset.dec; tl.to(o, { v: end, duration: 1.2, ease: 'power2.out', onUpdate: () => el.textContent = o.v.toFixed(d) }, s + .1); });
+    tl.fromTo('#marq', { xPercent: 6 }, { xPercent: -48, duration: STEP + .9 }, s - .9);
   }
 });
+
+END = tl.duration();   /* real length of the film: scroll progress maps onto it */
 
 /* hero: first look plays on load, then scroll takes over */
 {
@@ -381,10 +445,10 @@ scenes.forEach((sc, i) => {
   gsap.to($$('[data-in]', hero), { autoAlpha: 1, y: 0, duration: 1.1, stagger: .12, ease: 'power3.out', delay: .1 });
 }
 
-/* mouse parallax on foreground shots (depth) */
+/* mouse parallax: each print moves at its own depth */
 if (!reduce && matchMedia('(pointer: fine)').matches) {
-  const qx = $$('[data-shot]').map(e => gsap.quickTo(e, 'x', { duration: 1.1, ease: 'power3' }));
-  addEventListener('pointermove', e => { const nx = e.clientX / innerWidth - .5; qx.forEach(q => q(nx * -26)); });
+  const setters = $$('[data-shot]').map(e => ({ q: gsap.quickTo(e, 'x', { duration: 1.2, ease: 'power3' }), k: e.classList.contains('b') ? -46 : -20 }));
+  addEventListener('pointermove', e => { const nx = e.clientX / innerWidth - .5; setters.forEach(o => o.q(nx * o.k)); });
 }
 
 updateHud(0);
@@ -392,7 +456,7 @@ updateHud(0);
 /* go to scene */
 function goScene(i) {
   i = Math.max(0, Math.min(N - 1, i));
-  const st = tl.scrollTrigger, y = st.start + (i ? i * STEP + .9 : 0) / END * (st.end - st.start);
+  const st = tl.scrollTrigger, y = st.start + (i ? i * STEP + 1.7 : 0) / END * (st.end - st.start);
   lenis ? lenis.scrollTo(y, { duration: 2, easing: t => 1 - Math.pow(1 - t, 3) }) : scrollTo({ top: y, behavior: 'smooth' });
 }
 
