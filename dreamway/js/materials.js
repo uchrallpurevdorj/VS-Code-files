@@ -24,7 +24,7 @@ function drawPost(p) {
     <header><small class="eyebrow">${DW.esc(DW.CATS[p.category] || '')}</small><h1>${DW.esc(p.title)}</h1>
     <p class="muted">${DW.date(p.createdAt)}</p></header>
     <div class="prose">${DW.render(p.body)}</div>
-    ${p.pdfUrl ? `<div class="pdf panel">
+    ${p.pdfUrl && /youtu/.test(p.pdfUrl) && DW.ytId(p.pdfUrl) ? `<div class="video emb"><iframe src="${DW.esc(emb)}" title="${DW.esc(p.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : p.pdfUrl ? `<div class="pdf panel">
       <div class="pdf__h"><span class="pc__ic c-pdf">PDF</span><b>Хавсралт файл</b>
       <a class="btn btn--accent" href="${DW.esc(p.pdfUrl)}" target="_blank" rel="noopener">Нээх / Татах</a></div>
       <iframe src="${DW.esc(emb)}" title="${DW.esc(p.title)}" loading="lazy"></iframe></div>` : ''}`;

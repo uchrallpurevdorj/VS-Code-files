@@ -610,7 +610,7 @@ DW.ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); if (s < 60) retu
 DW.SECTIONS = { reading: 'Уншлага', listening: 'Сонсгол' };
 DW.CATS = { lesson: 'Хичээл', exam: 'Шалгалтын жишээ', pdf: 'PDF материал', news: 'Мэдээ' };
 // Google Drive холбоосыг embed хэлбэрт
-DW.embedUrl = u => { if (!u) return ''; const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; };
+DW.embedUrl = u => { if (!u) return ''; const y = /youtu/.test(u) ? ytId(u) : ''; if (y) return `https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1&playsinline=1`; const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; };
 // Энгийн markup: ## гарчиг, - жагсаалт, | хүснэгт |, **тод**
 DW.render = txt => {
   const inl = t => DW.esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
