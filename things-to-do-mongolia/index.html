@@ -357,7 +357,7 @@ new THREE.TextureLoader().setCrossOrigin('anonymous').load(CDN2+'35209_daabdafd-
  if(rk){const P=norm(rk,1.7,0,false);rocksIM.visible=false;for(let i=0;i<70;i++){const z=rnd()<.6?-92-rnd()*60:-200-rnd()*60,x=(rnd()-.5)*100,y=height(x,z);if(y>25||Math.abs(x+6)<16&&z>-160&&z<-90){i--;continue}place(P.clone(true),x,z,rnd()*6.28,.5+rnd()*1.3)}}
  if(ov){const P=norm(ov,5.2,0,false);place(P.clone(true),-30,-62,.5);place(P.clone(true),15,-244,-.6);place(P.clone(true),-30,-298,1)}
  if(wr){const P=norm(wr,2.3,0,false,true);const a=place(P.clone(true),nc.x-2.2,nc.z+2,Math.PI/2,1),b=place(P.clone(true),nc.x+2.2,nc.z+2,-Math.PI/2,1)}
- if(tf){const P=norm(tf,1.0,0,false);for(let i=0;i<110;i++){const p=zone(24,-90);if(p.y<-1||p.y>10)continue;place(P.clone(true),p.x,p.z,rnd()*6.28,.7+rnd()*.9)}}
+ if(false&&tf){const P=norm(tf,1.0,0,false);for(let i=0;i<110;i++){const p=zone(24,-90);if(p.y<-1||p.y>10)continue;place(P.clone(true),p.x,p.z,rnd()*6.28,.7+rnd()*.9)}}
 })();
 
 /* ---------------- camera path ---------------- */
