@@ -423,7 +423,7 @@ const lakeAnim=[];
  const [bt,rd,sw]=await Promise.all([L('40_d8391946-bd7d-4676-941a-6118045a1740.glb'),L('42_2e4fefee-3e99-4449-b43b-1f64f871d383.glb'),L('44_c8c3d4fb-da92-4012-9e68-190b153ff02a.glb')]);
  const vx=-8,vz=-190,dep=(x,z)=>WATER-height(x,z);
  const spot=(n,dmin,dmax,maxd,fn)=>{let k=0,g=0;while(k<n&&g++<n*80){const x=LX+(rnd()-.5)*LW,z=LZ+(rnd()-.5)*LD,d=dep(x,z);if(d<dmin||d>dmax||Math.hypot(x-vx,z-vz)>maxd)continue;fn(x,z);k++}};
- if(bt){const P=norm(bt,5.0,0,true);spot(2,2.5,9,30,(x,z)=>{const m=P.clone(true);m.position.set(x,WATER-.1,z);m.rotation.y=rnd()*6.28;scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:0})})}
+ if(bt){const P=norm(bt,5.0,0,true);spot(1,2.5,9,22,(x,z)=>{const m=P.clone(true);m.position.set(x,WATER-.1,z);m.rotation.y=rnd()*6.28;scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:0})})}
  if(rd){const P=norm(rd,3.0,0,false,true);spot(70,.15,1.3,60,(x,z)=>{const m=P.clone(true);m.position.set(x,WATER-.3,z);m.rotation.y=rnd()*6.28;m.scale.setScalar(.7+rnd()*.8);scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:1})})}
  if(sw){const P=norm(sw,1.4,0,true);spot(4,3,9,26,(x,z)=>{const m=P.clone(true);scene.add(m);lakeAnim.push({m,ph:rnd()*6,k:2,cx:x,cz:z,r:2+rnd()*2.5,sp:.06+rnd()*.04})})}
 })();
