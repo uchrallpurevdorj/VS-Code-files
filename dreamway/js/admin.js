@@ -364,7 +364,7 @@ function cform(k, c, isNew) {
       </div>
       <div class="row2">
         <div class="fld"><label>Үнэ (₮)</label><input name="price" type="number" min="1000" step="1000" value="${+c.price || ''}"></div>
-        <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${c.seats ?? 10}"></div>
+        <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${c.seats ?? 10}"><small class="muted" style="font-size:12px;margin-top:4px;display:block">Төлбөр орох бүрт автоматаар 1-ээр буурна. 0 болбол «Дүүрсэн». Хүссэн үедээ өөрчилнө.</small></div>
       </div>
       <label class="chk"><input type="checkbox" name="pop" ${c.pop ? 'checked' : ''}> «Хамгийн их сонгогддог» тэмдэг</label>
       <label class="chk"><input type="checkbox" name="show" ${c.hidden ? '' : 'checked'}> Нүүр, бүртгэлд харуулах</label>

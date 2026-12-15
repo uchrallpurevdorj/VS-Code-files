@@ -19,7 +19,7 @@ if (box && list.length) {
         <h3>${DW.esc(c.name)}</h3>
         <ul class="course__meta">${[dateLine(c), ...(c.lines || [])].filter(Boolean).map((t, j) => `<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[Math.min(j, 2)]}</svg>${DW.esc(t)}</li>`).join('')}</ul>
         <div class="course__foot"><span class="price">${DW.money(minP)}<small style="font-size:.5em;font-weight:700"> -аас</small></span><span class="seats ${c.seats <= 5 ? 'low' : ''}">${c.seats > 0 ? c.seats + ' суудал үлдсэн' : 'Суудал дүүрсэн'}</span></div>
-        <a class="btn ${c.pop ? 'btn--accent ' : ''}btn--block" href="enroll/?course=${encodeURIComponent(k)}">Бүртгүүлэх</a>
+        ${c.seats > 0 ? `<a class="btn ${c.pop ? 'btn--accent ' : ''}btn--block" href="enroll/?course=${encodeURIComponent(k)}">Бүртгүүлэх</a>` : '<a class="btn btn--ghost btn--block" href="tel:+97688043323">Суудал дүүрсэн · Утсаар лавлах</a>'}
       </div>
     </article>`).join('');
 }

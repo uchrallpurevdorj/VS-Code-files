@@ -204,6 +204,19 @@ function checkPaid(id, who) {
   return { ok: true, paid: false, balance: cur.balance };
 }
 
+// Суудал: анхны төлбөр орох бүрт сургалтын үлдсэн суудлыг 1-ээр бууруулна (courses/{key} баримт байвал; админ засах боломжтой)
+function seatTake(course) {
+  try {
+    if (!/^[a-z0-9]{3,16}$/.test(String(course || ''))) return;
+    const url = fsBase() + '/courses/' + course, h = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    const r = UrlFetchApp.fetch(url, { headers: h, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return;
+    const f = JSON.parse(r.getContentText()).fields || {};
+    const n = Math.max(0, (+(f.seats && f.seats.integerValue) || 0) - 1);
+    UrlFetchApp.fetch(url + '?updateMask.fieldPaths=seats&currentDocument.exists=true', { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ fields: { seats: { integerValue: String(n) } } }), headers: h, muteHttpExceptions: true });
+  } catch (e) { console.error('SEATS', e); }
+}
+
 // Төлөгдсөн нэг нэхэмжлэхийг ХОЁР удаа тооцохгүй, давхар имэйл явуулахгүй
 function settle(id, en, ref) {
   const props = PropertiesService.getScriptProperties();
@@ -219,8 +232,10 @@ function settle(id, en, ref) {
     if (now > 0) {
       const patch = { status: 'paid', paidAmt: a.paid + now, paidAt: new Date(), paidBy: ref.by || 'qpay' };
       if (cur.cashAmt) { patch.cashPart = null; patch.cashAmt = null; patch.cashAt = null; }
-      if (!cur.startAt) patch.startAt = new Date();
+      const firstPay = !cur.startAt;
+      if (firstPay) patch.startAt = new Date();
       fsPatch(id, patch);
+      if (firstPay) seatTake(cur.course);
     }
     props.setProperty('done_' + ref.k, '1');
     setInvs(id, getInvs(id).filter(x => x.k !== ref.k));

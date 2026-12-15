@@ -5,10 +5,10 @@ const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
 const form = $('#form'), course = $('#course');
 const C = DW.courses;
-Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
+Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}"${c.seats <= 0 ? ' disabled' : ''}>${DW.esc(c.name)}${c.seats <= 0 ? ' — суудал дүүрсэн' : ''}</option>`));
 
 const pre = new URLSearchParams(location.search).get('course');
-if (pre && C[pre]) course.value = pre;
+if (pre && C[pre] && !(C[pre].seats <= 0)) course.value = pre;
 
 const DUR = DW.durs();
 let months = +(new URLSearchParams(location.search).get('m')) || 0;
@@ -41,7 +41,7 @@ const check = (id, ok) => { $('#f-' + id).classList.toggle('err', !ok); return o
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value]), check('dur', !!months)].every(Boolean);
+  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value] && !(C[course.value].seats <= 0)), check('dur', !!months)].every(Boolean);
   if (!ok) { const f = document.querySelector('.fld.err input, .fld.err select'); f && f.focus(); return; }
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-top-color:#fff"></span> Хадгалж байна…';
   $('#err').classList.add('hidden');
