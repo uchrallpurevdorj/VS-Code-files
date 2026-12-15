@@ -275,16 +275,16 @@ function scatter(n,geo,mat,place){const im=new THREE.InstancedMesh(geo,mat,n),d=
 const windU={value:0};
 const grassMat=std(0xffffff,{roughness:1,side:THREE.DoubleSide});
 grassMat.onBeforeCompile=sh=>{sh.uniforms.uT=windU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);transformed.x+=sin(uT*1.8+wp.x*.4+wp.z*.3)*.16*position.y;transformed.z+=cos(uT*1.5+wp.z*.35)*.1*position.y;')};
-const gg=new THREE.ConeGeometry(.05,.75,3);gg.translate(0,.375,0);
+const gg=new THREE.ConeGeometry(.032,.55,3);gg.translate(0,.275,0);
 const grassCols=[0x6f8f3a,0x7a9a40,0x9aa84a,0x5c8034,0xb2a758];
 const zone=(z0,z1)=>{const z=z0+(z1-z0)*rnd(),x=(rnd()-.5)*110;return {x,z,y:height(x,z)}};
 
 const rrand=()=>rnd()<.62?zone(24,-100):zone(-262,-312);
-scatter(26000,gg,grassMat,()=>{const p=rrand();if(p.y<-1.5||p.y>16)return null;p.c=grassCols[rnd()*5|0];p.s=.7+rnd()*.7;return p});
+scatter(42000,gg,grassMat,()=>{const p=rrand();if(p.y<-1.5||p.y>16)return null;p.c=grassCols[rnd()*5|0];p.s=.7+rnd()*.8;return p});
 const fg=new THREE.SphereGeometry(.15,6,5),fc=[0xffffff,0xf7d046,0xb48cf0,0xff7aa8];
 scatter(900,fg,std(0xffffff),()=>{const p=rrand();if(p.y<-1||p.y>10)return null;p.y+=.25;p.c=fc[rnd()*4|0];p.s=.8+rnd()*.7;return p});
 const rg=new THREE.DodecahedronGeometry(1,0);
-scatter(160,rg,M(0xffffff),()=>{const z=rnd()<.6?-92-rnd()*60:-200-rnd()*60,x=(rnd()-.5)*100,y=height(x,z);if(y>25)return null;return {x,y:y+.2,z,s:.5+rnd()*1.8,c:z>-170?[0xb98a5a,0xa87c50,0xc79a68][rnd()*3|0]:[0x7c7a80,0x6a6870,0x8a8890][rnd()*3|0]}});
+scatter(160,rg,M(0xffffff),()=>{const z=rnd()<.6?-92-rnd()*60:-200-rnd()*60,x=(rnd()-.5)*100,y=height(x,z);if(y>25||Math.abs(x+6)<16&&z>-160&&z<-90)return null;return {x,y:y+.2,z,s:.25+rnd()*.85,c:z>-170?[0xb98a5a,0xa87c50,0xc79a68][rnd()*3|0]:[0x7c7a80,0x6a6870,0x8a8890][rnd()*3|0]}});
 
 // placements
 const gerA=ger(1.35,true);gerA.position.set(3,height(3,-14),-14);scene.add(gerA);
@@ -294,7 +294,7 @@ const sheep=[];for(let i=0;i<34;i++){const g=animal('sheep',0xf5f0e6,{dark:0x2b2
 const nc=new THREE.Vector3(7,0,-68);
 for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=nc.x+Math.cos(a)*20,z=nc.z+Math.sin(a)*14,f=flag(i);f.position.set(x,height(x,z),z);f.rotation.y=rnd()*6;scene.add(f)}
 const riders=[0xd1332a,0x1d4fa8,0xf2c14e,0x2f9e5b,0xd1332a,0x1d4fa8,0xf2c14e];
-const horses=[];for(let i=0;i<7;i++){const h=animal('horse',[0x7a4a26,0x3a2a1c,0xb28450,0x5a3a22][i%4],{rider:riders[i],dark:i%4===2?0x3a2a1c:0x1c1410});h.scale.setScalar(1.1);scene.add(h);horses.push({h,ph:i*.9})}
+const horses=[];for(let i=0;i<7;i++){const h=animal('horse',[0x9a5a2c,0x7a5230,0xc79a5e,0x8a5a34][i%4],{rider:riders[i],dark:i%4===2?0x3a2a1c:0x1c1410});h.scale.setScalar(1.1);scene.add(h);horses.push({h,ph:i*.9})}
 const camels=[];for(let i=0;i<7;i++){const c=animal('camel',[0x9a6d3c,0x8a6238,0xa7794a][i%3]);c.scale.setScalar(1.25);scene.add(c);camels.push({c,i})}
 const gerL=ger(1.25,true);gerL.position.set(-40,height(-40,-165)+.1,-165);gerL.rotation.y=.6;scene.add(gerL);
 const gerL2=ger(.95,false);gerL2.position.set(-46,height(-46,-172)+.1,-172);gerL2.rotation.y=1.1;scene.add(gerL2);
@@ -355,7 +355,7 @@ const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},...gradeU},
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uSunK;uniform vec3 uTint;uniform vec2 uSun;varying vec2 vUv;
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){vec2 c=vUv-.5;float d=dot(c,c);
-  vec2 off=c*d*.012;
+  vec2 off=c*d*.004;
   vec3 col=vec3(texture2D(tDiffuse,vUv+off).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-off).b);
   // light shafts toward sun
   vec2 dir=(uSun-vUv)*.045;vec2 uv=vUv;vec3 sh=vec3(0.);float w=1.;
