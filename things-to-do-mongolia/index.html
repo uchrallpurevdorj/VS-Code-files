@@ -416,8 +416,8 @@ const swap=(grp,proto)=>{grp.children.forEach(c=>{if(!c.userData.rider)c.visible
  if(false&&pg){const P=norm(pg,7.4,GYAW.ger,false);gerList.forEach(({g,sr})=>{swap(g,P);if(sr)sr.p.set(.3,P.userData.h*.98,0)})}
  if(ps){const P=norm(ps,1.5,GYAW.sheep,true);sheep.forEach(o=>swap(o.g,P))}
  if(false&&pj){const P=norm(pj,3.7,0,true);horses.forEach(({h})=>{swap(h,P);h.children.forEach(c=>{if(c.userData.rider)c.visible=false})})}
- else if(ph){const P=norm(ph,3.0,GYAW.horse,true);horses.forEach(({h})=>{swap(h,P);const dy=P.userData.h*.64+.35-(1.95+1.05);h.children.forEach(c=>{if(c.userData.rider){c.position.y+=dy}})})}
- if(pc){const P=norm(pc,3.3,GYAW.camel,true);camels.forEach(({c})=>swap(c,P))}
+ else if(false&&ph){const P=norm(ph,3.0,GYAW.horse,true);horses.forEach(({h})=>{swap(h,P);const dy=P.userData.h*.64+.35-(1.95+1.05);h.children.forEach(c=>{if(c.userData.rider){c.position.y+=dy}})})}
+ if(false&&pc){const P=norm(pc,3.3,GYAW.camel,true);camels.forEach(({c})=>swap(c,P))}
  if(pe){const P=norm(pe,4.6,Math.PI/2,false);[eg,eg2].forEach(e=>swap(e,P))}
 })();
 
