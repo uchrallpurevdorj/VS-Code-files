@@ -20,7 +20,7 @@ const CONFIG = {
 
 // Сервер өөрөө үнийг тооцно — сайтаас ирсэн дүнд итгэхгүй
 // Бэлэн төлбөрийг баталгаажуулах эрхтэй админууд (js/config.js ADMINS-тай ижил)
-const ADMIN_EMAILS = ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'];
+const ADMIN_EMAILS = ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com', 'muruudliinjim@gmail.com'];
 const PRICES = { basic: 450000, intensive: 550000, online: 390000 };
 const HEADERS = ['Код', 'Огноо', 'Төлөв', 'Нэр', 'Утас', 'Имэйл', 'Сургалт', 'Цаг', 'Дүн', 'QPay invoice', 'Төлсөн огноо', 'Төлсөн дүн'];
 

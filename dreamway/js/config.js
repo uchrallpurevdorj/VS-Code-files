@@ -17,7 +17,7 @@ window.DREAMWAY = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwJ72JDvjRnKR_viCdg2nSTVTvPeTeUKDjBjjWi9xm9PkA0QoGcX3g_4zTm4aw6rQ_X/exec',
 
   // Админ хуудсанд нэвтрэх имэйлүүд (firestore.rules доторх жагсаалттай ижил байх ёстой).
-  ADMINS: ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'],
+  ADMINS: ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com', 'muruudliinjim@gmail.com'],
 
   // Сургалтын анхны (default) мэдээлэл. Админ самбараас засвал Firestore-ийн `courses` цуглуулга үүнийг дарж бичнэ.
   // Үнэ нь firestore.rules-ийн priceOf()-тэй ижил байх ёстой (admin засвал rules автоматаар шинэ үнийг ашиглана).

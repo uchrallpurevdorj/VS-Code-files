@@ -9,7 +9,7 @@ service cloud.firestore {
     function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email in ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com'];
+        && request.auth.token.email in ['uchrall.purevdorj@gmail.com', 'buyanaa3266@gmail.com', 'muruudliinjim@gmail.com'];
     }
     // Курсийн үнэ — сайтаас ирсэн үнэ үүнтэй таарахгүй бол бүртгэл үүсэхгүй
     // Админ засварласан үнэ (courses/{key}.price) байвал түүнийг, үгүй бол анхны үнийг ашиглана
