@@ -126,6 +126,10 @@ async function loadRank() {
     <p class="rkc__n">Өдөрт 10 үг цээжилж оноо, цол, тэмдэг цуглуул. Эхний чэллэнжээ өнөөдөр хий →</p>${DW.badgeRow(null)}`;
 }
 
+async function loadMsgNote() {
+  const n = await DW.chatUnread(user.uid).catch(() => 0), el = $('#msgNote');
+  if (n) { el.innerHTML = `<span>💬</span><b>${n} шинэ мессеж ирсэн байна</b><em>Унших →</em>`; el.classList.remove('hidden'); }
+}
 // ---- Хичээлийн мэдээлэл ----
 async function loadLessons() {
   const teacher = !DW.isAdmin && await DW.isTeacher(user.uid);
@@ -196,7 +200,7 @@ addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 const safe = (f, el) => f().catch(e => { console.error(e); if (el) $(el).innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 showTab(location.hash.slice(1));
-await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests'), safe(loadLessons, '#lesBox'), safe(loadRank)]);
+await Promise.all([safe(loadProfile), safe(loadEnrollments, '#enl'), safe(loadTests, '#tests'), safe(loadLessons, '#lesBox'), safe(loadRank), safe(loadMsgNote)]);
 await safe(loadSchedule, '#schBox');
 drawHome();
 const pay = new URLSearchParams(location.search).get('pay');

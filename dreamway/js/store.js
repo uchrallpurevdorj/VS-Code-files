@@ -150,6 +150,8 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async cVote(pid, uid, opt) { const a = ls.get('cvotes', {}); a[pid] = a[pid] || {}; if (opt === null) delete a[pid][uid]; else a[pid][uid] = opt; ls.set('cvotes', a); },
     async cComments(pid) { return (ls.get('ccom', {})[pid] || []).slice().sort((a, b) => a.createdAt - b.createdAt); },
     async cComment(pid, c) { const a = ls.get('ccom', {}); (a[pid] = a[pid] || []).push({ ...c, id: 'm' + Date.now().toString(36), createdAt: Date.now() }); ls.set('ccom', a); },
+    async cSyncMembers() {},
+    async chatUnread(uid) { return (await DW.chatList(uid)).filter(c => c.lastBy !== uid && c.lastAt > ((c.seen || {})[uid] || 0)).length; },
     async cJoin(me) { const m = ls.get('cmembers', {}); m[me.uid] = { name: me.name, role: me.role, at: (m[me.uid] || {}).at || Date.now() }; ls.set('cmembers', m); },
     async cMembers() { const m = ls.get('cmembers', {}); return Object.keys(m).map(uid => ({ uid, ...m[uid] })); },
     async cUserPosts(uid) { return Object.values(ls.get('cposts', {})).filter(p => p.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
@@ -402,6 +404,18 @@ async function firebaseBackend(cfg) {
     },
     async cComment(pid, c) { await F.addDoc(F.collection(db, 'cposts', pid, 'comments'), { ...c, uid: auth.currentUser.uid, createdAt: F.serverTimestamp() }); },
     async cDelComment(pid, cid) { await F.deleteDoc(F.doc(db, 'cposts', pid, 'comments', cid)); },
+    async cSyncMembers() {
+      const [acc, users, teachers, mem] = await Promise.all([F.getDocs(F.collection(db, 'access')), DW.allUsers(), DW.listTeachers(), F.getDocs(F.collection(db, 'cmembers'))]);
+      const have = new Set(mem.docs.map(d => d.id)), isT = new Set(teachers.map(t => t.uid)), U = {}; users.forEach(u => { U[u.uid] = u; });
+      const want = new Set([...acc.docs.filter(d => (d.data().courses || []).length).map(d => d.id), ...isT]);
+      let n = 0;
+      for (const uid of want) {
+        if (have.has(uid)) continue; const u = U[uid] || teachers.find(t => t.uid === uid) || {};
+        await F.setDoc(F.doc(db, 'cmembers', uid), { name: (u.name || (u.email || '').split('@')[0] || 'Гишүүн').slice(0, 80), role: isT.has(uid) ? 'teacher' : 'student', at: F.serverTimestamp() }); n++;
+      }
+      return n;
+    },
+    async chatUnread(uid) { return (await DW.chatList(uid)).filter(c => c.lastBy !== uid && c.lastAt > ((c.seen || {})[uid] || 0)).length; },
     async cJoin(me) {
       const r = F.doc(db, 'cmembers', me.uid), old = await F.getDoc(r);
       if (old.exists() && old.data().name === me.name && old.data().role === me.role) return;

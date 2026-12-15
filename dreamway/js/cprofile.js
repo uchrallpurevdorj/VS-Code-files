@@ -50,12 +50,12 @@ export function init(ME) {
   }
   async function loadMem() {
     try { MEM = (await DW.cMembers()).sort((a, b) => (ord[a.role] ?? 3) - (ord[b.role] ?? 3) || (a.name || '').localeCompare(b.name || '')); } catch (e) { console.warn(e); }
-    $('#memCnt').textContent = MEM.length ? `${MEM.length} гишүүн` : 'Бүх гишүүдийг харах'; $('#gN').textContent = MEM.length ? '· ' + MEM.length : ''; paintMem();
+    $('#memCnt').textContent = MEM.length ? MEM.length : ''; $('#gN').textContent = MEM.length ? '· ' + MEM.length : ''; paintMem();
   }
   $('#memBtn').onclick = () => { gOvl.classList.remove('hidden'); loadMem(); $('#gQ').focus(); };
   $('#gQ').oninput = paintMem;
   gOvl.addEventListener('click', e => { if (e.target === gOvl || e.target.closest('[data-close]')) gOvl.classList.add('hidden'); });
-  DW.cJoin(ME).then(loadMem).catch(e => { console.warn(e); loadMem(); });
+  DW.cJoin(ME).then(() => ME.role === 'admin' ? DW.cSyncMembers().catch(e => console.warn('sync', e)) : 0).then(loadMem).catch(e => { console.warn(e); loadMem(); });
 
   // ---------- Мессенжер ----------
   async function loadList() {
@@ -64,7 +64,7 @@ export function init(ME) {
   }
   function paintBadge() {
     const n = CH.filter(unread).length, b = $('#msgN');
-    b.textContent = n; b.classList.toggle('hidden', !n);
+    b.textContent = n; b.classList.toggle('hidden', !n); document.title = (n ? `(${n}) ` : '') + document.title.replace(/^\(\d+\) /, '');
   }
   function paintList() {
     $('#mList').innerHTML = CH.length ? CH.map(c => { const o = other(c), u = unread(c);
@@ -111,5 +111,5 @@ export function init(ME) {
   mOvl.addEventListener('click', e => { if (e.target === mOvl) closeMsgr(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeMsgr(); gOvl.classList.add('hidden'); pOvl.classList.add('hidden'); } });
   $('#msgBtn').onclick = () => openMsgr(null);
-  loadList(); listTimer = setInterval(() => { if (!document.hidden && mOvl.classList.contains('hidden')) loadList(); }, 20000);
+  loadList().then(() => { if (new URLSearchParams(location.search).get('msg')) openMsgr(null); }); listTimer = setInterval(() => { if (!document.hidden && mOvl.classList.contains('hidden')) loadList(); }, 20000);
 }
