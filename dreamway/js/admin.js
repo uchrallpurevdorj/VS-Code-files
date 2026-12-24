@@ -122,7 +122,7 @@ $('#uForm').onsubmit = async e => {
     if (name !== (u.name || '') || phone !== (u.phone || '')) await DW.adminSaveUser(u.uid, { name, phone });
     if (course) {
       const { months, price, paidAmt } = umCalc(), time = $('#umTime').value, level = $('#umLevel').value;
-      if (!en) await DW.adminEnroll({ ...u, name, phone }, course, paid, { time, level, months });
+      if (!en) await DW.adminEnroll({ ...u, name, phone }, course, paid, { time, level, months, price });
       else {
         const p = {};
         if (en.course !== course) Object.assign(p, { course, courseName: DW.courses[course].name });

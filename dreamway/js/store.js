@@ -81,7 +81,7 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
       for (const k of ['users', 'teachers', 'vstats', 'cmembers', 'access']) { const o = ls.get(k, {}); if (o[uid]) { delete o[uid]; ls.set(k, o); } }
     },
     async adminSaveUser(uid, p) { const us = ls.get('users', {}); if (us[uid]) { Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); } },
-    async adminEnroll(u, course, paid, x = {}) { const C = { ...DW.courses[course] }; const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', ...x, id, status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? Date.now() : null, createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
+    async adminEnroll(u, course, paid, x = {}) { const C = { ...DW.courses[course] }; C.price = x.price || C.price; const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', ...x, id, status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? Date.now() : null, createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
     async adminUpdateEnroll(id, patch) { const all = ls.get('enroll', {}); if (all[id]) { Object.assign(all[id], patch); ls.set('enroll', all); } },
     async listTProfiles(all) { return Object.values(ls.get('tprof', {})).filter(t => all || t.published).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.createdAt - b.createdAt); },
     async getTProfile(id) { return ls.get('tprof', {})[id] || null; },
@@ -251,6 +251,7 @@ async function firebaseBackend(cfg) {
     },
     async adminEnroll(u, course, paid, x = {}) {
       const C = { ...DW.courses[course] };
+      C.price = x.price || C.price;
       for (let i = 0; i < 5; i++) {
         const id = newCode();
         try {
