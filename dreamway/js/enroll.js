@@ -5,10 +5,21 @@ const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
 const form = $('#form'), course = $('#course');
 const C = DW.courses;
-Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insertAdjacentHTML('beforeend', `<option value="${k}"${c.seats <= 0 ? ' disabled' : ''}>${DW.esc(c.name)}${c.seats <= 0 ? ' — суудал дүүрсэн' : ''}</option>`));
+// Өөрийн идэвхтэй сургалтыг суудал дүүрсэн ч сунгаж болно
+let mine = [];
+try { mine = await DW.myEnrollments(user.uid); } catch (e) { console.warn(e); }
+const own = k => mine.filter(e => e.course === k && DW.accessActive(e));
+const full = k => C[k] && C[k].seats <= 0 && !own(k).length;
+const ph = course.innerHTML;
+function drawCourseList() {
+  const cur = course.value;
+  course.innerHTML = ph + Object.entries(C).filter(([, c]) => !c.hidden).map(([k, c]) => `<option value="${k}"${full(k) ? ' disabled' : ''}>${DW.esc(c.name)}${full(k) ? ' — суудал дүүрсэн' : own(k).length ? ' — сунгах' : ''}</option>`).join('');
+  course.value = cur && !full(cur) ? cur : '';
+}
+drawCourseList();
 
 const pre = new URLSearchParams(location.search).get('course');
-if (pre && C[pre] && !(C[pre].seats <= 0)) course.value = pre;
+if (pre && C[pre] && !full(pre)) course.value = pre;
 
 let prof = null;
 try { prof = await DW.getProfile(user.uid); } catch (e) { console.warn(e); }
@@ -32,12 +43,14 @@ function drawTimes() {
   const L = c ? DW.courseTimes(c) : [];
   box.innerHTML = L.length ? L.map(v => `<label class="chip"><input type="radio" name="time" value="${DW.esc(v)}"${v === prev ? ' checked' : ''}><span>${DW.esc(v)}</span></label>`).join('') : c ? '<label class="chip"><input type="radio" name="time" value="Цаг тохиролцоно" checked><span>Цаг тохиролцоно</span></label>' : noTime;
   if (!box.querySelector('input:checked')) box.querySelector('input').checked = true;
-  $('#cInfo').textContent = (c && c.info) || '';
-  $('#cInfo').classList.toggle('hidden', !(c && c.info));
+  const ends = own(course.value).map(e => DW.accessUntil(e)).filter(Boolean);
+  const info = [ends.length ? `Сунгалт: таны эрх ${DW.date(Math.max(...ends))}-нд дуусна. Шинэ хугацаа тэр өдрөөс үргэлжилнэ.` : '', (c && c.info) || ''].filter(Boolean).join(' ');
+  $('#cInfo').textContent = info;
+  $('#cInfo').classList.toggle('hidden', !info);
 }
 course.addEventListener('change', () => { drawTimes(); drawDurs(); });
 drawTimes(); drawDurs();
-if (pre && C[pre] && C[pre].seats <= 0) { $('#cInfo').textContent = `«${C[pre].name}» сургалтын суудал дүүрсэн байна. Өөр сургалт сонгох эсвэл 8804-3323 руу залгана уу.`; $('#cInfo').classList.remove('hidden'); }
+if (pre && full(pre)) { $('#cInfo').textContent = `«${C[pre].name}» сургалтын суудал дүүрсэн байна. Өөр сургалт сонгох эсвэл 8804-3323 руу залгана уу.`; $('#cInfo').classList.remove('hidden'); }
 $('#loading').classList.add('hidden'); form.classList.remove('hidden');
 
 function sync() {
@@ -49,6 +62,9 @@ function sync() {
   $('#sLevel').textContent = form.level.value;
 }
 form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
+const redraw = () => { drawCourseList(); drawTimes(); drawDurs(); sync(); };
+DW.watch('courses', redraw);
+DW.watch('enroll', async () => { mine = await DW.myEnrollments(user.uid); redraw(); }, user.uid);
 
 const phone = $('#phone');
 phone.addEventListener('input', () => { phone.value = phone.value.replace(/\D/g, '').slice(0, 8); });
@@ -57,7 +73,7 @@ const check = (id, ok) => { $('#f-' + id).classList.toggle('err', !ok); return o
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value] && !(C[course.value].seats <= 0))].every(Boolean);
+  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value] && !full(course.value))].every(Boolean);
   if (!ok) { const f = document.querySelector('.fld.err input, .fld.err select'); f && f.focus(); return; }
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-top-color:#fff"></span> Хадгалж байна…';
   $('#err').classList.add('hidden');

@@ -66,14 +66,14 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async getProfile(uid) { const u = ls.get('users', {})[uid]; return u ? { uid, email: u.email, name: u.name, phone: u.phone, createdAt: u.createdAt } : null; },
     async saveProfile(uid, p) { const us = ls.get('users', {}); Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); },
     async createEnrollment(e) { const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { ...e, id, status: 'unpaid', paidAmt: 0, createdAt: Date.now() }; ls.set('enroll', all); return all[id]; },
-    async myEnrollments(uid) { return Object.values(ls.get('enroll', {})).filter(e => e.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
+    async myEnrollments(uid) { return DW.chain(Object.values(ls.get('enroll', {})).filter(e => e.uid === uid).sort((a, b) => b.createdAt - a.createdAt)); },
     async getEnrollment(id) { return ls.get('enroll', {})[id] || null; },
     async saveTest(uid, r) { const t = ls.get('tests', []); t.push({ uid, ...r, createdAt: Date.now() }); ls.set('tests', t); },
     async myTests(uid) { return ls.get('tests', []).filter(t => t.uid === uid).sort((a, b) => b.createdAt - a.createdAt); },
-    async allEnrollments() { return Object.values(ls.get('enroll', {})).sort((a, b) => b.createdAt - a.createdAt); },
+    async allEnrollments() { return DW.chain(Object.values(ls.get('enroll', {})).sort((a, b) => b.createdAt - a.createdAt)); },
     async allUsers() { const us = ls.get('users', {}); return Object.keys(us).map(uid => ({ uid, email: us[uid].email, name: us[uid].name, phone: us[uid].phone, createdAt: us[uid].createdAt })).sort((a, b) => b.createdAt - a.createdAt); },
-    async setPaid(id, paid) { const all = ls.get('enroll', {}); if (!all[id]) return; const had = !!all[id].startAt; if (paid && !had) await DW.seatMove(all[id].course, -1); if (!paid && had) await DW.seatMove(all[id].course, 1); all[id].status = paid ? 'paid' : 'unpaid'; all[id].paidAmt = paid ? +all[id].price : 0; all[id].startAt = paid ? (all[id].startAt || Date.now()) : null; if (!paid) all[id].extraDays = 0; all[id].paidAt = paid ? Date.now() : null; all[id].paidBy = paid ? 'admin' : null; ls.set('enroll', all); },
-    async adminDeleteEnroll(id) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return; if (e.startAt) await DW.seatMove(e.course, 1); delete all[id]; ls.set('enroll', all); },
+    async setPaid(id, paid) { const all = ls.get('enroll', {}); if (!all[id]) return; const had = !!all[id].startAt; const sib = DW.hasSibling(all[id], Object.values(ls.get('enroll', {}))); if (paid && !had && !sib) await DW.seatMove(all[id].course, -1); if (!paid && had && !sib) await DW.seatMove(all[id].course, 1); all[id].status = paid ? 'paid' : 'unpaid'; all[id].paidAmt = paid ? +all[id].price : 0; all[id].startAt = paid ? (all[id].startAt || Date.now()) : null; if (!paid) all[id].extraDays = 0; all[id].paidAt = paid ? Date.now() : null; all[id].paidBy = paid ? 'admin' : null; ls.set('enroll', all); },
+    async adminDeleteEnroll(id) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return; if (e.startAt && !DW.hasSibling(e, Object.values(ls.get('enroll', {})))) await DW.seatMove(e.course, 1); delete all[id]; ls.set('enroll', all); },
     async adminRemoveUser(uid) {
       const all = ls.get('enroll', {});
       for (const id of Object.keys(all)) if (all[id].uid === uid) { if (all[id].startAt) await DW.seatMove(all[id].course, 1); delete all[id]; }
@@ -111,10 +111,11 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async classAttendance(classId) { return Object.values(ls.get('attend', {})).filter(a => a.classId === classId); },
     async myAttendance(uid) { return Object.values(ls.get('attend', {})).filter(a => a.uid === uid); },
     async saveAttendance(classId, date, marks) { const at = ls.get('attend', {}); Object.entries(marks).forEach(([uid, status]) => { at[classId + '_' + date + '_' + uid] = { classId, date, uid, status, by: DW.user ? DW.user.uid : '', at: Date.now() }; }); ls.set('attend', at); },
-    async addPayment(id, amt) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return; const first = e.status !== 'paid'; if (!e.startAt) await DW.seatMove(e.course, -1); e.paidAmt = Math.min(+e.price, (e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0)) + Math.round(+amt)); e.status = 'paid'; e.paidAt = Date.now(); e.startAt = e.startAt || Date.now(); e.paidBy = e.paidBy || 'qpay'; ls.set('enroll', all); },
+    async addPayment(id, amt) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return; const first = e.status !== 'paid'; if (!e.startAt && !DW.hasSibling(e, Object.values(ls.get('enroll', {})))) await DW.seatMove(e.course, -1); e.paidAmt = Math.min(+e.price, (e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0)) + Math.round(+amt)); e.status = 'paid'; e.paidAt = Date.now(); e.startAt = e.startAt || Date.now(); e.paidBy = e.paidBy || 'qpay'; ls.set('enroll', all); },
     async cashReq(id, part) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return { ok: false }; const paid = e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0), bal = Math.max(0, +e.price - paid), half = Math.min(bal, Math.ceil(+e.price / 2 / 1000) * 1000); e.cashPart = part === 'half' ? 'half' : 'full'; e.cashAmt = part === 'half' ? half : bal; e.cashAt = Date.now(); ls.set('enroll', all); return { ok: true, requested: true, amount: e.cashAmt }; },
     async cashDecide(id, ok) { const all = ls.get('enroll', {}); const e = all[id]; if (!e || !e.cashAmt) return; const amt = +e.cashAmt; delete e.cashPart; delete e.cashAmt; delete e.cashAt; ls.set('enroll', all); if (ok) { await DW.addPayment(id, amt); const a2 = ls.get('enroll', {}); if (a2[id]) { a2[id].paidBy = 'cash'; ls.set('enroll', a2); } } },
     async extendDays(id, n) { const all = ls.get('enroll', {}); if (all[id]) { all[id].extraDays = (+all[id].extraDays || 0) + Math.round(+n); ls.set('enroll', all); } },
+    watchRaw(what, uid, cb) { const k = what === 'courses' ? 'dw_courses_cfg' : 'dw_enroll'; const f = e => { if (e.key === k) cb(); }; addEventListener('storage', f); return () => removeEventListener('storage', f); },
     async listCourses() { return ls.get('courses_cfg', {}); },
     async deleteCourse(k) { const all = ls.get('courses_cfg', {}); delete all[k]; ls.set('courses_cfg', all); },
     async seatMove(k, d) { const c = DW.courses[k]; if (!c) return; const all = ls.get('courses_cfg', {}); c.seats = clampSeats((+c.seats || 0) + d); all[k] = { ...(all[k] || {}), ...c }; ls.set('courses_cfg', all); },
@@ -125,7 +126,7 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async savePost(p) { const ps = ls.get('posts', null) || seedDemo(); const id = p.id || 'p' + Date.now().toString(36); ps[id] = { ...ps[id], ...p, id, createdAt: (ps[id] && ps[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('posts', ps); return id; },
     async deletePost(id) { const ps = ls.get('posts', null) || seedDemo(); delete ps[id]; ls.set('posts', ps); },
     // Видео хичээл: төлбөр төлөгдсөн бүртгэлээс эрх тооцно
-    async myAccess(uid) { return [...new Set(Object.values(ls.get('enroll', {})).filter(e => e.uid === uid && DW.accessActive(e)).map(e => e.course))]; },
+    async myAccess(uid) { return [...new Set(DW.chain(Object.values(ls.get('enroll', {})).filter(e => e.uid === uid)).filter(e => DW.accessActive(e)).map(e => e.course))]; },
     async syncAccess() {},
     async listLessons(all, courses = []) { return Object.values(ls.get('lessons', {})).filter(l => all || (l.published && (courses.includes(l.course) || (l.course === 'all' && courses.length)))); },
     async saveLesson(p) { const ls_ = ls.get('lessons', {}); const id = p.id || 'l' + Date.now().toString(36); ls_[id] = { ...ls_[id], ...p, id, createdAt: (ls_[id] && ls_[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('lessons', ls_); return id; },
@@ -234,19 +235,21 @@ async function firebaseBackend(cfg) {
       }
       throw new Error('Код үүсгэж чадсангүй. Дахин оролдоно уу.');
     },
-    async myEnrollments(uid) { const q = await F.getDocs(F.query(F.collection(db, 'enrollments'), F.where('uid', '==', uid))); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
+    async myEnrollments(uid) { const q = await F.getDocs(F.query(F.collection(db, 'enrollments'), F.where('uid', '==', uid))); return DW.chain(q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt)); },
     async getEnrollment(id) { const s = await F.getDoc(F.doc(db, 'enrollments', id)); return s.exists() ? norm(s) : null; },
     async saveTest(uid, r) { await F.addDoc(F.collection(db, 'users', uid, 'tests'), { ...r, createdAt: F.serverTimestamp() }); },
     async myTests(uid) { const q = await F.getDocs(F.collection(db, 'users', uid, 'tests')); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
-    async allEnrollments() { const q = await F.getDocs(F.collection(db, 'enrollments')); return q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt); },
+    async allEnrollments() { const q = await F.getDocs(F.collection(db, 'enrollments')); return DW.chain(q.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt)); },
     async allUsers() { const q = await F.getDocs(F.collection(db, 'users')); return q.docs.map(d => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt); },
-    async setPaid(id, paid) { const cur0 = (await F.getDoc(F.doc(db, 'enrollments', id))).data(); const seat = paid && !cur0.startAt ? -1 : (!paid && cur0.startAt ? 1 : 0); await F.updateDoc(F.doc(db, 'enrollments', id), { status: paid ? 'paid' : 'unpaid', paidAmt: paid ? cur0.price : 0, startAt: paid ? (cur0.startAt || F.serverTimestamp()) : null, extraDays: paid ? (cur0.extraDays || 0) : 0, paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null }); if (seat) await DW.seatMove(cur0.course, seat).catch(e => console.warn('seats', e)); },
+    async setPaid(id, paid) { const cur0 = (await F.getDoc(F.doc(db, 'enrollments', id))).data(); const sib = DW.hasSibling({ ...cur0, id }, await DW.myEnrollments(cur0.uid)); const seat = sib ? 0 : paid && !cur0.startAt ? -1 : (!paid && cur0.startAt ? 1 : 0); await F.updateDoc(F.doc(db, 'enrollments', id), { status: paid ? 'paid' : 'unpaid', paidAmt: paid ? cur0.price : 0, startAt: paid ? (cur0.startAt || F.serverTimestamp()) : null, extraDays: paid ? (cur0.extraDays || 0) : 0, paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null }); if (seat) await DW.seatMove(cur0.course, seat).catch(e => console.warn('seats', e)); },
     async adminSaveUser(uid, p) { await F.updateDoc(F.doc(db, 'users', uid), { name: p.name, phone: p.phone }); },
-    async adminDeleteEnroll(id) { const r = F.doc(db, 'enrollments', id); const s = await F.getDoc(r); if (!s.exists()) return; if (s.data().startAt) await DW.seatMove(s.data().course, 1).catch(e => console.warn('seats', e)); await F.deleteDoc(r); },
+    async adminDeleteEnroll(id) { const r = F.doc(db, 'enrollments', id); const s = await F.getDoc(r); if (!s.exists()) return; const d = s.data(); if (d.startAt && !DW.hasSibling({ ...d, id }, await DW.myEnrollments(d.uid))) await DW.seatMove(d.course, 1).catch(e => console.warn('seats', e)); await F.deleteDoc(r); },
     // Сурагчийг хасах: бүртгэл, эрх, community гишүүнчлэл, цээжлэлтийн явц, профайл
     async adminRemoveUser(uid) {
       const q = await F.getDocs(F.query(F.collection(db, 'enrollments'), F.where('uid', '==', uid)));
-      for (const d of q.docs) { if (d.data().startAt) await DW.seatMove(d.data().course, 1).catch(e => console.warn('seats', e)); await F.deleteDoc(d.ref); }
+      const back = new Set(q.docs.filter(d => d.data().startAt).map(d => d.data().course));
+      for (const c of back) await DW.seatMove(c, 1).catch(e => console.warn('seats', e));
+      for (const d of q.docs) await F.deleteDoc(d.ref);
       for (const [c, id] of [['access', uid], ['cmembers', uid], ['vstats', uid], ['teachers', uid], ['users', uid]]) await F.deleteDoc(F.doc(db, c, id)).catch(e => console.warn(c, e));
     },
     async adminEnroll(u, course, paid, x = {}) {
@@ -323,10 +326,15 @@ async function firebaseBackend(cfg) {
         await b.commit();
       }
     },
-    async addPayment(id, amt) { const r = F.doc(db, 'enrollments', id); const s = await F.getDoc(r); const e = s.data(); const cur = e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0); await F.updateDoc(r, { status: 'paid', paidAmt: Math.min(+e.price, cur + Math.round(+amt)), paidAt: F.serverTimestamp(), paidBy: 'admin', ...(e.startAt ? {} : { startAt: F.serverTimestamp() }) }); if (!e.startAt) await DW.seatMove(e.course, -1).catch(er => console.warn('seats', er)); },
+    async addPayment(id, amt) { const r = F.doc(db, 'enrollments', id); const s = await F.getDoc(r); const e = s.data(); const cur = e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0); await F.updateDoc(r, { status: 'paid', paidAmt: Math.min(+e.price, cur + Math.round(+amt)), paidAt: F.serverTimestamp(), paidBy: 'admin', ...(e.startAt ? {} : { startAt: F.serverTimestamp() }) }); if (!e.startAt && !DW.hasSibling({ ...e, id }, await DW.myEnrollments(e.uid))) await DW.seatMove(e.course, -1).catch(er => console.warn('seats', er)); },
     async cashReq(id, part) { return DW.api({ action: 'cash', id, part }); },
     async cashDecide(id, ok) { return DW.api({ action: ok ? 'cashok' : 'cashno', id }); },
     async extendDays(id, n) { const r = F.doc(db, 'enrollments', id); const e = (await F.getDoc(r)).data(); await F.updateDoc(r, { extraDays: (+e.extraDays || 0) + Math.round(+n) }); },
+    watchRaw(what, uid, cb) {
+      const col = F.collection(db, what === 'courses' ? 'courses' : 'enrollments');
+      let first = true;
+      return F.onSnapshot(uid ? F.query(col, F.where('uid', '==', uid)) : col, s => { if (first) { first = false; return; } if (!s.metadata.hasPendingWrites) cb(); }, e => console.warn('watch', e));
+    },
     async listCourses() { const o = {}; (await F.getDocs(F.collection(db, 'courses'))).docs.forEach(d => { o[d.id] = d.data(); }); return o; },
     async deleteCourse(k) { await F.deleteDoc(F.doc(db, 'courses', k)); },
     async seatMove(k, d) {
@@ -532,10 +540,33 @@ DW.courseTimes = c => (c.times && c.times.length ? c.times : (c.lines || []).fil
 DW.courseLines = c => (c.lines || []).filter(t => !isTime(t));
 DW.paidAmt = e => e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0);
 // Эрхийн хугацаа: төлсөн хэсэг × (хугацаа × 30 хоног) + админы нэмсэн хоног. Хуучин бүртгэл (хугацаагүй) хязгааргүй.
-DW.accessUntil = e => { if (!e.startAt || !e.months || !(+e.price > 0)) return null; const f = Math.min(1, DW.paidAmt(e) / +e.price); return +e.startAt + (Math.round(f * e.months * 30) + (+e.extraDays || 0)) * 86400000; };
+DW.accessUntil = e => { if (!e.startAt || !e.months || !(+e.price > 0)) return null; const f = Math.min(1, DW.paidAmt(e) / +e.price); return Math.max(+e.startAt, e.from || 0) + (Math.round(f * e.months * 30) + (+e.extraDays || 0)) * 86400000; };
 DW.accessActive = e => { if (e.status !== 'paid') return false; const u = DW.accessUntil(e); return u == null || u > Date.now(); };
 DW.daysLeft = e => { const u = DW.accessUntil(e); return u == null ? null : Math.ceil((u - Date.now()) / 86400000); };
 DW.balance = e => Math.max(0, (+e.price || 0) - DW.paidAmt(e));
+// Сунгалт: нэг сурагчийн нэг сургалтын дараагийн бүртгэл өмнөхийн хугацаа дуусахаас үргэлжилнэ (from)
+DW.chain = list => {
+  const last = {};
+  list.filter(e => e.status === 'paid' && e.startAt && e.months).sort((a, b) => a.startAt - b.startAt || a.createdAt - b.createdAt).forEach(e => {
+    const k = e.uid + '|' + e.course, p = last[k];
+    if (p) { const u = DW.accessUntil(p); if (u > e.startAt) e.from = u; p.next = true; }
+    last[k] = e;
+  });
+  return list;
+};
+// Идэвхтэй өөр төлбөртэй бүртгэлтэй юу (сунгалт суудал дахин эзлэхгүй)
+DW.hasSibling = (e, list) => DW.chain(list).some(x => x.id !== e.id && x.uid === e.uid && x.course === e.course && x.startAt && DW.accessActive(x));
+
+// Өгөгдөл өөрчлөгдмөгц хуудсыг дахин ачаалалгүй шинэчилнэ. what: 'courses' | 'enroll' (uid өгвөл зөвхөн түүний)
+DW.watch = (what, cb, uid) => {
+  let t = 0;
+  return DW.watchRaw(what, uid, () => { clearTimeout(t); t = setTimeout(async () => {
+    try {
+      if (what === 'courses') Object.entries(await DW.listCourses()).forEach(([k, v]) => { DW.courses[k] = Object.assign(DW.courses[k] || {}, v); });
+      await cb();
+    } catch (e) { console.warn('watch', e); }
+  }, 400); });
+};
 
 // Нэвтрээгүй бол login руу (буцаж ирэх хаягтай)
 DW.requireUser = async () => {

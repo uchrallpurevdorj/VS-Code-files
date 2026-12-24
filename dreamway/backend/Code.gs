@@ -235,7 +235,10 @@ function settle(id, en, ref) {
       const firstPay = !cur.startAt;
       if (firstPay) patch.startAt = new Date();
       fsPatch(id, patch);
-      if (firstPay) seatTake(cur.course);
+      // Идэвхтэй сургалтаа сунгаж байгаа бол суудал дахин хасахгүй
+      let renew = false;
+      try { renew = firstPay && listPaid(cur.uid).some(x => x.id !== id && x.course === cur.course && x.startAt && isActive(x)); } catch (e) { console.error('RENEW', e); }
+      if (firstPay && !renew) seatTake(cur.course);
     }
     props.setProperty('done_' + ref.k, '1');
     setInvs(id, getInvs(id).filter(x => x.k !== ref.k));
@@ -263,7 +266,18 @@ function accessUntil(en) {
   const a = amounts(en); if (!(a.price > 0)) return null;
   const f = Math.min(1, a.paid / a.price);
   const days = Math.round(f * en.months * 30) + (+en.extraDays || 0);
-  return new Date(new Date(en.startAt).getTime() + days * 86400000);
+  // Сунгалт бол өмнөх хугацаа дуусахаас үргэлжилнэ (from)
+  return new Date(Math.max(new Date(en.startAt).getTime(), en.from || 0) + days * 86400000);
+}
+// Нэг сурагчийн нэг сургалтын бүртгэлүүдийг дарааллаар нь залгана (js/store.js-ийн DW.chain-тэй ижил)
+function chain(list) {
+  const last = {};
+  list.filter(e => e.startAt && e.months).sort((a, b) => new Date(a.startAt) - new Date(b.startAt)).forEach(e => {
+    const k = e.uid + '|' + e.course, p = last[k];
+    if (p) { const u = accessUntil(p); if (u && u.getTime() > new Date(e.startAt).getTime()) e.from = u.getTime(); p.next = true; }
+    last[k] = e;
+  });
+  return list;
 }
 function isActive(en, now) { const u = accessUntil(en); return !u || u > (now || new Date()); }
 
@@ -276,7 +290,7 @@ function listPaid(uid) {
   const q = UrlFetchApp.fetch(fsBase() + ':runQuery', { method: 'post', contentType: 'application/json', headers: authHdr(), muteHttpExceptions: true,
     payload: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'enrollments' }], where: { compositeFilter: { op: 'AND', filters: filters } } } }) });
   if (q.getResponseCode() >= 300) throw new Error('runQuery: ' + q.getContentText());
-  return JSON.parse(q.getContentText()).filter(r => r.document).map(r => { const o = parseFields(r.document.fields); o.id = r.document.name.split('/').pop(); return o; });
+  return chain(JSON.parse(q.getContentText()).filter(r => r.document).map(r => { const o = parseFields(r.document.fields); o.id = r.document.name.split('/').pop(); return o; }));
 }
 function writeAccess(uid, courses) {
   const r = UrlFetchApp.fetch(fsBase() + '/access/' + encodeURIComponent(uid), { method: 'patch', contentType: 'application/json', headers: authHdr(), muteHttpExceptions: true,
@@ -306,7 +320,7 @@ function dailyCheck() {
     (byUid[en.uid] = byUid[en.uid] || []);
     if (isActive(en, now)) byUid[en.uid].push(en.course);
     const u = accessUntil(en);
-    if (!u) return;
+    if (!u || en.next) return; // сунгасан бол хуучин бүртгэлд сануулга явуулахгүй
     const left = Math.ceil((u.getTime() - now.getTime()) / DAY);
     const stage = u <= now ? 'x' : left <= 1 ? '1' : left <= 3 ? '3' : left <= 7 ? '7' : '';
     const prev = en.remind || '';
@@ -342,7 +356,7 @@ function remindMail(en, stage, left, until) {
     : 'Таны «' + esc(en.courseName) + '» сургалтын эрх ' + d + ' (' + left + ' өдрийн дараа) дуусна.';
   const act = a.balance > 0
     ? 'Үлдэгдэл <b>' + money(a.balance) + '</b>-ийг төлөхөд эрх шууд үргэлжилнэ: «Миний хуудас» → Төлбөр → «Үлдэгдэл төлөх».'
-    : 'Үргэлжлүүлэн суралцах бол сайтаас шинээр бүртгүүлж сунгана уу.';
+    : 'Үргэлжлүүлэн суралцах бол сайтын «Миний хуудас» → «Сунгах» товчийг дарна уу.';
   return '<div style="font-family:Nunito,Arial,sans-serif;max-width:520px;margin:auto;color:#0F1B3D"><h2 style="margin:0 0 6px">' + (stage === 'x' ? 'Эрх дууслаа' : 'Эрх дуусах гэж байна') + '</h2>' +
     '<p style="color:#4A5675">Сайн байна уу, ' + esc(en.name) + '. ' + txt + '</p><p>' + act + '</p>' +
     '<p style="color:#4A5675;font-size:13px;margin-top:24px">Асуух зүйл байвал ' + CONFIG.PHONE + ' руу залгаарай. 화이팅!</p></div>';

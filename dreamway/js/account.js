@@ -24,10 +24,10 @@ async function loadEnrollments() {
   $('#paySum').innerHTML = [['Төлсөн', DW.money(list.reduce((a, e) => a + DW.paidAmt(e), 0)), 'ok'], ['Төлөх үлдэгдэл', DW.money(owe), owe ? 'red' : ''], ['Бүртгэл', list.length + ' (' + paid.length + ' суудалтай)', '']]
     .map(r => `<div class="stile ${r[2]}"><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   // Эрхийн хугацааны мэдэгдэл
-  const notes = list.filter(e => e.status === 'paid').map(e => {
+  const notes = list.filter(e => e.status === 'paid' && !e.next).map(e => {
     const dl = DW.daysLeft(e); if (dl == null) return '';
     const rest = DW.balance(e), lbl = DW.esc(e.courseName);
-    const act = rest > 0 ? `Үлдэгдэл <b>${DW.money(rest)}</b>-ийг төлвөл эрх үргэлжилнэ. <a href="#" data-payid="${DW.esc(e.id)}">Одоо төлөх →</a>` : `Үргэлжлүүлэх бол <a href="../enroll/">шинээр бүртгүүлж сунгана</a>.`;
+    const act = rest > 0 ? `Үлдэгдэл <b>${DW.money(rest)}</b>-ийг төлвөл эрх үргэлжилнэ. <a href="#" data-payid="${DW.esc(e.id)}">Одоо төлөх →</a>` : `<a href="../enroll/?course=${DW.esc(e.course)}">Сунгах →</a>`;
     if (dl <= 0) return `<div class="alert" style="margin-bottom:12px">⛔ «${lbl}» сургалтын эрх <b>дууссан</b> (видео хичээл, Community түр хаагдсан). ${act}</div>`;
     if (dl <= 7) return `<div class="alert" style="margin-bottom:12px;background:#FFF6E0;color:#6B4A00;border-color:#F0D58A">⏰ «${lbl}» сургалтын эрх <b>${dl} өдрийн дараа</b> дуусна. ${act}</div>`;
     return '';
@@ -38,11 +38,12 @@ async function loadEnrollments() {
   box.innerHTML = list.map(e => `
     <div class="en">
       <span class="en__ic c-${DW.esc(e.course)} kr">${KR[e.course] || '한'}</span>
-      <div><b>${DW.esc(e.courseName)}${e.months ? ` · ${e.months} сар` : ''}</b><small>${DW.accessUntil(e) ? `<b style="display:inline;font-size:inherit;color:${DW.daysLeft(e) <= 0 ? 'var(--accent)' : 'var(--success)'}">Эрх ${DW.date(DW.accessUntil(e))} хүртэл${DW.daysLeft(e) > 0 ? ` (${DW.daysLeft(e)} өдөр)` : ' · дууссан'}</b> · ` : ''}${DW.esc(e.time)} · код <b style="display:inline;font-size:inherit;color:var(--primary)">${DW.esc(e.id)}</b> · ${DW.date(e.createdAt)}${e.status === 'paid' && e.paidAt ? ` · төлсөн ${DW.date(e.paidAt)}${e.paidBy === 'qpay' ? ' (QPay)' : e.paidBy === 'admin' ? ' (админ баталгаажуулсан)' : ''}` : ''}</small></div>
+      <div><b>${DW.esc(e.courseName)}${e.months ? ` · ${e.months} сар` : ''}</b><small>${DW.accessUntil(e) ? `<b style="display:inline;font-size:inherit;color:${DW.daysLeft(e) <= 0 ? 'var(--accent)' : 'var(--success)'}">Эрх ${DW.date(DW.accessUntil(e))} хүртэл${DW.daysLeft(e) > 0 ? ` (${DW.daysLeft(e)} өдөр)` : ' · дууссан'}</b> · ` : ''}${e.from > Date.now() ? `эхлэх ${DW.date(e.from)} · ` : ''}${DW.esc(e.time)} · код <b style="display:inline;font-size:inherit;color:var(--primary)">${DW.esc(e.id)}</b> · ${DW.date(e.createdAt)}${e.status === 'paid' && e.paidAt ? ` · төлсөн ${DW.date(e.paidAt)}${e.paidBy === 'qpay' ? ' (QPay)' : e.paidBy === 'admin' ? ' (админ баталгаажуулсан)' : ''}` : ''}</small></div>
       <div class="en__r">
         ${DW.balance(e) <= 0 && e.status === 'paid' ? `<span class="badge badge--success">Бүгд төлөгдсөн ✓</span><small>${DW.money(e.price)}</small>`
           : e.status === 'paid' ? `<span class="badge badge--success">Суудал баталгаажсан ✓</span><small>${DW.money(DW.paidAmt(e))} / ${DW.money(e.price)}</small><div class="pbar"><i style="width:${Math.round(DW.paidAmt(e) / e.price * 100)}%"></i></div>${e.cashAmt ? `<small style="color:var(--accent);font-weight:800">💵 Бэлэн хүсэлт · ${DW.money(e.cashAmt)} · хүлээгдэж байна</small>` : ''}<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Үлдэгдэл төлөх · ${DW.money(DW.balance(e))}</button>`
           : `<span class="badge badge--accent">Төлөгдөөгүй</span>${e.cashAmt ? `<small style="color:var(--accent);font-weight:800">💵 Бэлэн хүсэлт · ${DW.money(e.cashAmt)} · хүлээгдэж байна</small>` : ''}<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөх · ${DW.money(e.price)}</button>`}
+        ${e.status === 'paid' && !e.next && DW.accessUntil(e) && DW.courses[e.course] && !DW.courses[e.course].hidden ? `<a class="sbtn" href="../enroll/?course=${DW.esc(e.course)}">Сунгах</a>` : ''}
       </div>
     </div>`).join('');
   box.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => openPay(list.find(x => x.id === b.dataset.pay)));
@@ -207,3 +208,7 @@ await safe(loadSchedule, '#schBox');
 drawHome();
 const pay = new URLSearchParams(location.search).get('pay');
 if (pay) { const en = ENR.find(x => x.id === pay && x.status !== 'paid'); en && openPay(en); }
+// Админ төлбөр баталгаажуулах, бүртгэл засах үед хуудас өөрөө шинэчлэгдэнэ
+const fresh = async () => { await safe(loadEnrollments); await safe(loadLessons); await safe(loadSchedule); drawHome(); };
+DW.watch('enroll', fresh, user.uid);
+DW.watch('courses', fresh);

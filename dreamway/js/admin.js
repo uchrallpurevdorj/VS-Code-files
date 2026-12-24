@@ -526,6 +526,12 @@ $('#cgrid').addEventListener('submit', async e => {
   btn.disabled = false;
 });
 drawCourses();
+// Бүртгэл, төлбөр, суудал өөрчлөгдмөгц самбар өөрөө шинэчлэгдэнэ (бичиж байгаа формыг хөндөхгүй)
+let cDirty = false;
+$('#cgrid').addEventListener('input', () => { cDirty = true; });
+$('#cgrid').addEventListener('submit', () => { cDirty = false; });
+DW.watch('enroll', load);
+DW.watch('courses', () => { if (!cDirty && !$('#cgrid').contains(document.activeElement)) drawCourses(); });
 
 // ---- Анги ба хуваарь ----
 let CL = [];

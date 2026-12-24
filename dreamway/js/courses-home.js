@@ -8,6 +8,7 @@ const IC = [
   '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'];
 const fd = d => (d || '').replace(/-/g, '.');
 const dateLine = c => c.start && c.end ? `Эхлэх ${fd(c.start)} → Дуусах ${fd(c.end)}` : c.start ? `Эхлэх огноо: ${fd(c.start)}` : c.end ? `Дуусах огноо: ${fd(c.end)}` : '';
+function render() {
 const list = Object.entries(DW.courses).filter(([, c]) => !c.hidden && c.name);
 if (box && list.length) {
   box.innerHTML = list.map(([k, c], i) => `
@@ -30,3 +31,6 @@ if (sl && sch.length) {
   const today = DW.today(), next = sch.filter(([, c]) => c.start >= today).sort((a, b) => a[1].start.localeCompare(b[1].start))[0] || sch[0];
   const n = document.getElementById('nextShift'); if (n) n.textContent = DW.courseTimes(next[1])[0];
 }
+}
+render();
+DW.watch('courses', render);
