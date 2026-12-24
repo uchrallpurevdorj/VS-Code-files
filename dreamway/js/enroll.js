@@ -22,7 +22,18 @@ try { prof = await DW.getProfile(user.uid); } catch (e) { console.warn(e); }
 form.name.value = (prof && prof.name) || user.name || '';
 form.phone.value = (prof && prof.phone) || '';
 $('#who').textContent = user.email;
-if (DW.schedule) $('#shiftChips').innerHTML = DW.shifts().map((x, i) => { const v = `${x.name} ${x.time}`; return `<label class="chip"><input type="radio" name="time" value="${DW.esc(v)}"${i ? '' : ' checked'}><span>${DW.esc(v)}</span></label>`; }).join('');
+// Сонгосон сургалтын цаг, тайлбар. Сургалтад цаг оруулаагүй бол ерөнхий хуваарь
+const defChips = $('#shiftChips').innerHTML;
+function drawTimes() {
+  const c = C[course.value], box = $('#shiftChips'), prev = form.time.value;
+  const L = c && c.times && c.times.length ? c.times : DW.schedule ? DW.shifts().map(x => `${x.name} ${x.time}`) : null;
+  box.innerHTML = L ? L.map(v => `<label class="chip"><input type="radio" name="time" value="${DW.esc(v)}"${v === prev ? ' checked' : ''}><span>${DW.esc(v)}</span></label>`).join('') : defChips;
+  if (!box.querySelector('input:checked')) box.querySelector('input').checked = true;
+  $('#cInfo').textContent = (c && c.info) || '';
+  $('#cInfo').classList.toggle('hidden', !(c && c.info));
+}
+course.addEventListener('change', drawTimes);
+drawTimes();
 $('#loading').classList.add('hidden'); form.classList.remove('hidden');
 
 function sync() {

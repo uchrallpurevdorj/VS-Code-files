@@ -413,7 +413,9 @@ function cform(k, c, isNew) {
       </div>
       <div class="llines">${L.map((t, i) => `<div class="fld"><label>Мөр ${i + 1} ${ph[i] || ''}</label><input name="l${i}" maxlength="90" value="${DW.esc(t)}"></div>`).join('')}</div>
       <button class="sbtn" type="button" data-addline>+ Мөр нэмэх</button>
-      <div class="row2" style="margin-top:10px">
+      <div class="fld" style="margin-top:10px"><label>Энэ сургалтын хичээлийн цагууд (мөр бүрд нэг)</label><textarea name="times" rows="3" placeholder="Өглөө 08:00–10:00&#10;Орой 18:30–21:00">${DW.esc((c.times || []).join('\n'))}</textarea><small class="muted" style="font-size:12px;margin-top:4px;display:block">Бүртгэл дээр энэ сургалтыг сонгоход зөвхөн эдгээр цаг гарна. Хоосон бол ерөнхий хуваарь гарна.</small></div>
+      <div class="fld"><label>Сонгоход харагдах тайлбар</label><textarea name="info" rows="2" maxlength="300" placeholder="Жишээ: Даваа–Баасан, 2-р давхрын танхим">${DW.esc(c.info || '')}</textarea></div>
+      <div class="row2">
         <div class="fld"><label>Эхлэх огноо</label><input name="start" type="date" value="${DW.esc(c.start || '')}"></div>
         <div class="fld"><label>Дуусах огноо</label><input name="end" type="date" value="${DW.esc(c.end || '')}"></div>
       </div>
@@ -466,7 +468,8 @@ $('#cgrid').addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     const lines = [...f.querySelectorAll('.llines input')].map(i => i.value.trim()).filter(Boolean);
-    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, start: v('start'), end: v('end'), price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
+    const times = v('times').split('\n').map(t => t.trim().slice(0, 60)).filter(Boolean).slice(0, 6);
+    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, times, info: v('info').slice(0, 300), start: v('start'), end: v('end'), price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
     if (isNew) k = 'c' + Date.now().toString(36).slice(-8);
     await DW.saveCourse(k, data); DW.courses[k] = Object.assign(DW.courses[k] || {}, data);
     if (isNew) { drawCourses(); const nf = $(`#cgrid [data-k="${k}"] .em2`); nf.textContent = 'Нэмлээ ✓ Нүүр хуудсанд харагдана.'; nf.style.color = 'var(--success)'; nf.classList.remove('hidden'); return; }

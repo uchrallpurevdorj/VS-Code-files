@@ -340,7 +340,7 @@ async function firebaseBackend(cfg) {
       const c = DW.courses[k]; if (!c) return; const r = F.doc(db, 'courses', k), snap = await F.getDoc(r);
       const n = clampSeats((snap.exists() ? +snap.data().seats || 0 : +c.seats || 0) + d);
       if (snap.exists()) await F.updateDoc(r, { seats: n, updatedAt: F.serverTimestamp() });
-      else await F.setDoc(r, { name: c.name, lvl: c.lvl || '', kr: c.kr || '', lines: c.lines || [], price: +c.price, seats: n, pop: !!c.pop, hidden: !!c.hidden, start: c.start || '', end: c.end || '', updatedAt: F.serverTimestamp() });
+      else await F.setDoc(r, { name: c.name, lvl: c.lvl || '', kr: c.kr || '', lines: c.lines || [], times: c.times || [], info: c.info || '', price: +c.price, seats: n, pop: !!c.pop, hidden: !!c.hidden, start: c.start || '', end: c.end || '', updatedAt: F.serverTimestamp() });
       c.seats = n;
     },
     async saveCourse(k, d) { await F.setDoc(F.doc(db, 'courses', k), { ...d, updatedAt: F.serverTimestamp() }); },
