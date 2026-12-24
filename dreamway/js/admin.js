@@ -83,7 +83,11 @@ $('#uForm').onsubmit = async e => {
         if (en.course !== course) await DW.adminSetCourse(en.id, course);
         if ((en.status === 'paid') !== paid) await DW.setPaid(en.id, paid);
       }
-    } else if (en && en.status === 'paid') throw new Error('Төлөгдсөн бүртгэлтэй дансны сургалтыг «Сургалтгүй» болгохын оронд «Төлөгдөөгүй» болгоно уу.');
+    } else if (en) {
+      // «Сургалтгүй»: дансны бүх бүртгэлийг устгана (төлөгдсөн бол баталгаажуулна, суудал буцаж нэмэгдэнэ)
+      if (u.en.some(x => x.status === 'paid') && !confirm(`${u.name || u.email}-ийн ТӨЛӨГДСӨН бүртгэлийг устгах уу? Сургалтын эрх хаагдана, буцаах боломжгүй.`)) { btn.disabled = false; return; }
+      for (const x of u.en) await DW.adminDeleteEnroll(x.id);
+    }
     closeM(); await load();
   } catch (err) { $('#umErr').textContent = DW.friendly(err); $('#umErr').classList.remove('hidden'); }
   btn.disabled = false;
