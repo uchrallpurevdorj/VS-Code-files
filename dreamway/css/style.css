@@ -1152,3 +1152,4 @@ html:not(.auth-ready) .nav__cta [data-auth],html:not(.auth-ready) .menu [data-au
 .cpost.flash{animation:cflash 2.4s}@keyframes cflash{0%,60%{box-shadow:0 0 0 3px var(--primary)}100%{box-shadow:none}}
 
 .prose .emb{margin:18px 0}.prose .emb-img{max-width:100%;height:auto;border-radius:14px;margin:14px 0;display:block}
+.sbtn--del{color:var(--accent);border-color:#F3C4C4}.sbtn--del:hover{background:#FDECEC;color:var(--accent)}

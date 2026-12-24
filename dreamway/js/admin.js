@@ -44,8 +44,8 @@ function drawUsers() {
   $('#users').innerHTML = l.map((u, i) => `<tr><td class="muted">${i + 1}</td><td><b>${DW.esc(u.name || '—')}</b></td><td>${DW.esc(u.email || '—')}</td>
     <td>${u.phone ? `<a href="tel:${DW.esc(u.phone)}">${DW.esc(u.phone)}</a>` : '—'}</td><td>${DW.date(u.createdAt)}</td>
     <td>${u.en.length ? DW.esc([...new Set(u.en.map(e => e.courseName))].join(', ')) : '—'}</td>
-    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span>${u.adm || u.teacher ? (u.en.length ? ` <span class="ubadge ${u.paid ? 'b-paid' : 'b-unpaid'}">${u.paid ? 'Төлсөн' : 'Хүлээгдэж буй'}</span>` : '') : ''}</td>
-    <td class="uact">${u.en[0] && u.en[0].status !== 'paid' ? `<button class="sbtn sbtn--ok" data-upay="${DW.esc(u.uid)}">Төлсөн болгох</button>` : ''}<button class="sbtn" data-uedit="${DW.esc(u.uid)}">Засах</button>${u.adm ? '' : `<button class="sbtn" data-teach="${DW.esc(u.uid)}">${u.teacher ? 'Багш эрх хасах' : 'Багш болгох'}</button>`}</td></tr>`).join('')
+    <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span>${u.adm && u.teacher ? ' <span class="ubadge b-teach">Багш</span>' : ''}${u.adm || u.teacher ? (u.en.length ? ` <span class="ubadge ${u.paid ? 'b-paid' : 'b-unpaid'}">${u.paid ? 'Төлсөн' : 'Хүлээгдэж буй'}</span>` : '') : ''}</td>
+    <td class="uact">${u.en[0] && u.en[0].status !== 'paid' ? `<button class="sbtn sbtn--ok" data-upay="${DW.esc(u.uid)}">Төлсөн болгох</button>` : ''}<button class="sbtn" data-uedit="${DW.esc(u.uid)}">Засах</button><button class="sbtn" data-teach="${DW.esc(u.uid)}">${u.teacher ? 'Багш эрх хасах' : 'Багш болгох'}</button>${u.adm ? '' : `<button class="sbtn sbtn--del" data-udel="${DW.esc(u.uid)}">Хасах</button>`}</td></tr>`).join('')
     || `<tr><td colspan="8" class="muted">${US.length ? 'Хайлтад тохирох данс алга' : 'Одоогоор бүртгүүлсэн данс алга'}</td></tr>`;
 }
 ['#uq', '#uf'].forEach(s => $(s).addEventListener('input', drawUsers));
@@ -96,6 +96,14 @@ $('#users').onclick = async e => {
     if (!confirm(`${u.name || u.email}: «${u.en[0].courseName}» төлбөрийг төлөгдсөн болгох уу?`)) return;
     py.disabled = true;
     try { await DW.setPaid(u.en[0].id, true); await load(); } catch (err) { alert(DW.friendly(err)); py.disabled = false; }
+    return;
+  }
+  const dl = e.target.closest('[data-udel]');
+  if (dl) {
+    const u = uRows().find(x => x.uid === dl.dataset.udel); if (!u || u.adm) return;
+    if (!confirm(`${u.name || u.email} сурагчийг хасах уу?\n\nБүртгэл, төлбөр, сургалтын эрх, community гишүүнчлэл, цээжлэлтийн явц устана. Буцаах боломжгүй.${u.en.some(e => e.startAt) ? '\nСуудал буцаж нэмэгдэнэ.' : ''}`)) return;
+    dl.disabled = true;
+    try { await DW.adminRemoveUser(u.uid); await load(); } catch (err) { alert(DW.friendly(err)); dl.disabled = false; }
     return;
   }
   const b = e.target.closest('[data-teach]'); if (!b) return;

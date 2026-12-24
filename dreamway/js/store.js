@@ -73,6 +73,12 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async allEnrollments() { return Object.values(ls.get('enroll', {})).sort((a, b) => b.createdAt - a.createdAt); },
     async allUsers() { const us = ls.get('users', {}); return Object.keys(us).map(uid => ({ uid, email: us[uid].email, name: us[uid].name, phone: us[uid].phone, createdAt: us[uid].createdAt })).sort((a, b) => b.createdAt - a.createdAt); },
     async setPaid(id, paid) { const all = ls.get('enroll', {}); if (!all[id]) return; const had = !!all[id].startAt; if (paid && !had) await DW.seatMove(all[id].course, -1); if (!paid && had) await DW.seatMove(all[id].course, 1); all[id].status = paid ? 'paid' : 'unpaid'; all[id].paidAmt = paid ? +all[id].price : 0; all[id].startAt = paid ? (all[id].startAt || Date.now()) : null; if (!paid) all[id].extraDays = 0; all[id].paidAt = paid ? Date.now() : null; all[id].paidBy = paid ? 'admin' : null; ls.set('enroll', all); },
+    async adminRemoveUser(uid) {
+      const all = ls.get('enroll', {});
+      for (const id of Object.keys(all)) if (all[id].uid === uid) { if (all[id].startAt) await DW.seatMove(all[id].course, 1); delete all[id]; }
+      ls.set('enroll', all);
+      for (const k of ['users', 'teachers', 'vstats', 'cmembers', 'access']) { const o = ls.get(k, {}); if (o[uid]) { delete o[uid]; ls.set(k, o); } }
+    },
     async adminSaveUser(uid, p) { const us = ls.get('users', {}); if (us[uid]) { Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); } },
     async adminEnroll(u, course, paid) { const C = DW.courses[course]; const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', id, status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? Date.now() : null, createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
     async adminSetCourse(id, course) { const C = DW.courses[course]; const all = ls.get('enroll', {}); if (all[id]) { Object.assign(all[id], { course, courseName: C.name }, all[id].months ? {} : { price: C.price }); ls.set('enroll', all); } },
@@ -234,6 +240,12 @@ async function firebaseBackend(cfg) {
     async allUsers() { const q = await F.getDocs(F.collection(db, 'users')); return q.docs.map(d => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt); },
     async setPaid(id, paid) { const cur0 = (await F.getDoc(F.doc(db, 'enrollments', id))).data(); const seat = paid && !cur0.startAt ? -1 : (!paid && cur0.startAt ? 1 : 0); await F.updateDoc(F.doc(db, 'enrollments', id), { status: paid ? 'paid' : 'unpaid', paidAmt: paid ? cur0.price : 0, startAt: paid ? (cur0.startAt || F.serverTimestamp()) : null, extraDays: paid ? (cur0.extraDays || 0) : 0, paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null }); if (seat) await DW.seatMove(cur0.course, seat).catch(e => console.warn('seats', e)); },
     async adminSaveUser(uid, p) { await F.updateDoc(F.doc(db, 'users', uid), { name: p.name, phone: p.phone }); },
+    // Сурагчийг хасах: бүртгэл, эрх, community гишүүнчлэл, цээжлэлтийн явц, профайл
+    async adminRemoveUser(uid) {
+      const q = await F.getDocs(F.query(F.collection(db, 'enrollments'), F.where('uid', '==', uid)));
+      for (const d of q.docs) { if (d.data().startAt) await DW.seatMove(d.data().course, 1).catch(e => console.warn('seats', e)); await F.deleteDoc(d.ref); }
+      for (const [c, id] of [['access', uid], ['cmembers', uid], ['vstats', uid], ['teachers', uid], ['users', uid]]) await F.deleteDoc(F.doc(db, c, id)).catch(e => console.warn(c, e));
+    },
     async adminEnroll(u, course, paid) {
       const C = DW.courses[course];
       for (let i = 0; i < 5; i++) {
@@ -599,8 +611,8 @@ DW.initials = u => (u && (u.name || u.email || '?')).trim().charAt(0).toUpperCas
 // Community-ийн эрх: 'admin' | 'teacher' | 'student' (төлбөр төлсөн) | null
 DW.myRole = async () => {
   await DW.ready; const u = DW.user; if (!u || !u.verified) return null;
-  if (DW.isAdmin) return 'admin';
   if (await DW.isTeacher(u.uid)) return 'teacher';
+  if (DW.isAdmin) return 'admin';
   try { return (await DW.myAccess(u.uid)).length ? 'student' : null; } catch { return null; }
 };
 DW.ROLES = { admin: 'Админ', teacher: 'Багш', student: 'Сурагч' };
