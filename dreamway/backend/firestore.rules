@@ -24,8 +24,17 @@ service cloud.firestore {
         ? get(/databases/$(database)/documents/courses/$(c)).data.get('months', 1)
         : {'basic': 2, 'intensive': 2, 'online': 3}[c];
     }
+    // Хугацаа бүрийн үнэ (courses/{key}.prices.m3 гэх мэт). Бичээгүй бол картын нэг үнэ
+    function hasTiers(c) {
+      return exists(/databases/$(database)/documents/courses/$(c))
+        && get(/databases/$(database)/documents/courses/$(c)).data.get('prices', {}).size() > 0;
+    }
     function okEnrPrice(d) {
-      return d.price == priceOf(d.course) && d.get('months', 1) >= 1 && d.get('months', 1) <= 12;
+      return 'months' in d
+        ? (hasTiers(d.course)
+            ? d.price == get(/databases/$(database)/documents/courses/$(d.course)).data.prices.get('m' + string(d.months), -1)
+            : d.price == priceOf(d.course) && d.months >= 1 && d.months <= 12)
+        : d.price == priceOf(d.course);
     }
     function okStr(v, n) { return v is string && v.size() <= n; }
 
@@ -83,8 +92,9 @@ service cloud.firestore {
       allow create: if verified()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'unpaid'
-        && request.resource.data.months == courseMonths(request.resource.data.course)
-        && request.resource.data.price == priceOf(request.resource.data.course)
+        && 'months' in request.resource.data
+        && okEnrPrice(request.resource.data)
+        && (hasTiers(request.resource.data.course) || request.resource.data.months == courseMonths(request.resource.data.course))
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'months', 'price', 'time', 'level', 'note', 'status', 'createdAt'])
         && okStr(request.resource.data.note, 500) && okStr(request.resource.data.name, 80);
       // Админ өөр хүний нэр дээр бүртгэл үүсгэж, төлөв/сургалтыг засна
@@ -183,8 +193,9 @@ service cloud.firestore {
     match /courses/{key} {
       allow read: if true;
       allow create, update: if isAdmin() && key.matches('[a-z0-9]{3,16}')
-        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'months', 'times', 'info', 'price', 'seats', 'pop', 'hidden', 'start', 'end', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'lvl', 'kr', 'lines', 'months', 'prices', 'times', 'info', 'price', 'seats', 'pop', 'hidden', 'start', 'end', 'updatedAt'])
         && (!('months' in request.resource.data) || (request.resource.data.months is int && request.resource.data.months >= 1 && request.resource.data.months <= 12))
+        && (!('prices' in request.resource.data) || (request.resource.data.prices is map && request.resource.data.prices.size() <= 12))
         && (!('times' in request.resource.data) || (request.resource.data.times is list && request.resource.data.times.size() <= 6)) && (!('info' in request.resource.data) || okStr(request.resource.data.info, 300))
         && (!('start' in request.resource.data) || okStr(request.resource.data.start, 10)) && (!('end' in request.resource.data) || okStr(request.resource.data.end, 10))
         && okStr(request.resource.data.name, 80) && request.resource.data.name.size() > 0 && okStr(request.resource.data.lvl, 40) && okStr(request.resource.data.kr, 30)

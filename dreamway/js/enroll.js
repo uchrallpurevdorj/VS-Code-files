@@ -16,6 +16,16 @@ form.name.value = (prof && prof.name) || user.name || '';
 form.phone.value = (prof && prof.phone) || '';
 $('#who').textContent = user.email;
 // Цаг, тайлбар, хугацаа, үнэ бүгд сонгосон сургалтын картаас
+let months = +(new URLSearchParams(location.search).get('m')) || 0;
+const tier = () => { const c = C[course.value]; return c ? DW.courseTiers(c).find(t => t.m === months) : null; };
+function drawDurs() {
+  const c = C[course.value], L = c ? DW.courseTiers(c) : [];
+  if (L.length && !L.some(t => t.m === months)) months = L[0].m;
+  const one = L.find(t => t.m === 1);
+  $('#f-dur').classList.toggle('hidden', !L.length);
+  $('#durs').innerHTML = L.map(t => { const save = one && t.m > 1 ? one.price * t.m - t.price : 0; return `<label class="dur${t.m === months ? ' on' : ''}"><input type="radio" name="dur" value="${t.m}"${t.m === months ? ' checked' : ''}><b>${t.m} сар</b><span>${DW.money(t.price)}</span>${save > 0 ? `<small style="display:block;color:var(--success);font-weight:800">${DW.money(save)} хэмнэнэ</small>` : ''}</label>`; }).join('');
+}
+$('#durs').addEventListener('change', e => { months = +e.target.value; drawDurs(); sync(); });
 const noTime = $('#shiftChips').innerHTML;
 function drawTimes() {
   const c = C[course.value], box = $('#shiftChips'), prev = form.time.value;
@@ -25,16 +35,16 @@ function drawTimes() {
   $('#cInfo').textContent = (c && c.info) || '';
   $('#cInfo').classList.toggle('hidden', !(c && c.info));
 }
-course.addEventListener('change', drawTimes);
-drawTimes();
+course.addEventListener('change', () => { drawTimes(); drawDurs(); });
+drawTimes(); drawDurs();
 if (pre && C[pre] && C[pre].seats <= 0) { $('#cInfo').textContent = `«${C[pre].name}» сургалтын суудал дүүрсэн байна. Өөр сургалт сонгох эсвэл 8804-3323 руу залгана уу.`; $('#cInfo').classList.remove('hidden'); }
 $('#loading').classList.add('hidden'); form.classList.remove('hidden');
 
 function sync() {
   const c = C[course.value];
   $('#sCourse').textContent = c ? c.name : '—';
-  $('#sDur').textContent = c ? DW.courseMonths(c) + ' сар' : '—';
-  $('#sPrice').textContent = c ? DW.money(c.price) : '—';
+  $('#sDur').textContent = tier() ? months + ' сар' : '—';
+  $('#sPrice').textContent = tier() ? DW.money(tier().price) : '—';
   $('#sTime').textContent = form.time.value;
   $('#sLevel').textContent = form.level.value;
 }
@@ -58,7 +68,7 @@ form.addEventListener('submit', async e => {
     const c = C[course.value];
     const en = await DW.createEnrollment({
       uid: user.uid, email: user.email, name, phone: phone.value,
-      course: course.value, courseName: c.name, months: DW.courseMonths(c), price: +c.price,
+      course: course.value, courseName: c.name, months, price: tier().price,
       time: form.time.value, level: form.level.value, note: form.msg.value.trim().slice(0, 500),
     });
     form.classList.add('hidden'); $('#payStep').classList.remove('hidden'); $('#s2').classList.add('on');

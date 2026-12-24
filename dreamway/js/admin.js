@@ -56,10 +56,20 @@ let EU = null;
 const closeM = () => { $('#uModal').classList.add('hidden'); EU = null; };
 // Сонгосон сургалт, хугацаанаас хамаарсан шинэ үнэ (хугацаа өөрчлөгдөөгүй бол өмнөх үнэ хэвээр)
 function umCalc() {
-  const en = EU.en[0], course = $('#umCourse').value, c = DW.courses[course], same = !!(en && en.course === course);
-  const price = !course ? 0 : same ? +en.price : +c.price, months = !course ? 0 : same ? en.months || 0 : DW.courseMonths(c);
+  const en = EU.en[0], course = $('#umCourse').value, c = DW.courses[course], months = +$('#umMonths').value || 0;
+  const keep = !!(en && en.course === course && (en.months || 0) === months);
+  const t = c && DW.courseTiers(c).find(x => x.m === months);
+  const price = !course ? 0 : keep ? +en.price : t ? t.price : +c.price;
   const had = en ? DW.paidAmt(en) : 0;
   return { en, course, months, price, had, paidAmt: Math.min(had, price) };
+}
+function umDurs(cur) {
+  const c = DW.courses[$('#umCourse').value], en = EU.en[0];
+  if (!c) { $('#umMonths').innerHTML = ''; return; }
+  const L = DW.courseTiers(c).slice(), mine = en && en.course === $('#umCourse').value;
+  if (mine && !L.some(t => t.m === (en.months || 0))) L.unshift({ m: en.months || 0, price: +en.price });
+  $('#umMonths').innerHTML = L.map(t => `<option value="${t.m}">${t.m ? t.m + ' сар' : 'Хугацаагүй'} · ${DW.money(mine && t.m === (en.months || 0) ? +en.price : t.price)}</option>`).join('');
+  $('#umMonths').value = String(L.some(t => t.m === cur) ? cur : mine ? en.months || 0 : L[0].m);
 }
 function umDraw() {
   const { en, course, months, price, had } = umCalc(), paid = document.querySelector('[name=umPay]:checked').value === 'paid';
@@ -80,7 +90,8 @@ function umTimes(cur) {
   const c = DW.courses[$('#umCourse').value], L = c ? DW.courseTimes(c) : [];
   umOpts('#umTime', L.length ? L : ['Цаг тохиролцоно'], L.includes(cur) ? cur : (EU.en[0] && EU.en[0].course === $('#umCourse').value ? EU.en[0].time : ''));
 }
-$('#umCourse').addEventListener('change', () => { umTimes($('#umTime').value); umDraw(); });
+$('#umCourse').addEventListener('change', () => { umTimes($('#umTime').value); umDurs(+$('#umMonths').value); umDraw(); });
+$('#umMonths').addEventListener('change', umDraw);
 document.querySelectorAll('[name=umPay]').forEach(r => r.addEventListener('change', umDraw));
 function openM(u) {
   EU = u; const en = u.en[0];
@@ -89,6 +100,7 @@ function openM(u) {
   $('#umCourse').value = en ? en.course : '';
   document.querySelectorAll('[name=umPay]').forEach(r => r.checked = r.value === (en && en.status === 'paid' ? 'paid' : 'unpaid'));
   umTimes(en && en.time);
+  umDurs(en ? en.months || 0 : 0);
   umOpts('#umLevel', ['Огт мэдэхгүй', 'Үсэг мэднэ', 'Дунд', '—'], en && en.level);
   $('#umDiff').checked = false; umDraw();
   ['#f-umName', '#f-umPhone'].forEach(x => $(x).classList.remove('err')); $('#umErr').classList.add('hidden');
@@ -177,8 +189,13 @@ function draw() {
     <td><b>${DW.money(e.price)}</b>${e.months ? `<br><small class="muted">${e.months} сар</small>` : ''}${e.status === 'paid' && DW.accessUntil(e) ? `<br><small class="${DW.daysLeft(e) <= 0 ? '' : 'muted'}" style="${DW.daysLeft(e) <= 0 ? 'color:var(--accent);font-weight:800' : ''}">Эрх ${DW.date(DW.accessUntil(e))} · ${DW.daysLeft(e) <= 0 ? 'ДУУССАН' : DW.daysLeft(e) + ' өдөр'}</small>` : ''}</td>
     <td>${DW.date(e.createdAt)}</td>
     <td>${e.cashAmt ? `<span class="badge badge--accent" style="margin-bottom:4px">💵 Бэлэн хүсэлт · ${DW.money(e.cashAmt)}</span><br>` : ''}${e.status !== 'paid' ? '<span class="badge badge--accent">Төлөгдөөгүй</span>' : DW.balance(e) > 0 ? `<span class="badge badge--success">Хэсэгчлэн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span><br><small class="muted">${DW.money(DW.paidAmt(e))} / үлд. ${DW.money(DW.balance(e))}</small>` : `<span class="badge badge--success">Төлөгдсөн${e.paidBy === 'qpay' ? ' · QPay' : ''}</span>`}</td>
-    <td>${e.cashAmt ? `<button class="sbtn sbtn--ok" data-cashok="${DW.esc(e.id)}">💵 Баталгаажуулах</button> <button class="sbtn" data-cashno="${DW.esc(e.id)}">Цуцлах</button> ` : ''}${e.status === 'paid' ? `${DW.accessUntil(e) ? `<button class="sbtn" data-ext="${DW.esc(e.id)}">± Хоног</button> ` : ''}${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`}</td>
+    <td>${e.cashAmt ? `<button class="sbtn sbtn--ok" data-cashok="${DW.esc(e.id)}">💵 Баталгаажуулах</button> <button class="sbtn" data-cashno="${DW.esc(e.id)}">Цуцлах</button> ` : ''}${e.status === 'paid' ? `${DW.accessUntil(e) ? `<button class="sbtn" data-ext="${DW.esc(e.id)}">± Хоног</button> ` : ''}${DW.balance(e) > 0 ? `<button class="sbtn sbtn--ok" data-addpay="${DW.esc(e.id)}">+ Төлөлт</button> ` : ''}<button class="sbtn" data-unpay="${DW.esc(e.id)}">Буцаах</button>` : `<button class="sbtn sbtn--ok" data-pay="${DW.esc(e.id)}">Төлөгдсөн болгох</button>`} <button class="sbtn" data-een="${DW.esc(e.id)}">Засах</button></td>
   </tr>`).join('') || '<tr><td colspan="7" class="muted">Бүртгэл олдсонгүй</td></tr>';
+  document.querySelectorAll('[data-een]').forEach(b => b.onclick = () => {
+    const e = EN.find(x => x.id === b.dataset.een); if (!e) return;
+    const u = US.find(x => x.uid === e.uid) || { uid: e.uid, name: e.name, phone: e.phone, email: e.email };
+    openM({ ...u, en: [e] });
+  });
   document.querySelectorAll('[data-cashok],[data-cashno]').forEach(b => b.onclick = async () => {
     const ok = !!b.dataset.cashok, e = EN.find(x => x.id === (b.dataset.cashok || b.dataset.cashno));
     if (!confirm(ok ? `${e.id} · ${e.name}\n${DW.money(e.cashAmt)} бэлнээр авсан уу? Баталгаажуулбал сурагчийн эрх нээгдэж, имэйл явна.` : `${e.id} · ${e.name}\nБэлэн төлбөрийн хүсэлтийг цуцлах уу?`)) return;
@@ -440,6 +457,8 @@ loadQs().catch(e => { $('#qlist').innerHTML = `<div class="alert">${DW.esc(DW.fr
 // ---- Сургалтын мэдээлэл (нүүрийн карт, үнэ, суудал) ----
 const BASE = ['basic', 'intensive', 'online'];
 function cform(k, c, isNew) {
+  const P = isNew ? {} : Object.fromEntries(DW.courseTiers(c).map(t => ['m' + t.m, t.price]));
+  const MS = [...new Set([1, 2, 3, 6, ...Object.keys(P).map(k => +k.slice(1))])].sort((a, b) => a - b);
   const L = DW.courseLines(c); while (L.length < 2) L.push('');
   const ph = ['(долоо хоног, өдөр)', '(онцлох зүйл)'];
   return `<form class="cform" data-k="${DW.esc(k)}" ${isNew ? 'data-new="1"' : ''} novalidate>
@@ -457,9 +476,8 @@ function cform(k, c, isNew) {
         <div class="fld"><label>Эхлэх огноо</label><input name="start" type="date" value="${DW.esc(c.start || '')}"></div>
         <div class="fld"><label>Дуусах огноо</label><input name="end" type="date" value="${DW.esc(c.end || '')}"></div>
       </div>
-      <div class="fld"><label>Хугацаа (сар)</label><input name="months" type="number" min="1" max="12" value="${isNew ? 1 : DW.courseMonths(c)}"><small class="muted" style="font-size:12px;margin-top:4px;display:block">Төлсөн сурагчийн эрх энэ хугацаанд нээлттэй.</small></div>
-      <div class="row2" style="align-items:start">
-        <div class="fld"><label>Үнэ (₮)</label><input name="price" type="number" min="1000" step="1000" value="${+c.price || ''}"></div>
+      <div class="fld"><label>Хугацаа бүрийн нийт үнэ (₮)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${MS.map(m => `<label style="font-size:12.5px;font-weight:700">${m} сар<input name="p${m}" data-m="${m}" type="number" min="1000" step="1000" value="${P['m' + m] || ''}" placeholder="санал болгохгүй"></label>`).join('')}</div><small class="muted" style="font-size:12px;margin-top:4px;display:block">Хоосон үлдээсэн хугацаа сонголтод гарахгүй. Олон сарыг хямдралтай бичвэл сурагчид хэмнэлт нь харагдана.</small></div>
+      <div>
         <div class="fld"><label>Үлдсэн суудал</label><input name="seats" type="number" min="0" max="999" value="${c.seats ?? 10}"><small class="muted" style="font-size:12px;margin-top:4px;display:block">Төлбөр орох бүрт автоматаар 1-ээр буурна. 0 болбол «Дүүрсэн». Хүссэн үедээ өөрчилнө.</small></div>
       </div>
       <label class="chk"><input type="checkbox" name="pop" ${c.pop ? 'checked' : ''}> «Хамгийн их сонгогддог» тэмдэг</label>
@@ -488,16 +506,17 @@ $('#cgrid').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, isNew = !!f.dataset.new; let k = f.dataset.k;
   const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
   const msg = f.querySelector('.em2'), btn = f.querySelector('button[type=submit]');
-  const months = Math.round(+v('months')), price = Math.round(+v('price')), seats = Math.round(+v('seats'));
-  const bad = !v('name') ? 'Нэрийг оруулна уу' : (v('start') && v('end') && v('end') < v('start')) ? 'Дуусах огноо эхлэхээс өмнө байна' : !(months >= 1 && months <= 12) ? 'Хугацаа 1–12 сар' : !(price >= 1000) ? 'Үнэ 1,000₮-өөс их байх ёстой' : !(seats >= 0 && seats <= 999) ? 'Суудал 0–999' : '';
+  const tiers = [...f.querySelectorAll('[data-m]')].filter(i => i.value.trim()).map(i => ({ m: +i.dataset.m, price: Math.round(+i.value) }));
+  const months = tiers[0] ? tiers[0].m : 0, price = tiers[0] ? tiers[0].price : 0, prices = Object.fromEntries(tiers.map(t => ['m' + t.m, t.price])), seats = Math.round(+v('seats'));
+  const bad = !v('name') ? 'Нэрийг оруулна уу' : (v('start') && v('end') && v('end') < v('start')) ? 'Дуусах огноо эхлэхээс өмнө байна' : !tiers.length ? 'Дор хаяж нэг хугацааны үнэ оруулна уу' : tiers.some(t => !(t.price >= 1000)) ? 'Үнэ 1,000₮-өөс их байх ёстой' : !(seats >= 0 && seats <= 999) ? 'Суудал 0–999' : '';
   if (bad) { msg.textContent = bad; msg.style.color = ''; msg.classList.remove('hidden'); return; }
-  const old = isNew ? price : DW.courses[k].price;
-  if (price !== old && !confirm(`«${v('name')}» сургалтын үнийг ${DW.money(old)} → ${DW.money(price)} болгох уу?\nШинэ бүртгэл, QPay нэхэмжлэх шинэ үнээр үүснэ.`)) return;
+  const was = isNew ? '' : JSON.stringify(DW.courseTiers(DW.courses[k]));
+  if (!isNew && was !== JSON.stringify(tiers) && !confirm(`«${v('name')}» сургалтын үнийг шинэчлэх үү?\n${tiers.map(t => t.m + ' сар: ' + DW.money(t.price)).join('\n')}\nШинэ бүртгэл, QPay шинэ үнээр явна.`)) return;
   btn.disabled = true;
   try {
     const lines = [...f.querySelectorAll('.llines input')].map(i => i.value.trim()).filter(Boolean);
     const times = v('times').split('\n').map(t => t.trim().slice(0, 60)).filter(Boolean).slice(0, 6);
-    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, months, times, info: v('info').slice(0, 300), start: v('start'), end: v('end'), price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
+    const data = { name: v('name'), lvl: v('lvl'), kr: v('kr'), lines, months, prices, times, info: v('info').slice(0, 300), start: v('start'), end: v('end'), price, seats, pop: f.elements.pop.checked, hidden: !f.elements.show.checked };
     if (isNew) k = 'c' + Date.now().toString(36).slice(-8);
     await DW.saveCourse(k, data); DW.courses[k] = Object.assign(DW.courses[k] || {}, data);
     if (isNew) { drawCourses(); const nf = $(`#cgrid [data-k="${k}"] .em2`); nf.textContent = 'Нэмлээ ✓ Нүүр хуудсанд харагдана.'; nf.style.color = 'var(--success)'; nf.classList.remove('hidden'); return; }
