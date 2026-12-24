@@ -679,3 +679,19 @@ await load().catch(async e => { if (DW.checkVerified) await DW.checkVerified().c
 }
 
 document.querySelector('[data-out2]')?.addEventListener('click', async e => { e.preventDefault(); if (!confirm('Системээс гарах уу?')) return; await DW.signOut(); location.replace(DW.base()); });
+
+// ---- Ангийн цагийн хуваарь ----
+let SH = DW.shifts().map(x => ({ ...x }));
+const drawSh = () => {
+  $('#shRows').innerHTML = SH.map((x, i) => `<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px"><input data-shn="${i}" maxlength="40" value="${DW.esc(x.name)}" placeholder="Өглөөний анги" aria-label="Ангийн нэр"><input data-sht="${i}" maxlength="30" value="${DW.esc(x.time)}" placeholder="08:00–10:00" aria-label="Цаг"><button class="sbtn sbtn--del" type="button" data-shd="${i}">Устгах</button></div>`).join('');
+  $('#shAdd').disabled = SH.length >= 6;
+};
+drawSh();
+$('#shRows').addEventListener('input', e => { const n = e.target.dataset.shn, t = e.target.dataset.sht; if (n !== undefined) SH[n].name = e.target.value; if (t !== undefined) SH[t].time = e.target.value; });
+$('#shRows').addEventListener('click', e => { const d = e.target.closest('[data-shd]'); if (d && SH.length > 1) { SH.splice(+d.dataset.shd, 1); drawSh(); } });
+$('#shAdd').onclick = () => { if (SH.length < 6) { SH.push({ name: '', time: '' }); drawSh(); } };
+$('#shSave').onclick = async () => {
+  const L = SH.map(x => ({ name: x.name.trim(), time: x.time.trim() })), m = $('#shMsg');
+  if (L.some(x => !x.name || !x.time)) { m.textContent = 'Нэр, цаг хоёуланг бөглөнө үү'; m.style.color = 'var(--accent)'; return; }
+  try { await DW.saveSchedule(L); DW.schedule = L; m.textContent = 'Хадгаллаа ✓'; m.style.color = 'var(--success)'; } catch (err) { m.textContent = DW.friendly(err); m.style.color = 'var(--accent)'; }
+};

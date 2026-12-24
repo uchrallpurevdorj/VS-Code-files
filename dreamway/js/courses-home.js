@@ -23,3 +23,10 @@ if (box && list.length) {
       </div>
     </article>`).join('');
 }
+
+// Анги хуваарь (админ засдаг)
+const sl = document.getElementById('shiftList');
+if (sl && DW.schedule) {
+  sl.innerHTML = DW.shifts().map(x => `<li><span>${DW.esc(x.name)}</span><b>${DW.esc(x.time)}</b></li>`).join('');
+  const n = document.getElementById('nextShift'); if (n) n.textContent = `${DW.shifts()[0].name.replace(/ний анги$|ийн анги$| анги$/, '')} ${DW.shifts()[0].time.split(/[–-]/)[0]}`;
+}

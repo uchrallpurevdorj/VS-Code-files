@@ -66,6 +66,9 @@ service cloud.firestore {
     // Үнийн тохиргоо: хүн бүр уншина (үнэ харуулна), зөвхөн админ бичнэ
     match /settings/{k} {
       allow read: if true;
+      allow write: if isAdmin() && k == 'schedule'
+        && request.resource.data.keys().hasOnly(['shifts', 'updatedAt'])
+        && request.resource.data.shifts is list && request.resource.data.shifts.size() >= 1 && request.resource.data.shifts.size() <= 6;
       allow write: if isAdmin() && k == 'pricing'
         && request.resource.data.keys().hasOnly(['m1', 'm2', 'm3', 'm6', 'updatedAt'])
         && request.resource.data.get('m1', 1000) is int && request.resource.data.get('m1', 1000) >= 1000

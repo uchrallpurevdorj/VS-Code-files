@@ -113,6 +113,8 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async saveAttendance(classId, date, marks) { const at = ls.get('attend', {}); Object.entries(marks).forEach(([uid, status]) => { at[classId + '_' + date + '_' + uid] = { classId, date, uid, status, by: DW.user ? DW.user.uid : '', at: Date.now() }; }); ls.set('attend', at); },
     async getPricing() { return ls.get('pricing', {}); },
     async savePricing(d) { ls.set('pricing', d); },
+    async getSchedule() { return ls.get('schedule', null); },
+    async saveSchedule(shifts) { ls.set('schedule', { shifts }); },
     async addPayment(id, amt) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return; const first = e.status !== 'paid'; if (!e.startAt) await DW.seatMove(e.course, -1); e.paidAmt = Math.min(+e.price, (e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0)) + Math.round(+amt)); e.status = 'paid'; e.paidAt = Date.now(); e.startAt = e.startAt || Date.now(); e.paidBy = e.paidBy || 'qpay'; ls.set('enroll', all); },
     async cashReq(id, part) { const all = ls.get('enroll', {}); const e = all[id]; if (!e) return { ok: false }; const paid = e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0), bal = Math.max(0, +e.price - paid), half = Math.min(bal, Math.ceil(+e.price / 2 / 1000) * 1000); e.cashPart = part === 'half' ? 'half' : 'full'; e.cashAmt = part === 'half' ? half : bal; e.cashAt = Date.now(); ls.set('enroll', all); return { ok: true, requested: true, amount: e.cashAmt }; },
     async cashDecide(id, ok) { const all = ls.get('enroll', {}); const e = all[id]; if (!e || !e.cashAmt) return; const amt = +e.cashAmt; delete e.cashPart; delete e.cashAmt; delete e.cashAt; ls.set('enroll', all); if (ok) { await DW.addPayment(id, amt); const a2 = ls.get('enroll', {}); if (a2[id]) { a2[id].paidBy = 'cash'; ls.set('enroll', a2); } } },
@@ -326,6 +328,8 @@ async function firebaseBackend(cfg) {
     },
     async getPricing() { const s = await F.getDoc(F.doc(db, 'settings', 'pricing')); return s.exists() ? s.data() : {}; },
     async savePricing(d) { await F.setDoc(F.doc(db, 'settings', 'pricing'), { ...d, updatedAt: F.serverTimestamp() }); },
+    async getSchedule() { const s = await F.getDoc(F.doc(db, 'settings', 'schedule')); return s.exists() ? s.data() : null; },
+    async saveSchedule(shifts) { await F.setDoc(F.doc(db, 'settings', 'schedule'), { shifts, updatedAt: F.serverTimestamp() }); },
     async addPayment(id, amt) { const r = F.doc(db, 'enrollments', id); const s = await F.getDoc(r); const e = s.data(); const cur = e.paidAmt != null ? +e.paidAmt : (e.status === 'paid' ? +e.price : 0); await F.updateDoc(r, { status: 'paid', paidAmt: Math.min(+e.price, cur + Math.round(+amt)), paidAt: F.serverTimestamp(), paidBy: 'admin', ...(e.startAt ? {} : { startAt: F.serverTimestamp() }) }); if (!e.startAt) await DW.seatMove(e.course, -1).catch(er => console.warn('seats', er)); },
     async cashReq(id, part) { return DW.api({ action: 'cash', id, part }); },
     async cashDecide(id, ok) { return DW.api({ action: ok ? 'cashok' : 'cashno', id }); },
@@ -526,10 +530,16 @@ DW.ready = (async () => {
     const pr = await Promise.race([backend.getPricing(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))]);
     DW.pricing = pr || {};
   } catch (e) { DW.pricing = {}; console.warn('pricing', e.message || e); }
+  try {
+    const sc = await Promise.race([backend.getSchedule(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))]);
+    DW.schedule = sc && Array.isArray(sc.shifts) && sc.shifts.length ? sc.shifts : null;
+  } catch (e) { DW.schedule = null; console.warn('schedule', e.message || e); }
   await new Promise(res => { let first = true; backend.onAuth(u => { DW.user = u && { ...u, verified: u.verified !== false }; DW.isAdmin = !!u && isAdminEmail(u.email); paintNav(); document.dispatchEvent(new CustomEvent('dw:auth', { detail: u })); if (first) { first = false; res(); } }); });
   return DW;
 })();
 
+// Ангийн цагийн хуваарь: админ тавьсан (settings/schedule) эсвэл анхны
+DW.shifts = () => DW.schedule || [{ name: 'Өглөөний анги', time: '08:00–10:00' }, { name: 'Өдрийн анги', time: '14:00–16:00' }, { name: 'Оройн анги', time: '18:30–21:00' }];
 // Хугацааны үнэ: админ тавьсан (settings/pricing) эсвэл config-ийн анхны үнэ
 DW.durs = () => (C.DURS || []).map(d => ({ m: d.m, price: Math.round(+(DW.pricing || {})['m' + d.m]) || d.price }));
 DW.tier = m => (DW.durs().find(d => d.m === +m) || {}).price || 0;

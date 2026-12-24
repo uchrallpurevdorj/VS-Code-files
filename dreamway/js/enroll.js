@@ -22,6 +22,7 @@ try { prof = await DW.getProfile(user.uid); } catch (e) { console.warn(e); }
 form.name.value = (prof && prof.name) || user.name || '';
 form.phone.value = (prof && prof.phone) || '';
 $('#who').textContent = user.email;
+if (DW.schedule) $('#shiftChips').innerHTML = DW.shifts().map((x, i) => { const v = `${x.name} ${x.time}`; return `<label class="chip"><input type="radio" name="time" value="${DW.esc(v)}"${i ? '' : ' checked'}><span>${DW.esc(v)}</span></label>`; }).join('');
 $('#loading').classList.add('hidden'); form.classList.remove('hidden');
 
 function sync() {
