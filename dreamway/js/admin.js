@@ -43,7 +43,7 @@ function drawUsers() {
   $('#uCnt').textContent = l.length === US.length ? US.length : `${l.length} / ${US.length}`;
   $('#users').innerHTML = l.map((u, i) => `<tr><td class="muted">${i + 1}</td><td><b>${DW.esc(u.name || '—')}</b></td><td>${DW.esc(u.email || '—')}</td>
     <td>${u.phone ? `<a href="tel:${DW.esc(u.phone)}">${DW.esc(u.phone)}</a>` : '—'}</td><td>${DW.date(u.createdAt)}</td>
-    <td>${u.en.length ? DW.esc([...new Set(u.en.map(e => e.courseName))].join(', ')) : '—'}</td>
+    <td>${u.en.length ? DW.esc([...new Set(u.en.map(e => e.courseName))].join(', ')) + `<br><small class="muted">${DW.esc([u.en[0].months ? u.en[0].months + ' сар' : '', DW.money(u.en[0].price), DW.balance(u.en[0]) && u.en[0].status === 'paid' ? 'үлдэгдэл ' + DW.money(DW.balance(u.en[0])) : ''].filter(Boolean).join(' · '))}</small>` : '—'}</td>
     <td><span class="ubadge ${UST[u.st][1]}">${UST[u.st][0]}</span>${u.adm && u.teacher ? ' <span class="ubadge b-teach">Багш</span>' : ''}${u.adm || u.teacher ? (u.en.length ? ` <span class="ubadge ${u.paid ? 'b-paid' : 'b-unpaid'}">${u.paid ? 'Төлсөн' : 'Хүлээгдэж буй'}</span>` : '') : ''}</td>
     <td class="uact">${u.en[0] && u.en[0].status !== 'paid' ? `<button class="sbtn sbtn--ok" data-upay="${DW.esc(u.uid)}">Төлсөн болгох</button>` : ''}<button class="sbtn" data-uedit="${DW.esc(u.uid)}">Засах</button><button class="sbtn" data-teach="${DW.esc(u.uid)}">${u.teacher ? 'Багш эрх хасах' : 'Багш болгох'}</button>${u.adm ? '' : `<button class="sbtn sbtn--del" data-udel="${DW.esc(u.uid)}">Хасах</button>`}</td></tr>`).join('')
     || `<tr><td colspan="8" class="muted">${US.length ? 'Хайлтад тохирох данс алга' : 'Одоогоор бүртгүүлсэн данс алга'}</td></tr>`;
@@ -54,12 +54,46 @@ function drawUsers() {
 Object.entries(DW.courses).forEach(([k, c]) => $('#umCourse').insertAdjacentHTML('beforeend', `<option value="${k}">${DW.esc(c.name)}</option>`));
 let EU = null;
 const closeM = () => { $('#uModal').classList.add('hidden'); EU = null; };
+// Сонгосон сургалт, хугацаанаас хамаарсан шинэ үнэ (хугацаа өөрчлөгдөөгүй бол өмнөх үнэ хэвээр)
+function umCalc() {
+  const en = EU.en[0], course = $('#umCourse').value, months = +$('#umMonths').value || 0;
+  const price = !course ? 0 : months ? (en && months === en.months ? +en.price : DW.tier(months)) : (en && en.course === course && !en.months ? +en.price : +DW.courses[course].price);
+  const had = en ? DW.paidAmt(en) : 0;
+  return { en, course, months, price, had, paidAmt: Math.min(had, price) };
+}
+function umDraw() {
+  const { en, course, price, had } = umCalc(), paid = document.querySelector('[name=umPay]:checked').value === 'paid';
+  $('#umMore').classList.toggle('hidden', !course);
+  if (!course) return;
+  let t = `Үнэ: ${DW.money(price)}`;
+  if (en && price !== +en.price) t += ` (өмнө ${DW.money(en.price)})`;
+  if (en && had) t += ` · Төлсөн ${DW.money(had)}`;
+  if (had > price) t += ` · Илүү ${DW.money(had - price)}-ийг гараар буцаана`;
+  else if (had && price > had) t += ` · Үлдэгдэл ${DW.money(price - had)}`;
+  $('#umPrice').textContent = t;
+  const diff = !!(en && en.status === 'paid' && paid && price > had);
+  $('#umDiffBox').classList.toggle('hidden', !diff);
+  $('#umDiffTxt').textContent = diff ? `Үлдэгдэл ${DW.money(price - had)}-ийг авсан` : '';
+}
+const umOpts = (sel, list, cur) => { $(sel).innerHTML = [...new Set([cur, ...list].filter(Boolean))].map(v => `<option value="${DW.esc(v)}">${DW.esc(v)}</option>`).join(''); $(sel).value = cur || list[0] || ''; };
+function umTimes(cur) {
+  const c = DW.courses[$('#umCourse').value];
+  umOpts('#umTime', c && c.times && c.times.length ? c.times : DW.shifts().map(x => `${x.name} ${x.time}`), cur);
+}
+$('#umCourse').addEventListener('change', () => { umTimes($('#umTime').value); umDraw(); });
+$('#umMonths').addEventListener('change', umDraw);
+document.querySelectorAll('[name=umPay]').forEach(r => r.addEventListener('change', umDraw));
 function openM(u) {
   EU = u; const en = u.en[0];
   $('#umSub').textContent = u.email || '';
   $('#umName').value = u.name || ''; $('#umPhone').value = u.phone || '';
   $('#umCourse').value = en ? en.course : '';
   document.querySelectorAll('[name=umPay]').forEach(r => r.checked = r.value === (en && en.status === 'paid' ? 'paid' : 'unpaid'));
+  $('#umMonths').innerHTML = (en && en.months ? '' : '<option value="">Хугацаагүй (сургалтын үнэ)</option>') + DW.durs().map(d => `<option value="${d.m}">${d.m} сар · ${DW.money(d.price)}</option>`).join('');
+  $('#umMonths').value = en && en.months ? String(en.months) : '';
+  umTimes(en && en.time);
+  umOpts('#umLevel', ['Огт мэдэхгүй', 'Үсэг мэднэ', 'Дунд', '—'], en && en.level);
+  $('#umDiff').checked = false; umDraw();
   ['#f-umName', '#f-umPhone'].forEach(x => $(x).classList.remove('err')); $('#umErr').classList.add('hidden');
   $('#uModal').classList.remove('hidden'); $('#umName').focus();
 }
@@ -78,10 +112,17 @@ $('#uForm').onsubmit = async e => {
     const u = EU, en = u.en[0];
     if (name !== (u.name || '') || phone !== (u.phone || '')) await DW.adminSaveUser(u.uid, { name, phone });
     if (course) {
-      if (!en) await DW.adminEnroll({ ...u, name, phone }, course, paid);
+      const { months, price, paidAmt } = umCalc(), time = $('#umTime').value, level = $('#umLevel').value;
+      if (!en) await DW.adminEnroll({ ...u, name, phone }, course, paid, { time, level, ...(months ? { months } : {}) });
       else {
-        if (en.course !== course) await DW.adminSetCourse(en.id, course);
-        if ((en.status === 'paid') !== paid) await DW.setPaid(en.id, paid);
+        const p = {};
+        if (en.course !== course) Object.assign(p, { course, courseName: DW.courses[course].name });
+        if (months && months !== en.months) p.months = months;
+        if (price !== +en.price) Object.assign(p, { price, paidAmt });
+        if (time !== en.time) p.time = time;
+        if (level !== en.level) p.level = level;
+        if (Object.keys(p).length) await DW.adminUpdateEnroll(en.id, p);
+        if ((en.status === 'paid') !== paid || (paid && $('#umDiff').checked)) await DW.setPaid(en.id, paid);
       }
     } else if (en) {
       // «Сургалтгүй»: дансны бүх бүртгэлийг устгана (төлөгдсөн бол баталгаажуулна, суудал буцаж нэмэгдэнэ)

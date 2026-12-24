@@ -94,7 +94,9 @@ service cloud.firestore {
         && request.resource.data.status in ['paid', 'unpaid']
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'course', 'courseName', 'months', 'price', 'paidAmt', 'time', 'level', 'note', 'status', 'createdAt', 'paidAt', 'paidBy', 'startAt', 'extraDays']);
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price', 'paidAmt', 'startAt', 'extraDays'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'course', 'courseName', 'price', 'paidAmt', 'startAt', 'extraDays', 'months', 'time', 'level'])
+        && (request.resource.data.get('months', 0) == resource.data.get('months', 0) || request.resource.data.months in [1, 2, 3, 6])
+        && okStr(request.resource.data.get('time', ''), 120) && okStr(request.resource.data.get('level', ''), 60)
         && request.resource.data.get('extraDays', 0) is int && request.resource.data.get('extraDays', 0) >= -365 && request.resource.data.get('extraDays', 0) <= 730
         // Үнэ өөрчлөгдөөгүй бол (хуучин бүртгэл, дараа нь үнэ шинэчилсэн ч) админ төлөв/хоног засч чадна
         && (request.resource.data.price == resource.data.price || okEnrPrice(request.resource.data))

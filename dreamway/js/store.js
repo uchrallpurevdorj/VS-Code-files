@@ -81,8 +81,8 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
       for (const k of ['users', 'teachers', 'vstats', 'cmembers', 'access']) { const o = ls.get(k, {}); if (o[uid]) { delete o[uid]; ls.set(k, o); } }
     },
     async adminSaveUser(uid, p) { const us = ls.get('users', {}); if (us[uid]) { Object.assign(us[uid], { name: p.name, phone: p.phone }); ls.set('users', us); } },
-    async adminEnroll(u, course, paid) { const C = DW.courses[course]; const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', id, status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? Date.now() : null, createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
-    async adminSetCourse(id, course) { const C = DW.courses[course]; const all = ls.get('enroll', {}); if (all[id]) { Object.assign(all[id], { course, courseName: C.name }, all[id].months ? {} : { price: C.price }); ls.set('enroll', all); } },
+    async adminEnroll(u, course, paid, x = {}) { const C = { ...DW.courses[course] }; if (x.months) C.price = DW.tier(x.months); const all = ls.get('enroll', {}); let id; do id = newCode(); while (all[id]); all[id] = { uid: u.uid, email: u.email, name: u.name, phone: u.phone, course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', ...x, id, status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? Date.now() : null, createdAt: Date.now(), paidAt: paid ? Date.now() : null, paidBy: paid ? 'admin' : null }; ls.set('enroll', all); return all[id]; },
+    async adminUpdateEnroll(id, patch) { const all = ls.get('enroll', {}); if (all[id]) { Object.assign(all[id], patch); ls.set('enroll', all); } },
     async listTProfiles(all) { return Object.values(ls.get('tprof', {})).filter(t => all || t.published).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.createdAt - b.createdAt); },
     async getTProfile(id) { return ls.get('tprof', {})[id] || null; },
     async saveTProfile(t) { const all = ls.get('tprof', {}); const id = t.id || 't' + Date.now().toString(36); all[id] = { ...all[id], ...t, id, createdAt: (all[id] && all[id].createdAt) || Date.now(), updatedAt: Date.now() }; ls.set('tprof', all); return id; },
@@ -253,17 +253,17 @@ async function firebaseBackend(cfg) {
       for (const d of q.docs) { if (d.data().startAt) await DW.seatMove(d.data().course, 1).catch(e => console.warn('seats', e)); await F.deleteDoc(d.ref); }
       for (const [c, id] of [['access', uid], ['cmembers', uid], ['vstats', uid], ['teachers', uid], ['users', uid]]) await F.deleteDoc(F.doc(db, c, id)).catch(e => console.warn(c, e));
     },
-    async adminEnroll(u, course, paid) {
-      const C = DW.courses[course];
+    async adminEnroll(u, course, paid, x = {}) {
+      const C = { ...DW.courses[course] }; if (x.months) C.price = DW.tier(x.months);
       for (let i = 0; i < 5; i++) {
         const id = newCode();
         try {
-          await F.setDoc(F.doc(db, 'enrollments', id), { uid: u.uid, email: u.email || '', name: u.name || '', phone: u.phone || '', course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? F.serverTimestamp() : null, createdAt: F.serverTimestamp(), paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null });
+          await F.setDoc(F.doc(db, 'enrollments', id), { uid: u.uid, email: u.email || '', name: u.name || '', phone: u.phone || '', course, courseName: C.name, price: C.price, time: 'Админ нэмсэн', level: '—', note: '', ...x, status: paid ? 'paid' : 'unpaid', paidAmt: paid ? C.price : 0, startAt: paid ? F.serverTimestamp() : null, createdAt: F.serverTimestamp(), paidAt: paid ? F.serverTimestamp() : null, paidBy: paid ? 'admin' : null });
           return id;
         } catch (err) { if (err.code !== 'permission-denied' || i === 4) throw err; }
       }
     },
-    async adminSetCourse(id, course) { const C = DW.courses[course]; const cur = (await F.getDoc(F.doc(db, 'enrollments', id))).data(); await F.updateDoc(F.doc(db, 'enrollments', id), cur.months ? { course, courseName: C.name } : { course, courseName: C.name, price: C.price }); },
+    async adminUpdateEnroll(id, patch) { await F.updateDoc(F.doc(db, 'enrollments', id), patch); },
     async listTProfiles(all) {
       const col = F.collection(db, 'tprofiles');
       const q = await F.getDocs(all ? col : F.query(col, F.where('published', '==', true)));
