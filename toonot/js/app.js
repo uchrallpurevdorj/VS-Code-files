@@ -12,7 +12,10 @@ function money(n){
 const price=x=>money(x.price)+(x.deal==='rent'?' <small>/сар</small>':'');
 const seedOf=x=>[...String(x.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const safePhoto=p=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p||'');
-const picture=x=>safePhoto(x.photos?.[0])?`<img src="${x.photos[0]}" alt="">`:Art.scene(x.cat,seedOf(x));
+const picture=x=>safePhoto(x.photos?.[0])?`<img src="${x.photos[0]}" alt="">`:Art.scene(x.cat,seedOf(x))+(x.sample?Photo.svg(x.id):'');
+const COVER={apartment:'s1',house:'s3',ger:'s4',land:'s5',office:'s6',retail:'s8',garage:'s9',parking:'s10',warehouse:'s11',summer:'s12'};
+const MORE={s1:['kitchen','bedroom'],s2:['kitchen','bedroom'],s3:['kitchen','bedroom'],s4:['gerin'],s6:['meeting'],s8:['s7'],s14:['bedroom','kitchen']};
+const layer=(art,name)=>art+Photo.svg(name);
 let toastT; function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function badge(){const ids=new Set(Store.all().map(x=>x.id));document.getElementById('savedCount').textContent=Store.saved().filter(i=>ids.has(i)).length||''}
 const heart=(id,label='')=>`<button type="button" class="heart${Store.isSaved(id)?' on':''}${label?' wide':''}" data-save="${esc(id)}" aria-pressed="${Store.isSaved(id)}" aria-label="Хадгалах"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>${label}</button>`;
@@ -25,20 +28,29 @@ const catOpts=(s,f)=>opts(CATS.map(c=>[c.id,c.name]),s,f);
 const disOpts=(s,f)=>opts(Object.keys(DISTRICTS).map(d=>[d,d]),s,f);
 
 /* ---------- Нүүр ---------- */
+const GUIDES=[
+  ['kitchen','Худалдаж авах бол',['Өмчлөх эрхийн гэрчилгээ, улсын бүртгэлийн лавлагаа','Барьцаа, битүүмжлэлгүй эсэх','Талбайн хэмжээ бичиг баримттай таарч буй эсэх','Дулаан, ус, цахилгааны төлбөрийн өр']],
+  ['bedroom','Түрээслэх бол',['Түрээслүүлэгч жинхэнэ эзэн мөн эсэх','Бичгээр гэрээ: хугацаа, төлбөр, барьцаа','Ашиглалтын зардлыг хэн төлөх','Орохдоо тавилга, эвдрэлийг зургаар баримтжуулах']],
+  ['meeting','Зарах, түрээслүүлэх бол',['Өдрийн гэрэлд, цэвэрхэн өрөөний зураг','Бодит талбай, давхар, хаягийг зөв бичих','Ойролцоо заруудтай үнээ харьцуулах','Урьдчилгаа авахаас өмнө гэрээ бичих']]
+];
+const FAQ=[
+  ['Энд байгаа зарууд бодит уу?','Үгүй. Туршилтын хувилбар тул бүх зар, үнэ, зураг жишээ. Зургуудыг хиймэл оюунаар бүтээсэн.'],
+  ['Миний нэмсэн зарыг бусад хүн харах уу?','Одоохондоо үгүй. Таны зар зөвхөн энэ төхөөрөмжийн хөтчид хадгалагдана.'],
+  ['Зар тавих төлбөртэй юу?','Туршилтын хувилбарт төлбөр байхгүй.'],
+  ['Зээлийн тооцоолуур хэр үнэн бэ?','Таны оруулсан урьдчилгаа, хүү, хугацаанаас ойролцоо сарын төлбөрийг бодно. Бодит нөхцөлийг банкнаасаа лавлана уу.']
+];
 function home(){
+  const all=Store.all();
   app.innerHTML=`
-  <section class="hero"><div class="wrap hgrid">
-    <div class="htext">
+  <section class="hero">${Photo.svg('hero')}<div class="wrap hwrap">
       <h1>Тоонотоо <em>олоорой</em></h1>
       <p>Орон сууцнаас зогсоол хүртэл: авах, зарах, түрээслэх, түрээслүүлэх бүх зүйл нэг дор.</p>
       <form class="search" id="hs">
         <div class="seg" role="radiogroup" aria-label="Төрөл"><label><input type="radio" name="mode" value="sale" checked><span>Худалдаж авах</span></label><label><input type="radio" name="mode" value="rent"><span>Түрээслэх</span></label></div>
         <div class="fields"><label>Юу хайх вэ<select name="cat">${catOpts('','Бүх төрөл')}</select></label><label>Хаана<select name="district">${disOpts('','Бүх байршил')}</select></label><button class="btn accent">Хайх</button></div>
       </form>
-    </div>
-    <div class="hart">${Art.skyline()}<img class="toono" src="assets/logo.svg" alt=""></div>
   </div></section>
-  <section class="wrap sec"><h2>Юу хайж байна вэ?</h2><div class="cats">${CATS.map((c,i)=>`<a class="cat reveal" href="#/search?cat=${c.id}"><div>${Art.scene(c.id,i)}</div><span>${c.name}</span></a>`).join('')}</div></section>
+  <section class="wrap sec"><h2>Юу хайж байна вэ?</h2><div class="cats">${CATS.map((c,i)=>`<a class="cat reveal" href="#/search?cat=${c.id}"><div>${layer(Art.scene(c.id,i),COVER[c.id])}</div><span>${c.name}</span><small>${all.filter(x=>x.cat===c.id).length} зар</small></a>`).join('')}</div></section>
   <section class="wrap sec"><div class="head"><h2>Шинэ зарууд</h2><a href="#/search">Бүгдийг үзэх →</a></div>${grid(Store.all().slice(0,8))}</section>
   <section class="wrap sec"><h2>Та юу хийх гэж байна?</h2><div class="acts">
     ${[['Авах','Төрөл, байршил, үнээр шүүж, зээлийн төлбөрөө урьдчилан тооцоол.','#/search?mode=sale','Заруудыг үзэх'],
@@ -46,7 +58,12 @@ function home(){
        ['Түрээслэх','Сарын төсөвтөө тохирох байр, оффис, талбайг ол.','#/search?mode=rent','Түрээс үзэх'],
        ['Түрээслүүлэх','Сул байгаа талбай, гараж, зогсоолоо орлого болго.','#/add?deal=rent','Түрээсийн зар нэмэх']]
      .map(([t,d,h,l])=>`<a class="act reveal" href="${h}"><h3>${t}</h3><p>${d}</p><span>${l} →</span></a>`).join('')}
-  </div></section>`;
+  </div></section>
+  <section class="wrap sec"><h2>Байршлаар хайх</h2><div class="places">${Object.keys(DISTRICTS).map(d=>[d,all.filter(x=>x.district===d).length]).filter(p=>p[1]).sort((p,q)=>q[1]-p[1]).map(([d,n])=>`<a class="place reveal" href="#/search?district=${encodeURIComponent(d)}"><b>${d}</b><span>${n} зар →</span></a>`).join('')}</div></section>
+  <section class="wrap sec"><h2>Шийдэхээсээ өмнө шалгаарай</h2><div class="guides">${GUIDES.map(([img,t,l])=>`<article class="guide reveal"><div class="ph">${Photo.svg(img)}</div><div><h3>${t}</h3><ul>${l.map(v=>`<li>${v}</li>`).join('')}</ul></div></article>`).join('')}</div>
+    <p class="note">Ерөнхий зөвлөмж. Гэрээ, бүртгэлийн асуудлаар мэргэжлийн хүнээс лавлана уу.</p></section>
+  <section class="wrap sec"><div class="cta reveal">${Photo.svg('s3')}<div><h2>Байр, талбай чинь сул байна уу?</h2><p>Дөрвөн алхмаар зураг, үнэ, тайлбараа оруулаад зараа үүсгээрэй.</p><div class="ctab"><a class="btn accent" href="#/add?deal=sale">Зарах зар</a><a class="btn ghost" href="#/add?deal=rent">Түрээслүүлэх зар</a></div></div></div></section>
+  <section class="wrap sec faq"><h2>Түгээмэл асуулт</h2>${FAQ.map(([q,v])=>`<details><summary>${q}</summary><p>${v}</p></details>`).join('')}</section>`;
   $('#hs').onsubmit=e=>{e.preventDefault();go('search',Object.fromEntries(new FormData(e.target)))};
 }
 function go(path,q={}){const s=new URLSearchParams(Object.entries(q).filter(([,v])=>v!==''&&v!=null)).toString();location.hash='#/'+path+(s?'?'+s:'')}
@@ -103,7 +120,7 @@ function search(q){
 function item(id){
   const x=Store.find(id); if(!x) return missing();
   const photos=(x.photos||[]).filter(safePhoto);
-  const shots=photos.length?photos.map(p=>`<img src="${p}" alt="">`):[Art.scene(x.cat,seedOf(x)),...(['apartment','house','office','summer','ger'].includes(x.cat)?[Art.room(seedOf(x)),Art.plan()]:[])];
+  const shots=photos.length?photos.map(p=>`<img src="${p}" alt="">`):x.sample?[picture(x),...(MORE[x.id]||[]).map(n=>layer(Art.room(seedOf(x)),n))]:[Art.scene(x.cat,seedOf(x))];
   const similar=Store.all().filter(y=>y.id!==x.id&&y.deal===x.deal).sort((a,b)=>(b.cat===x.cat)-(a.cat===x.cat)).slice(0,4);
   app.innerHTML=`<section class="wrap page">
     <a class="back" href="#/search?mode=${x.deal}">← Жагсаалт руу</a>
