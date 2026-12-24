@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тоонот — Үл хөдлөх худалдах, авах, түрээслэх</title>
+<meta name="description" content="Орон сууц, хаус, гэр, газар, оффис, үйлчилгээний талбай, гараж, зогсоол: худалдах, авах, түрээслэх.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123A2F">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Агуулга руу очих</a>
+<div class="demo">Туршилтын хувилбар: бүх зар, үнэ жишээ бөгөөд бодит биш.</div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#/"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Тоонот</span></a>
+    <nav class="nav" aria-label="Үндсэн цэс">
+      <a href="#/search?mode=sale" data-nav="sale">Худалдаж авах</a>
+      <a href="#/search?mode=rent" data-nav="rent">Түрээслэх</a>
+      <a href="#/saved" data-nav="saved">Хадгалсан <b class="count" id="savedCount"></b></a>
+      <a href="#/mine" data-nav="mine">Миний зар</a>
+    </nav>
+    <a class="btn solid addtop" href="#/add">+ Зар нэмэх</a>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="foot">
+  <div class="wrap fgrid">
+    <div><a class="brand light" href="#/"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Тоонот</span></a><p>Гэр бүлийн тоонотоос бизнесийн талбай хүртэл нэг дороос.</p></div>
+    <div><h3>Хайх</h3><a href="#/search?mode=sale">Худалдах зарууд</a><a href="#/search?mode=rent">Түрээсийн зарууд</a></div>
+    <div><h3>Зар тавих</h3><a href="#/add?deal=sale">Зарах</a><a href="#/add?deal=rent">Түрээслүүлэх</a></div>
+    <div><h3>Тухай</h3><p>Uchral Purevdorj-ийн бүтээл. Туршилтын хувилбар тул холбоо барих утас хараахан алга.</p><a href="https://uchralpurevdorj.com/">uchralpurevdorj.com</a></div>
+  </div>
+</footer>
+<nav class="tabs" aria-label="Утасны цэс">
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Нүүр</a>
+  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>Хайх</a>
+  <a href="#/add" data-nav="add" class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Нэмэх</a>
+  <a href="#/saved" data-nav="saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>Хадгалсан</a>
+  <a href="#/mine" data-nav="mine"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Миний</a>
+</nav>
+<div class="toast" role="status" aria-live="polite" id="toast"></div>
+<script src="vendor/leaflet.js?v=2"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>
