@@ -10,37 +10,31 @@ Object.entries(C).filter(([, c]) => !c.hidden).forEach(([k, c]) => course.insert
 const pre = new URLSearchParams(location.search).get('course');
 if (pre && C[pre] && !(C[pre].seats <= 0)) course.value = pre;
 
-const DUR = DW.durs();
-let months = +(new URLSearchParams(location.search).get('m')) || 0;
-if (!DUR.some(d => d.m === months)) months = 0;
-const drawDurs = () => { $('#durs').innerHTML = DUR.map(d => `<label class="dur${d.m === months ? ' on' : ''}"><input type="radio" name="dur" value="${d.m}"${d.m === months ? ' checked' : ''}><b>${d.m} сар</b><span>${DW.money(d.price)}</span></label>`).join(''); };
-drawDurs();
-$('#durs').addEventListener('change', e => { months = +e.target.value; drawDurs(); sync(); $('#f-dur').classList.remove('err'); });
-
 let prof = null;
 try { prof = await DW.getProfile(user.uid); } catch (e) { console.warn(e); }
 form.name.value = (prof && prof.name) || user.name || '';
 form.phone.value = (prof && prof.phone) || '';
 $('#who').textContent = user.email;
-// Сонгосон сургалтын цаг, тайлбар. Сургалтад цаг оруулаагүй бол ерөнхий хуваарь
-const defChips = $('#shiftChips').innerHTML;
+// Цаг, тайлбар, хугацаа, үнэ бүгд сонгосон сургалтын картаас
+const noTime = $('#shiftChips').innerHTML;
 function drawTimes() {
   const c = C[course.value], box = $('#shiftChips'), prev = form.time.value;
-  const L = c && c.times && c.times.length ? c.times : DW.schedule ? DW.shifts().map(x => `${x.name} ${x.time}`) : null;
-  box.innerHTML = L ? L.map(v => `<label class="chip"><input type="radio" name="time" value="${DW.esc(v)}"${v === prev ? ' checked' : ''}><span>${DW.esc(v)}</span></label>`).join('') : defChips;
+  const L = c ? DW.courseTimes(c) : [];
+  box.innerHTML = L.length ? L.map(v => `<label class="chip"><input type="radio" name="time" value="${DW.esc(v)}"${v === prev ? ' checked' : ''}><span>${DW.esc(v)}</span></label>`).join('') : c ? '<label class="chip"><input type="radio" name="time" value="Цаг тохиролцоно" checked><span>Цаг тохиролцоно</span></label>' : noTime;
   if (!box.querySelector('input:checked')) box.querySelector('input').checked = true;
   $('#cInfo').textContent = (c && c.info) || '';
   $('#cInfo').classList.toggle('hidden', !(c && c.info));
 }
 course.addEventListener('change', drawTimes);
 drawTimes();
+if (pre && C[pre] && C[pre].seats <= 0) { $('#cInfo').textContent = `«${C[pre].name}» сургалтын суудал дүүрсэн байна. Өөр сургалт сонгох эсвэл 8804-3323 руу залгана уу.`; $('#cInfo').classList.remove('hidden'); }
 $('#loading').classList.add('hidden'); form.classList.remove('hidden');
 
 function sync() {
   const c = C[course.value];
   $('#sCourse').textContent = c ? c.name : '—';
-  $('#sDur').textContent = months ? months + ' сар' : '—';
-  $('#sPrice').textContent = months ? DW.money(DW.tier(months)) : '—';
+  $('#sDur').textContent = c ? DW.courseMonths(c) + ' сар' : '—';
+  $('#sPrice').textContent = c ? DW.money(c.price) : '—';
   $('#sTime').textContent = form.time.value;
   $('#sLevel').textContent = form.level.value;
 }
@@ -53,7 +47,7 @@ const check = (id, ok) => { $('#f-' + id).classList.toggle('err', !ok); return o
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value] && !(C[course.value].seats <= 0)), check('dur', !!months)].every(Boolean);
+  const ok = [check('name', form.name.value.trim().length >= 2), check('phone', /^[6-9]\d{7}$/.test(phone.value)), check('course', !!C[course.value] && !(C[course.value].seats <= 0))].every(Boolean);
   if (!ok) { const f = document.querySelector('.fld.err input, .fld.err select'); f && f.focus(); return; }
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" style="border-top-color:#fff"></span> Хадгалж байна…';
   $('#err').classList.add('hidden');
@@ -64,7 +58,7 @@ form.addEventListener('submit', async e => {
     const c = C[course.value];
     const en = await DW.createEnrollment({
       uid: user.uid, email: user.email, name, phone: phone.value,
-      course: course.value, courseName: c.name, months, price: DW.tier(months),
+      course: course.value, courseName: c.name, months: DW.courseMonths(c), price: +c.price,
       time: form.time.value, level: form.level.value, note: form.msg.value.trim().slice(0, 500),
     });
     form.classList.add('hidden'); $('#payStep').classList.remove('hidden'); $('#s2').classList.add('on');
@@ -73,7 +67,7 @@ form.addEventListener('submit', async e => {
       $('#payStep').classList.add('hidden'); $('#done').classList.remove('hidden'); $('#s3').classList.add('on');
       $('#code').textContent = en.id;
       const rest = info && info.balance > 0 ? ` Үлдэгдэл ${DW.money(info.balance)}-ийг «Миний хуудас» → Төлбөр хэсгээс хүссэн үедээ төлнө.` : '';
-      $('#doneText').textContent = `${name}, таны «${c.name}» (${months} сар) сургалтын суудал баталгаажлаа.${rest} Бид ${phone.value} дугаарт холбогдож хичээлийн мэдээллийг өгнө.`;
+      $('#doneText').textContent = `${name}, таны «${c.name}» (${en.months} сар) сургалтын суудал баталгаажлаа.${rest} Бид ${phone.value} дугаарт холбогдож хичээлийн мэдээллийг өгнө.`;
       scrollTo({ top: 0, behavior: 'smooth' });
     });
   } catch (err) {

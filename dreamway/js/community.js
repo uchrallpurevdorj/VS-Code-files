@@ -226,4 +226,4 @@ DW.listTeachers().then(t => {
 try { await loadFeed(); }
 catch (err) { $('#feed').innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; }
 
-import('./cprofile.js?v=58').then(m => m.init(ME)).catch(e => console.error('cprofile', e));
+import('./cprofile.js?v=59').then(m => m.init(ME)).catch(e => console.error('cprofile', e));
