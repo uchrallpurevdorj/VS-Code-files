@@ -94,6 +94,9 @@ const clampSeats = n => Math.max(0, Math.min(999, Math.round(n)));
     async getVStats(uid) { return ls.get('vstats', {})[uid] || null; },
     async listVStats() { return Object.entries(ls.get('vstats', {})).map(([uid, v]) => ({ ...v, uid })); },
     async saveVStats(uid, d) { const all = ls.get('vstats', {}); all[uid] = d; ls.set('vstats', all); },
+    async getVMiss(uid) { return ls.get('vmiss', {})[uid] || null; },
+    async listVMiss() { return Object.entries(ls.get('vmiss', {})).map(([uid, v]) => ({ ...v, uid })); },
+    async saveVMiss(uid, name, words) { const all = ls.get('vmiss', {}); all[uid] = { name, words, updatedAt: Date.now() }; ls.set('vmiss', all); },
     // ---- Сэтгэгдэл ----
     async listReviews(all) { return Object.values(ls.get('reviews', {})).filter(r => all || r.status === 'approved').sort((a, b) => b.createdAt - a.createdAt); },
     async myReview(uid) { return ls.get('reviews', {})[uid] || null; },
@@ -284,6 +287,9 @@ async function firebaseBackend(cfg) {
     async getVStats(uid) { const s = await F.getDoc(F.doc(db, 'vstats', uid)); return s.exists() ? s.data() : null; },
     async listVStats() { return (await F.getDocs(F.collection(db, 'vstats'))).docs.map(d => ({ ...d.data(), uid: d.id })); },
     async saveVStats(uid, d) { await F.setDoc(F.doc(db, 'vstats', uid), { ...d, updatedAt: F.serverTimestamp() }); },
+    async getVMiss(uid) { const s = await F.getDoc(F.doc(db, 'vmiss', uid)); return s.exists() ? s.data() : null; },
+    async listVMiss() { return (await F.getDocs(F.collection(db, 'vmiss'))).docs.map(d => ({ ...d.data(), uid: d.id })); },
+    async saveVMiss(uid, name, words) { await F.setDoc(F.doc(db, 'vmiss', uid), { name: String(name || '').slice(0, 60), words, updatedAt: F.serverTimestamp() }); },
     // ---- Сэтгэгдэл ----
     async listReviews(all) {
       const col = F.collection(db, 'reviews');
@@ -626,6 +632,13 @@ DW.CATS = { lesson: 'Хичээл', exam: 'Шалгалтын жишээ', pdf: 
 // Google Drive холбоосыг embed хэлбэрт
 DW.embedUrl = u => { if (!u) return ''; const y = /youtu/.test(u) ? ytId(u) : ''; if (y) return `https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1&playsinline=1`; const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; };
 // Энгийн markup: ## гарчиг, - жагсаалт, | хүснэгт |, **тод**
+// Цээжлэлтийн алдсан үгс: буруу хариулбал n+1, зөв хариулбал жагсаалтаас хасна (дахин сурсан)
+DW.vocabMiss = async (uid, name, results) => {
+  const cur = (await DW.getVMiss(uid).catch(() => null)) || { words: {} }, W = { ...(cur.words || {}) };
+  results.forEach(r => { if (r.good) delete W[r.w.id]; else W[r.w.id] = { kr: String(r.w.kr).slice(0, 60), mn: String(r.w.mn).slice(0, 100), n: ((W[r.w.id] && W[r.w.id].n) || 0) + 1, at: DW.today() }; });
+  const keys = Object.keys(W); if (keys.length > 200) keys.sort((a, b) => (W[a].at < W[b].at ? -1 : 1)).slice(0, keys.length - 200).forEach(k => delete W[k]);
+  await DW.saveVMiss(uid, name, W);
+};
 DW.render = txt => {
   const inl = t => DW.esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   const out = []; let list = null, table = null, para = [];

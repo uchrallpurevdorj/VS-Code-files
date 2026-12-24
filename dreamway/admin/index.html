@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=54">
+<link rel="stylesheet" href="../css/style.css?v=55">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -131,6 +131,8 @@
       <div class="plist" id="wlist"></div>
       <h4 class="t" style="margin:26px 0 8px;font-size:16px">Сурагчдын цээжлэлтийн явц <small class="muted" id="vscnt"></small></h4>
       <div class="plist" id="vslist"></div>
+      <h4 class="t" style="margin:22px 0 8px;font-size:16px">Хамгийн их алдагдсан үгс</h4>
+      <div class="plist" id="vmtop"></div>
     </section>
     <section class="panel" id="tSec">
       <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Багш нарын танилцуулга <a class="sbtn" href="../teachers/" target="_blank">Нийтийн харагдац ↗</a></h3>
@@ -195,6 +197,31 @@
     <section class="panel" id="qSec">
       <h3 class="t" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">Тестийн асуулт <a class="sbtn" href="../test/" target="_blank">Тестийг харах ↗</a></h3>
       <p class="muted" id="qStat" style="margin:0 0 16px;font-size:14.5px"></p>
+      <details class="panel bulk" id="qbulk" style="margin:0 0 18px;padding:14px 18px">
+        <summary style="cursor:pointer;font-weight:800">📥 Асуултыг олноор оруулах (нэг дор)</summary>
+        <div style="display:grid;gap:12px;margin-top:14px">
+          <p class="muted" style="margin:0;font-size:14px">Асуулт бүрийг хоосон мөрөөр тусгаарлаж бичнэ. Хуулж буулгахад болно:</p>
+          <pre class="kr" style="margin:0;padding:12px 14px;background:var(--surface);border-radius:12px;font-size:13.5px;white-space:pre-wrap">Энэ үг юу гэсэн утгатай вэ?
+Текст: 사과
+1. Алим
+2. Лийр
+3. Жүрж
+4. Усан үзэм
+Хариу: 1
+Тайлбар: 사과 = алим
+
+Дараагийн асуулт…</pre>
+          <p class="muted" style="margin:0;font-size:13px">Сонголтыг 1. 2. 3. 4. (эсвэл A) B) C) D)) гэж бичнэ. «Хариу:» нь зөв сонголтын дугаар. «Текст:» (солонгос текст), «Аудио:» (https холбоос) ба «Тайлбар:» нь заавал биш.</p>
+          <div class="row2">
+            <div class="fld" style="margin:0"><label for="bsec">Хэсэг</label><select id="bsec"><option value="reading">Уншлага</option><option value="listening">Сонсгол</option></select></div>
+            <div class="fld" style="margin:0"><label for="btopic">Сэдэв (бүгдэд)</label><input id="btopic" maxlength="40" placeholder="Үгийн сан…"></div>
+          </div>
+          <textarea id="btext" style="min-height:200px" class="kr" placeholder="Асуултуудаа энд буулгана уу…"></textarea>
+          <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="bpub" checked style="width:18px;height:18px"> Нийтлэх (тестэд шууд орно)</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn--ghost" type="button" id="bcheck">Шалгах</button><button class="btn btn--accent hidden" type="button" id="bgo">Оруулах</button></div>
+          <div id="bprev"></div>
+        </div>
+      </details>
       <form class="pform" id="qform" novalidate>
         <input type="hidden" id="qid">
         <div class="row2">
@@ -225,11 +252,11 @@
     <div class="foot__bot" style="margin-top:0;border:0;padding-top:0"><span>© 2026 Мөрөөдлийн жим · <a href="tel:+97688043323">8804-3323</a> · <a href="tel:+97699260386">9926-0386</a></span><span class="by-ive" title="Concept by IVE">Concept by <b>IVE</b></span></div>
   </div>
 </footer>
-<script src="../js/seed-questions.js?v=54"></script>
-<script src="../js/seed-posts.js?v=54"></script>
-<script src="../js/config.js?v=54"></script>
-<script type="module" src="../js/store.js?v=54"></script>
-<script src="../js/main.js?v=54"></script>
-<script type="module" src="../js/admin.js?v=54"></script>
+<script src="../js/seed-questions.js?v=55"></script>
+<script src="../js/seed-posts.js?v=55"></script>
+<script src="../js/config.js?v=55"></script>
+<script type="module" src="../js/store.js?v=55"></script>
+<script src="../js/main.js?v=55"></script>
+<script type="module" src="../js/admin.js?v=55"></script>
 </body>
 </html>

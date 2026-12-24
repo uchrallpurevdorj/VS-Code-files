@@ -349,6 +349,49 @@ $('#qform').onsubmit = async e => {
   } catch (err) { $('#qmsg').innerHTML = `<div class="alert">${DW.esc(DW.friendly(err))}</div>`; }
   btn.disabled = false;
 };
+
+// ---- Асуултыг олноор оруулах ----
+const OPT = /^\s*([1-4]|[①②③④]|[A-Da-d])\s*[.)\]]\s*(.+)$/, ANS = /^\s*(?:Хариу|Зөв|Answer|Ans|A|정답)\s*[:：=]\s*(.+)$/i, EXP = /^\s*(?:Тайлбар|Explain|E|해설)\s*[:：]\s*(.+)$/i, BOX = /^\s*(?:Текст|Box|Солонгос)\s*[:：]\s*(.*)$/i, AUD = /^\s*(?:Аудио|Audio)\s*[:：]\s*(\S+)\s*$/i;
+const optIdx = t => { t = String(t).trim(); const m = t.match(/^([1-4])\b/) || t.match(/^([A-Da-d])\b/) || t.match(/^([①②③④])/); if (!m) return -1; const c = m[1]; return /\d/.test(c) ? +c - 1 : /[A-Da-d]/.test(c) ? c.toUpperCase().charCodeAt(0) - 65 : '①②③④'.indexOf(c); };
+function parseQs(text, section) {
+  return text.replace(/\r/g, '').split(/\n\s*(?:-{3,}\s*)?\n|\n-{3,}\n/).map(b => b.trim()).filter(Boolean).map((blk, i) => {
+    const q = { section, prompt: '', box: '', audioUrl: '', options: [], answer: -1, explain: '' }, pr = [], err = [];
+    blk.split('\n').forEach(l => {
+      let m;
+      if ((m = l.match(AUD))) q.audioUrl = m[1];
+      else if ((m = l.match(BOX))) q.box = m[1].trim();
+      else if ((m = l.match(EXP))) q.explain = m[1].trim();
+      else if ((m = l.match(OPT)) && q.options.length < 4) q.options.push(m[2].trim());
+      else if ((m = l.match(ANS)) && q.options.length) q.answer = optIdx(m[1]) >= 0 ? optIdx(m[1]) : q.options.findIndex(o => o === m[1].trim());
+      else if (!q.options.length) pr.push(l.trim());
+    });
+    q.prompt = pr.join(' ').trim();
+    if (!q.prompt) err.push('асуулт байхгүй'); else if (q.prompt.length > 200) err.push('асуулт 200 тэмдэгтээс урт');
+    if (q.options.length !== 4) err.push(`сонголт ${q.options.length}/4`);
+    if (q.answer < 0 || q.answer > 3) err.push('«Хариу:» буруу/алга');
+    if (q.box.length > 600) err.push('текст 600-аас урт');
+    if (section === 'listening' && !q.box && !q.audioUrl) err.push('сонсголд текст эсвэл аудио хэрэгтэй');
+    if (q.audioUrl && !/^https:\/\//.test(q.audioUrl)) err.push('аудио холбоос https биш');
+    return { n: i + 1, q, err };
+  });
+}
+let BQ = [];
+$('#bcheck').onclick = () => {
+  BQ = parseQs($('#btext').value, $('#bsec').value);
+  const ok = BQ.filter(x => !x.err.length);
+  $('#bprev').innerHTML = BQ.length ? `<p style="margin:0 0 8px;font-weight:800">${ok.length} зөв · ${BQ.length - ok.length} алдаатай · нийт ${BQ.length}</p><div class="plist">${BQ.map(x => `<div class="pli"><b>${x.err.length ? '❌' : '✅'} ${x.n}. ${DW.esc(x.q.prompt || '—')}</b><span class="muted">${x.err.length ? DW.esc(x.err.join(', ')) : DW.esc(x.q.options.map((o, i) => (i === x.q.answer ? '✓ ' : '') + o).join(' · '))}</span></div>`).join('')}</div>` : '<p class="muted">Асуулт олдсонгүй.</p>';
+  $('#bgo').classList.toggle('hidden', !ok.length); $('#bgo').textContent = `${ok.length} асуулт оруулах`;
+};
+$('#bgo').onclick = async () => {
+  const ok = BQ.filter(x => !x.err.length).slice(0, 200); if (!ok.length) return;
+  const b = $('#bgo'); b.disabled = true; let n = 0;
+  try {
+    for (const x of ok) { await DW.saveQuestion({ ...x.q, audioUrl: $('#bsec').value === 'listening' ? x.q.audioUrl : '', topic: $('#btopic').value.trim(), published: $('#bpub').checked, author: user.email }); n++; b.textContent = `${n}/${ok.length}…`; }
+    $('#bprev').innerHTML = `<div class="alert alert--ok">${n} асуулт нэмэгдлээ ✓</div>`; $('#btext').value = ''; $('#bgo').classList.add('hidden'); BQ = [];
+    await loadQs();
+  } catch (err) { $('#bprev').innerHTML = `<div class="alert">${n} асуулт нэмэгдсэн, дараа нь алдаа: ${DW.esc(DW.friendly(err))}</div>`; }
+  b.disabled = false;
+};
 $('#qseed').onclick = async () => {
   const b = $('#qseed'); b.disabled = true; b.textContent = 'Нэмж байна…';
   try { for (const q of window.DW_QSEED) await DW.saveQuestion({ ...q, published: true, author: user.email }); await loadQs(); }
@@ -563,9 +606,21 @@ $('#wlist').addEventListener('click', async e => { const d = e.target.closest('[
 async function drawVS() {
   const L = (await DW.listVStats()).filter(v => v.points > 0).sort((a, b) => b.points - a.points || b.words - a.words);
   $('#vscnt').textContent = L.length ? `· ${L.length} сурагч` : '';
-  $('#vslist').innerHTML = L.length ? L.slice(0, 100).map((v, i) => { const t = DW.titleOf(v.words).t, sk = DW.curStreak(v); return `<div class="pli"><b>${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)} ${DW.esc(v.name || 'Сурагч')} <small class="muted">· ${t[2]} ${t[1]}</small></b><span class="muted">${v.words} үг · ${v.points} оноо · 🔥 ${sk} · ${v.days} өдөр${v.lastDay ? ' · сүүлд ' + DW.esc(v.lastDay) : ''}</span></div>`; }).join('') : '<p class="muted">Одоогоор чэллэнж хийсэн сурагч алга.</p>';
+  $('#vslist').innerHTML = L.length ? L.slice(0, 100).map((v, i) => { const t = DW.titleOf(v.words).t, sk = DW.curStreak(v); return `<div class="pli"><b>${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)} ${DW.esc(v.name || 'Сурагч')} <small class="muted">· ${t[2]} ${t[1]}</small></b><span class="muted">${v.words} үг · ${v.points} оноо · 🔥 ${sk} · ${v.days} өдөр${v.lastDay ? ' · сүүлд ' + DW.esc(v.lastDay) : ''}</span><button class="sbtn" type="button" data-vm="${DW.esc(v.uid)}" style="justify-self:start">Алдсан үгс</button></div>`; }).join('') : '<p class="muted">Одоогоор чэллэнж хийсэн сурагч алга.</p>';
 }
-drawVS().catch(e => { $('#vslist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
+async function drawVM() {
+  const L = await DW.listVMiss(), agg = {};
+  L.forEach(v => Object.values(v.words || {}).forEach(w => { const a = agg[w.kr] = agg[w.kr] || { kr: w.kr, mn: w.mn, n: 0, who: 0 }; a.n += w.n; a.who++; }));
+  const T = Object.values(agg).sort((a, b) => b.n - a.n).slice(0, 15);
+  $('#vmtop').innerHTML = T.length ? T.map((a, i) => `<div class="pli"><b>#${i + 1} <span class="kr">${DW.esc(a.kr)}</span> <small class="muted">· ${DW.esc(a.mn)}</small></b><span class="muted">${a.n} удаа алдсан · ${a.who} сурагч</span></div>`).join('') : '<p class="muted">Одоогоор алдсан үг бүртгэгдээгүй байна.</p>';
+  window.VMISS = Object.fromEntries(L.map(v => [v.uid, v.words || {}]));
+}
+$('#vslist').addEventListener('click', e => {
+  const b = e.target.closest('[data-vm]'); if (!b) return; const w = Object.values((window.VMISS || {})[b.dataset.vm] || {}).sort((x, y) => y.n - x.n);
+  const nx = b.nextElementSibling; if (nx && nx.classList.contains('vmw')) { nx.remove(); return; }
+  b.insertAdjacentHTML('afterend', `<div class="vmw muted" style="padding:6px 0 10px;font-size:14px">${w.length ? w.slice(0, 30).map(x => `<span class="kr">${DW.esc(x.kr)}</span> — ${DW.esc(x.mn)} (${x.n}×)`).join('<br>') : 'Алдсан үг алга'}</div>`);
+});
+drawVS().then(drawVM).catch(e => { $('#vslist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 drawWords().catch(e => { $('#wlist').innerHTML = `<div class="alert">${DW.esc(DW.friendly(e))}</div>`; });
 
 // ---- Багш нарын танилцуулга ----

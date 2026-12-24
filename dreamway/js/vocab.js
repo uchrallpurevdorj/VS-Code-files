@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
 $('#loading').classList.add('hidden'); $('#app').classList.remove('hidden');
 const me = user.name || user.email.split('@')[0];
-let BANK = [], MY = null;
+let BANK = [], MY = null, MISS = {}, RES = [];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const speak = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* дэмжигдээгүй */ } };
 
@@ -14,6 +14,7 @@ function drawMe() {
 }
 async function init() {
   [BANK, MY] = await Promise.all([DW.listWords(), DW.getVStats(user.uid)]);
+  MISS = ((await DW.getVMiss(user.uid).catch(() => null)) || {}).words || {};
   drawMe(); drawTitles();
   if (!BANK.length) { $('#vEmpty').classList.remove('hidden'); return; }
   $('#vGame').classList.remove('hidden');
@@ -22,9 +23,9 @@ async function init() {
 
 // ---- Өдрийн чэллэнж ----
 let W = [], step = 0, ans = [], mode = 'cards', practice = false;
-function start(again) {
-  practice = !!again || (MY && MY.lastDay === DW.today());
-  W = DW.dailyWords(BANK, DW.today()); step = 0; ans = []; mode = 'cards';
+function start(again, list) {
+  practice = !!again || !!list || (MY && MY.lastDay === DW.today());
+  W = list || DW.dailyWords(BANK, DW.today()); step = 0; ans = []; RES = []; mode = 'cards';
   if (MY && MY.lastDay === DW.today() && !again) { return doneView(null); }
   cards();
 }
@@ -51,7 +52,7 @@ function quiz() {
     <div class="qopts">${opts.map((o, i) => `<button class="qopt" data-i="${i}">${DW.esc(o.mn)}</button>`).join('')}</div>`;
   $('#spk').onclick = () => speak(w.kr);
   $('#vStage').querySelectorAll('.qopt').forEach(b => b.onclick = () => {
-    const o = opts[+b.dataset.i], good = o.id === w.id; ans.push(good);
+    const o = opts[+b.dataset.i], good = o.id === w.id; ans.push(good); RES.push({ w, good });
     $('#vStage').querySelectorAll('.qopt').forEach((x, i) => { x.disabled = true; if (opts[i].id === w.id) x.classList.add('good'); });
     if (!good) b.classList.add('bad');
     setTimeout(() => { if (step < W.length - 1) { step++; quiz(); } else finish(); }, good ? 650 : 1300);
@@ -60,6 +61,7 @@ function quiz() {
 async function finish() {
   bar(100);
   const correct = ans.filter(Boolean).length; let res = null;
+  DW.vocabMiss(user.uid, me, RES).then(() => DW.getVMiss(user.uid)).then(m => { MISS = (m && m.words) || {}; drawMiss(); }).catch(e => console.warn('miss', e));
   if (!practice) {
     $('#vStage').innerHTML = '<div class="loading" style="min-height:160px"><span class="spin"></span></div>';
     try { res = await DW.vocabFinish(user.uid, me, correct, W.length); MY = res.st; }
@@ -88,7 +90,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go="
 // ---- Табууд, чансаа, цол ----
 function tab(t) {
   document.querySelectorAll('#vtabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  ['today', 'rank', 'titles'].forEach(k => $('#t-' + k).classList.toggle('hidden', k !== t));
+  ['today', 'rank', 'titles', 'miss'].forEach(k => $('#t-' + k).classList.toggle('hidden', k !== t));
+  if (t === 'miss') drawMiss();
   if (t === 'rank') board(document.querySelector('#rtabs .on').dataset.p);
 }
 $('#vtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) tab(b.dataset.t); };
@@ -108,4 +111,16 @@ function drawTitles() {
     <h4 class="t" style="margin:22px 0 10px;font-size:16px">Тэмдгүүд</h4>${DW.badgeRow(MY)}
     <p class="muted" style="margin:14px 0 0">${c.next ? `Дараагийн цол «${c.next[1]}» хүртэл ${c.next[0] - w} үг үлдсэн.` : 'Та хамгийн дээд цолтой боллоо! 👑'}</p>`;
 }
+// ---- Алдсан үгс ----
+function drawMiss() {
+  const L = Object.entries(MISS).map(([id, m]) => ({ id, ...m })).sort((a, b) => b.n - a.n || (a.at < b.at ? 1 : -1));
+  $('#missN').textContent = L.length ? L.length : '';
+  $('#missBox').innerHTML = L.length ? `<p class="muted" style="margin:0 0 12px">Шалгалтад алдсан үгс. Дараа нь зөв хариулбал жагсаалтаас автоматаар гарна.</p>
+    <div class="vact" style="margin:0 0 14px"><button class="btn btn--accent" id="missGo">Алдсан үгээ давтах (${Math.min(10, L.filter(m => BANK.some(b => b.id === m.id)).length)})</button></div>
+    <ol class="lb">${L.map(m => `<li><span class="lb__n">${m.n}×</span><span class="lb__w"><b class="kr">${DW.esc(m.kr)}</b><small>${DW.esc(m.mn)}</small></span><button class="sbtn" data-say="${DW.esc(m.kr)}" type="button">🔊</button></li>`).join('')}</ol>`
+    : '<div class="empty">Алдсан үг алга. Сайн байна! 🎉</div>';
+  const go = $('#missGo'); if (go) go.onclick = () => { const l = shuffle(L.map(m => BANK.find(b => b.id === m.id)).filter(Boolean)).slice(0, 10); if (!l.length) return; tab('today'); $('#vGame').classList.remove('hidden'); start(true, l); };
+}
+$('#missBox').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say); });
 await init();
+drawMiss();
