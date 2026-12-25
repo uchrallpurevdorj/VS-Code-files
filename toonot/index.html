@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#123A2F">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/leaflet.css?v=3">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="vendor/leaflet.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Агуулга руу очих</a>
-<div class="demo">Туршилтын хувилбар: бүх зар, үнэ, зураг жишээ бөгөөд бодит биш.</div>
+<div class="demo">Туршилт: «Жишээ» тэмдэгтэй зар бодит биш.</div>
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="#/"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Тоонот</span></a>
@@ -24,6 +24,7 @@
       <a href="#/saved" data-nav="saved">Хадгалсан <b class="count" id="savedCount"></b></a>
       <a href="#/mine" data-nav="mine">Миний зар</a>
     </nav>
+    <a class="acc" id="acc" href="#/login" data-nav="login">Нэвтрэх</a>
     <a class="btn solid addtop" href="#/add">+ Зар нэмэх</a>
   </div>
 </header>
@@ -33,7 +34,7 @@
     <div><a class="brand light" href="#/"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Тоонот</span></a><p>Гэр бүлийн тоонотоос бизнесийн талбай хүртэл нэг дороос.</p></div>
     <div><h3>Хайх</h3><a href="#/search?mode=sale">Худалдах зарууд</a><a href="#/search?mode=rent">Түрээсийн зарууд</a></div>
     <div><h3>Зар тавих</h3><a href="#/add?deal=sale">Зарах</a><a href="#/add?deal=rent">Түрээслүүлэх</a></div>
-    <div><h3>Тухай</h3><p>Uchral Purevdorj-ийн бүтээл. Туршилтын хувилбар тул холбоо барих утас хараахан алга.</p><a href="https://uchralpurevdorj.com/">uchralpurevdorj.com</a></div>
+    <div><h3>Тухай</h3><p>Uchral Purevdorj-ийн бүтээл. Туршилтын хувилбар.</p><a href="https://uchralpurevdorj.com/">uchralpurevdorj.com</a></div>
   </div>
 </footer>
 <nav class="tabs" aria-label="Утасны цэс">
@@ -43,11 +44,14 @@
   <a href="#/saved" data-nav="saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>Хадгалсан</a>
   <a href="#/mine" data-nav="mine"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Миний</a>
 </nav>
+<dialog id="modal"><button type="button" id="mx" aria-label="Хаах">×</button><div id="mbody"></div></dialog>
 <div class="toast" role="status" aria-live="polite" id="toast"></div>
-<script src="vendor/leaflet.js?v=3"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/art.js?v=3"></script>
-<script src="js/photos.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="vendor/leaflet.js?v=5"></script>
+<script src="vendor/supabase.js?v=5"></script>
+<script src="js/cloud.js?v=5"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/art.js?v=5"></script>
+<script src="js/photos.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

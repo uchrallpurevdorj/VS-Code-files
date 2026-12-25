@@ -1,4 +1,4 @@
-/* Жишээ өгөгдөл + хадгалалт. Дараа нь Store-ийг Supabase-ээр солино. */
+/* Жишээ зарууд (бодит зар cloud.js-ээс ирнэ) + хадгалсан жагсаалт */
 const CATS = [
   { id:'apartment', name:'Орон сууц' }, { id:'house', name:'Хаус, байшин' }, { id:'ger', name:'Гэр, хашаа' },
   { id:'land', name:'Газар' }, { id:'office', name:'Оффис' }, { id:'retail', name:'Үйлчилгээний талбай' },
@@ -50,11 +50,8 @@ ${district} дүүрэг, ${address}. ${area} м².
 const Store = {
   get(k){ try{ return JSON.parse(localStorage.getItem('toonot:'+k)) || [] }catch{ return [] } },
   set(k,v){ try{ localStorage.setItem('toonot:'+k, JSON.stringify(v)); return true }catch{ return false } },
-  mine(){ return this.get('mine') },
-  all(){ return [...this.mine(), ...SEED] },
-  find(id){ return this.all().find(x=>x.id===id) },
-  add(x){ return this.set('mine',[x,...this.mine()]) },
-  remove(id){ this.set('mine', this.mine().filter(x=>x.id!==id)); this.set('saved', this.saved().filter(x=>x!==id)) },
+  all(){ return [...Cloud.live(), ...SEED] },
+  find(id){ return Cloud.rows.find(x=>x.id===id) || SEED.find(x=>x.id===id) },
   saved(){ return this.get('saved') },
   isSaved(id){ return this.saved().includes(id) },
   toggle(id){ const s=this.saved(), on=!s.includes(id); this.set('saved', on?[...s,id]:s.filter(x=>x!==id)); return on }
