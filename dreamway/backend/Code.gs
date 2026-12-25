@@ -119,7 +119,9 @@ function invoice(id, who, part) {
   const amount = part === 'half' ? half : a.balance;
 
   // Нэг (бүртгэл, төлсөн дүн, дүн)-д нэг нэхэмжлэх (дахин нээхэд cache-ээс)
-  const key = id + '_' + a.paid + '_' + amount;
+  // Туршилтын дүн (TEST_AMOUNT) зөвхөн админ дансанд үйлчилнэ, сурагчид үргэлж жинхэнэ дүнгээр төлнө
+  const charge = CONFIG.QPAY.TEST_AMOUNT > 0 && ADMIN_EMAILS.indexOf(who.email) >= 0 ? CONFIG.QPAY.TEST_AMOUNT : amount;
+  const key = id + '_' + a.paid + '_' + amount + '_' + charge;
   const cache = CacheService.getScriptCache();
   const hit = cache.get('inv_' + key);
   const props = PropertiesService.getScriptProperties();
@@ -130,7 +132,7 @@ function invoice(id, who, part) {
     sender_invoice_no: id + '-' + Date.now().toString(36),
     invoice_receiver_code: en.phone,
     invoice_description: id + ' ' + en.name + ' ' + en.phone + (amount < a.price ? ' (хэсэг)' : ''),
-    amount: CONFIG.QPAY.TEST_AMOUNT > 0 ? CONFIG.QPAY.TEST_AMOUNT : amount,
+    amount: charge,
     callback_url: ScriptApp.getService().getUrl() + '?qpay=' + id,
   });
   const q = { invoice_id: inv.invoice_id, qr_image: inv.qr_image, urls: inv.urls };
