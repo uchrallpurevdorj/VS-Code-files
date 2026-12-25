@@ -121,7 +121,7 @@ function invoice(id, who, part) {
   // Нэг (бүртгэл, төлсөн дүн, дүн)-д нэг нэхэмжлэх (дахин нээхэд cache-ээс)
   // Туршилтын дүн (TEST_AMOUNT) зөвхөн админ дансанд үйлчилнэ, сурагчид үргэлж жинхэнэ дүнгээр төлнө
   const charge = CONFIG.QPAY.TEST_AMOUNT > 0 && ADMIN_EMAILS.indexOf(who.email) >= 0 ? CONFIG.QPAY.TEST_AMOUNT : amount;
-  const key = id + '_' + a.paid + '_' + amount + '_' + charge;
+  const key = CONFIG.QPAY.INVOICE_CODE + '_' + id + '_' + a.paid + '_' + amount + '_' + charge;
   const cache = CacheService.getScriptCache();
   const hit = cache.get('inv_' + key);
   const props = PropertiesService.getScriptProperties();
@@ -196,7 +196,9 @@ function checkPaid(id, who) {
   let result = null;
   for (const ref of list) {
     if (props.getProperty('done_' + ref.k)) { setInvs(id, getInvs(id).filter(x => x.k !== ref.k)); continue; }
-    const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } });
+    let j;
+    try { j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } }); }
+    catch (e) { console.error('CHECK', ref.k, e); continue; }
     if (!(j.rows || []).some(p => p.payment_status === 'PAID')) continue;
     const r = settle(id, en, ref);
     if (r) result = r;
@@ -367,7 +369,7 @@ function remindMail(en, stage, left, until) {
 // ---------- QPay ----------
 function qpayToken() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('qpay_token');
+  const hit = cache.get('qpay_token_' + CONFIG.QPAY.USERNAME);
   if (hit) return hit;
   const r = UrlFetchApp.fetch(CONFIG.QPAY.BASE + '/v2/auth/token', {
     method: 'post', muteHttpExceptions: true,
@@ -375,7 +377,7 @@ function qpayToken() {
   let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { /* JSON биш хариу */ }
   if (!j.access_token) throw new Error('QPay auth: ' + r.getContentText());
   const ttl = Math.max(60, Math.min(21600, (j.expires_in ? (j.expires_in > 1e9 ? j.expires_in - Date.now() / 1000 : j.expires_in) : 3600) - 60));
-  cache.put('qpay_token', j.access_token, Math.floor(ttl));
+  cache.put('qpay_token_' + CONFIG.QPAY.USERNAME, j.access_token, Math.floor(ttl));
   return j.access_token;
 }
 function qpayFetch(path, body) {
