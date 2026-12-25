@@ -22,14 +22,17 @@ export function renderPay(box, en, onPaid) {
   const cashOk = DW.payEnabled || DW.mode === 'demo';
   const desk = matchMedia('(hover:hover) and (pointer:fine)').matches && innerWidth > 960;
   const price = +en.price, paid = paidOf(en), balance = Math.max(0, price - paid), half = halfOf(price, balance);
-  let timer = null, stopped = false;
-  const done = info => { clearInterval(timer); onPaid && onPaid(info || { amount: balance, balance: 0 }); };
-  const stop = () => { stopped = true; clearInterval(timer); };
+  let timer = null, stopped = false, gen = 0, onBack = null;
+  let finished = false;
+  const halt = () => { gen++; clearTimeout(timer); clearInterval(timer); if (onBack) document.removeEventListener('visibilitychange', onBack); onBack = null; };
+  const done = info => { if (finished) return; finished = true; halt(); onPaid && onPaid(info || { amount: balance, balance: 0 }); };
+  const stop = () => { stopped = true; halt(); };
   if (balance <= 0) { done({ amount: 0, balance: 0 }); return stop; }
   const meta = `<p class="muted" style="margin:0">${DW.esc(en.courseName)}${en.months ? ' · ' + en.months + ' сар' : ''} · код <b style="color:var(--primary)">${en.id}</b></p>`;
 
   // 1) Бүтнээр / 50% сонгоно
   const choose = () => {
+    halt();
     box.className = 'pay';
     const first = paid === 0;
     box.innerHTML = `<span class="badge">${first ? 'Төлбөрийн хэлбэр' : 'Үлдэгдэл төлбөр'}</span>
@@ -79,6 +82,7 @@ export function renderPay(box, en, onPaid) {
 
   // 2) Нэхэмжлэх / QR
   const pay = part => {
+    halt(); const g = gen;
     const amount = part === 'half' ? half : balance, rest = balance - amount;
     const head = `<span class="badge">${part === 'half' ? '50% төлбөр' : 'Бүтэн төлбөр'}</span><div class="pay__amt">${DW.money(amount)}</div>${meta}
       ${rest > 0 ? `<p class="muted" style="margin:6px 0 0;font-size:14px">Үлдэгдэл ${DW.money(rest)} дараа төлнө</p>` : ''}`;
@@ -88,8 +92,8 @@ export function renderPay(box, en, onPaid) {
       box.className = 'pay' + (desk ? ' desk' : '');
       box.innerHTML = head + '<div class="wait" style="margin-top:20px"><span class="spin"></span>Нэхэмжлэх үүсгэж байна…</div>';
       DW.api({ action: 'invoice', id: en.id, part }).then(r => {
-        if (stopped) return;
-        if (r.paid) return done({ amount, balance: 0 });
+        if (stopped || g !== gen) return;
+        if (r.paid) return done({ amount: r.amount || amount, balance: r.balance || 0 });
         const q = r.qpay || {};
         box.innerHTML = head +
           (desk ? `<img class="qrimg qp" src="data:image/png;base64,${q.qr_image}" alt="QPay QR">
@@ -98,11 +102,31 @@ export function renderPay(box, en, onPaid) {
           `<div class="wait"><span class="spin"></span>Төлбөр хүлээж байна…</div>
            <p class="note">Төлбөр ормогц автоматаар баталгаажиж, имэйлээр мэдэгдэнэ.</p>` + back;
         wire();
-        timer = setInterval(async () => {
+        // Эхний 3 минут 5 сек тутам, дараа нь 15 сек тутам; ~18 минутын дараа гараар шалгана (квот хэмнэнэ)
+        let n = 0, busy = false;
+        const check = async () => {
+          if (g !== gen || busy) return;
           if (!document.body.contains(box)) return stop();
-          try { const c = await DW.api({ action: 'check', id: en.id }); if (c.paid) done({ amount: c.amount || amount, balance: c.balance != null ? c.balance : rest }); } catch (e) { console.warn(e); }
-        }, 5000);
+          busy = true; clearTimeout(timer);
+          try {
+            const c = await DW.api({ action: 'check', id: en.id });
+            // Callback түрүүлж бүртгэсэн бол paid=false ч үлдэгдэл буурсан байна
+            const left = c.balance != null ? +c.balance : balance;
+            if (g === gen && (c.paid || left < balance)) return done({ amount: balance - left || c.amount || amount, balance: left });
+          } catch (e) { console.warn(e); } finally { busy = false; }
+          if (g !== gen) return;
+          if (++n < 96) timer = setTimeout(check, n < 36 ? 5000 : 15000);
+          else {
+            const w = box.querySelector('.wait');
+            if (w) { w.innerHTML = '<button type="button" class="sbtn" data-again>Төлбөрөө шалгах</button>'; w.querySelector('button').onclick = () => { n = 0; w.innerHTML = '<span class="spin"></span>Төлбөр хүлээж байна…'; check(); }; }
+          }
+        };
+        // Банкны аппаас буцаж ирэнгүүт шууд шалгана
+        onBack = () => { if (!document.hidden) check(); };
+        document.addEventListener('visibilitychange', onBack);
+        timer = setTimeout(check, 5000);
       }).catch(e => {
+        if (stopped || g !== gen) return;
         box.innerHTML = head + `<div class="alert" style="margin-top:16px">QPay түр ажиллахгүй байна. ${DW.esc(DW.friendly(e))}</div>
           <p class="muted">Бүртгэлийн кодоо хэлээд <a href="tel:${(window.DREAMWAY.PHONE || '').replace(/\D/g, '')}">${window.DREAMWAY.PHONE}</a> дугаарт залгана уу.</p>` + back;
         wire();

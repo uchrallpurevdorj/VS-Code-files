@@ -45,7 +45,8 @@ function doPost(e) {
 function doGet(e) {
   // QPay callback: ?qpay=DWXXXX
   if (e && e.parameter && e.parameter.qpay) {
-    try { checkPaid(String(e.parameter.qpay).toUpperCase(), null); } catch (err) { console.error(err); }
+    const id = String(e.parameter.qpay).toUpperCase();
+    if (/^DW[A-Z0-9]{4}$/.test(id)) { try { checkPaid(id, null); } catch (err) { if (String(err.message) === 'not found') orphan(id); else console.error(err); } }
     return ContentService.createTextOutput('SUCCESS');
   }
   return json({ ok: true, service: 'dreamway-pay' });
@@ -58,8 +59,11 @@ function verifyUser(idToken) {
     method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: idToken }), muteHttpExceptions: true });
   const j = JSON.parse(r.getContentText() || '{}');
   if (!j.users || !j.users[0]) throw new Error('Нэвтрэлт хүчингүй. Дахин нэвтэрнэ үү');
-  return { uid: j.users[0].localId, email: j.users[0].email };
+  return { uid: j.users[0].localId, email: j.users[0].email, verified: j.users[0].emailVerified === true };
 }
+
+// Админ эрх: имэйл нь жагсаалтад байхаас гадна БАТАЛГААЖСАН байх ёстой
+function isAdminUser(who) { return !!who.verified && ADMIN_EMAILS.indexOf(String(who.email || '').toLowerCase()) >= 0; }
 
 function fsUrl(id) {
   return 'https://firestore.googleapis.com/v1/projects/' + CONFIG.FIREBASE_PROJECT_ID + '/databases/(default)/documents/enrollments/' + id;
@@ -106,11 +110,19 @@ function setInvs(id, list) {
   const p = PropertiesService.getScriptProperties();
   if (list.length) p.setProperty('inv_' + id, JSON.stringify(list.slice(-6))); else p.deleteProperty('inv_' + id);
 }
-function addInv(id, k, amount) { setInvs(id, getInvs(id).filter(x => x.k !== k).concat([{ k: k, amount: amount }])); }
+function addInv(id, k, amount, charge) {
+  const old = getInvs(id).filter(x => x.k === k)[0];
+  setInvs(id, getInvs(id).filter(x => x.k !== k).concat([{ k: k, amount: amount, c: charge, t: (old && old.t) || Date.now() }]));
+}
 
 function invoice(id, who, part) {
-  const en = fsGet(id);
+  let en = fsGet(id);
   if (en.uid !== who.uid) throw new Error('forbidden');
+  if (getInvs(id).length) {
+    const prev = checkPaid(id, who);
+    if (prev.paid && prev.amount) return prev;
+    en = fsGet(id);
+  }
   const a = amounts(en);
   if (!a.price) throw new Error('bad course');
   if (a.balance <= 0) return { ok: true, paid: true, balance: 0 };
@@ -120,12 +132,12 @@ function invoice(id, who, part) {
 
   // Нэг (бүртгэл, төлсөн дүн, дүн)-д нэг нэхэмжлэх (дахин нээхэд cache-ээс)
   // Туршилтын дүн (TEST_AMOUNT) зөвхөн админ дансанд үйлчилнэ, сурагчид үргэлж жинхэнэ дүнгээр төлнө
-  const charge = CONFIG.QPAY.TEST_AMOUNT > 0 && ADMIN_EMAILS.indexOf(who.email) >= 0 ? CONFIG.QPAY.TEST_AMOUNT : amount;
+  const charge = CONFIG.QPAY.TEST_AMOUNT > 0 && isAdminUser(who) ? CONFIG.QPAY.TEST_AMOUNT : amount;
   const key = CONFIG.QPAY.INVOICE_CODE + '_' + id + '_' + a.paid + '_' + amount + '_' + charge;
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('inv_' + key);
   const props = PropertiesService.getScriptProperties();
-  if (hit) { addInv(id, JSON.parse(hit).invoice_id, amount); return { ok: true, paid: false, qpay: JSON.parse(hit), amount: amount, balance: a.balance - amount }; }
+  const hit = cache.get('inv_' + key);
+  if (hit && !props.getProperty('done_' + JSON.parse(hit).invoice_id)) { addInv(id, JSON.parse(hit).invoice_id, amount, charge); return { ok: true, paid: false, qpay: JSON.parse(hit), amount: amount, balance: a.balance - amount }; }
 
   const inv = qpayFetch('/v2/invoice', {
     invoice_code: CONFIG.QPAY.INVOICE_CODE,
@@ -137,7 +149,7 @@ function invoice(id, who, part) {
   });
   const q = { invoice_id: inv.invoice_id, qr_image: inv.qr_image, urls: inv.urls };
   try { cache.put('inv_' + key, JSON.stringify(q), 3600); } catch (e) { /* хэт том бол cache-лэхгүй */ }
-  addInv(id, inv.invoice_id, amount);
+  addInv(id, inv.invoice_id, amount, charge);
 
   try {
     const sh = sheet(); const row = findRow(sh, id);
@@ -173,7 +185,7 @@ function cashRequest(id, who, part) {
   return { ok: true, requested: true, amount: amount };
 }
 function cashDecide(id, who, ok) {
-  if (ADMIN_EMAILS.indexOf(String(who.email || '').toLowerCase()) < 0) throw new Error('forbidden');
+  if (!isAdminUser(who)) throw new Error('forbidden');
   const en = fsGet(id);
   if (!en.cashAmt) throw new Error('Бэлэн төлбөрийн хүсэлт олдсонгүй');
   if (!ok) {
@@ -199,13 +211,62 @@ function checkPaid(id, who) {
     let j;
     try { j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } }); }
     catch (e) { console.error('CHECK', ref.k, e); continue; }
-    if (!(j.rows || []).some(p => p.payment_status === 'PAID')) continue;
+    const rows = (j.rows || []).filter(p => p.payment_status === 'PAID');
+    if (!rows.length) continue;
+    // Нэхэмжилснээс бага орсон бол орсон дүнгээр л тооцож, эзэнд мэдэгдэнэ
+    const got = rows.reduce((n, p) => n + (parseFloat(p.payment_amount) || 0), 0);
+    if (got > 0 && ref.c && got < ref.c) {
+      alertOwner('Дутуу төлбөр ' + id, 'Нэхэмжилсэн ' + money(ref.c) + ', орсон ' + money(got) + '. Бүртгэл ' + id + ' · ' + en.name + ' · ' + en.phone);
+      ref.amount = Math.round(got);
+    }
     const r = settle(id, en, ref);
     if (r) result = r;
   }
   if (result) return result;
   const cur = amounts(fsGet(id));
   return { ok: true, paid: false, balance: cur.balance };
+}
+
+function alertOwner(subject, text) {
+  console.error('ALERT', subject, text);
+  try { MailApp.sendEmail({ to: CONFIG.OWNER_EMAIL, subject: '⚠️ ' + subject, htmlBody: '<p style="font-family:Arial,sans-serif">' + esc(text) + '</p>', name: 'Мөрөөдлийн жим сайт' }); } catch (e) { console.error(e); }
+}
+
+// ---------- Нөхөж шалгах (trigger: 10 минут тутам) ----------
+// Callback ирээгүй, сурагч хуудсаа хаасан ч орсон төлбөр заавал бүртгэгдэнэ.
+// Сүүлийн 2 цагийн нэхэмжлэхийг удаа бүр, хуучныг цагт нэг шалгана. 7 хоногоос хуучныг сүүлчийн удаа шалгаад хаяна.
+function reconcile() {
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now(), HOUR = 3600000;
+  Object.keys(all).filter(k => /^inv_DW[A-Z0-9]{4}$/.test(k)).forEach(k => {
+    const id = k.slice(4);
+    let list = getInvs(id);
+    if (list.some(x => !x.t)) { list = list.map(x => Object.assign({ t: now }, x)); setInvs(id, list); }
+    if (!list.length) return;
+    const age = now - Math.max.apply(null, list.map(x => x.t));
+    if (age > 2 * HOUR && new Date(now).getMinutes() >= 10) return;
+    try {
+      checkPaid(id, null);
+      if (age > 7 * 24 * HOUR) setInvs(id, []);
+    } catch (e) {
+      if (String(e.message) === 'not found') orphan(id); else console.error('RECONCILE', id, e);
+    }
+  });
+}
+// Бүртгэл нь устсан нэхэмжлэхэд мөнгө орсон бол эзэнд мэдэгдэнэ
+function orphan(id) {
+  const props = PropertiesService.getScriptProperties();
+  getInvs(id).forEach(ref => {
+    try {
+      const j = qpayFetch('/v2/payment/check', { object_type: 'INVOICE', object_id: ref.k, offset: { page_number: 1, page_limit: 100 } });
+      if ((j.rows || []).some(p => p.payment_status === 'PAID') && !props.getProperty('done_' + ref.k)) {
+        props.setProperty('done_' + ref.k, '1');
+        alertOwner('Устсан бүртгэлд төлбөр орсон ' + id, money(ref.c || ref.amount) + ' орсон боловч бүртгэл ' + id + ' олдсонгүй. QPay-ээс төлөгчийг шалгаад буцаах эсвэл дахин бүртгэнэ үү. Нэхэмжлэх ' + ref.k);
+        setInvs(id, getInvs(id).filter(x => x.k !== ref.k));
+      }
+    } catch (e) { console.error('ORPHAN', id, e); }
+  });
+  const left = getInvs(id);
+  if (left.length && Date.now() - Math.max.apply(null, left.map(x => x.t || 0)) > 7 * 24 * 3600000) setInvs(id, []);
 }
 
 // Суудал: анхны төлбөр орох бүрт сургалтын үлдсэн суудлыг 1-ээр бууруулна (courses/{key} баримт байвал; админ засах боломжтой)
@@ -239,6 +300,7 @@ function settle(id, en, ref) {
       const firstPay = !cur.startAt;
       if (firstPay) patch.startAt = new Date();
       fsPatch(id, patch);
+      props.setProperty('done_' + ref.k, '1'); // дараагийн алхам тасарсан ч дахин тооцохгүй
       // Идэвхтэй сургалтаа сунгаж байгаа бол суудал дахин хасахгүй
       let renew = false;
       try { renew = firstPay && listPaid(cur.uid).some(x => x.id !== id && x.course === cur.course && x.startAt && isActive(x)); } catch (e) { console.error('RENEW', e); }
@@ -247,7 +309,9 @@ function settle(id, en, ref) {
     props.setProperty('done_' + ref.k, '1');
     setInvs(id, getInvs(id).filter(x => x.k !== ref.k));
   } finally { lock.releaseLock(); }
-  if (!(now > 0)) { console.error('OVERPAID (үлдэгдэлгүй бүртгэлд төлбөр орсон)', id, ref.k); return { ok: true, paid: true, amount: 0, balance: 0 }; }
+  const extra = Math.round(+ref.amount || 0) - now;
+  if (extra > 0) alertOwner('Илүү төлбөр ' + id, money(extra) + ' илүү орсон (давхар төлсөн эсвэл аль хэдийн баталгаажсан). Сурагчид буцаана уу: ' + en.name + ' · ' + en.phone + ' · нэхэмжлэх ' + ref.k);
+  if (!(now > 0)) return { ok: true, paid: true, amount: 0, balance: 0 };
   const balance = a.balance - now;
   // Видео хичээл + Community-ийн эрхийг шууд нээнэ (суудал баталгаажсан үеэс)
   try { syncAccess(en.uid); } catch (e) { console.error('ACCESS', e); }
@@ -313,7 +377,9 @@ function syncAccess(uid) {
 function setupTriggers() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'dailyCheck').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('dailyCheck').timeBased().everyDays(1).atHour(9).create();
-  console.log('dailyCheck: өдөр бүр 09:00 ✓');
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'reconcile').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('reconcile').timeBased().everyMinutes(10).create();
+  console.log('dailyCheck: өдөр бүр 09:00 ✓ · reconcile: 10 минут тутам ✓');
 }
 function dailyCheck() {
   const now = new Date(), DAY = 86400000;

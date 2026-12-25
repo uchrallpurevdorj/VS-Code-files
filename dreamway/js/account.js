@@ -1,4 +1,4 @@
-import { renderPay } from './pay.js?v=4';
+import { renderPay } from './pay.js?v=5';
 const DW = window.DW;
 const $ = s => document.querySelector(s);
 const user = await DW.requireUser();
